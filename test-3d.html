@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D editor test</title>
+<style>
+:root{--bg:#0e1a2b;--card:#1b2c45;--acc:#ffb703}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{display:flex;height:100%}
+#cv{flex:1;min-width:0;display:block;width:100%;height:100%}
+#side{width:250px;background:#12203a;border-left:1px solid #2d4a73;padding:8px;overflow:auto;font-size:13px}
+.btn{background:var(--card);color:#fff;border:1px solid #3b5378;border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;margin:2px}
+.btn.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.btn.go{background:linear-gradient(180deg,#5fe0ff,#1aa7e0);color:#04202c;border-color:#8cecff;font-weight:800}
+h3{margin:10px 0 4px;font-size:12px;letter-spacing:.5px;color:#9fb6d8;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.part{width:72px;font-size:11px;padding:5px 2px}
+#note{font-size:11px;color:#9fb6d8;margin-top:8px;line-height:1.4}
+#fly{position:absolute;inset:0;display:none}
+#fly canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;font:700 12px ui-monospace,monospace;line-height:1.5}
+#fbar{position:absolute;right:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#ctl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+#ctl>div{display:flex;gap:8px;pointer-events:auto}
+#ctl button{width:70px;height:56px;border-radius:14px;border:1px solid #fff5;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:12px}
+#ctl button.flip{background:rgba(255,183,3,.85);color:#111}
+@media (max-width:700px){#app{flex-direction:column}#side{width:100%;height:42%;border-left:0;border-top:1px solid #2d4a73}}
+</style></head><body>
+<div id="app"><canvas id="cv"></canvas>
+<div id="side">
+ <h3>View</h3><div class="row">
+  <button class="btn" data-v="iso">3D</button><button class="btn" data-v="side">Side</button><button class="btn" data-v="top">Top</button><button class="btn" data-v="front">Front</button>
+  <button class="btn" id="look2d">2D game look</button>
+ </div>
+ <h3>Tool</h3><div class="row" id="tools">
+  <button class="btn on" data-t="add">Add</button><button class="btn" data-t="paint">Paint</button><button class="btn" data-t="erase">Erase</button><button class="btn" data-t="pick">Pick colour</button>
+ </div>
+ <h3>Colour (this one part only)</h3><div class="row"><input type="color" id="col" value="#e53935"><button class="btn on" id="mir">Mirror left/right</button></div>
+ <h3>Parts</h3><div class="row" id="parts"></div>
+ <h3>Examples</h3><div class="row"><button class="btn" data-p="trijet">Tail-engine jet</button><button class="btn" data-p="bomber">Bomber</button><button class="btn" data-p="clear">Clear</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn go" id="goFly" style="width:100%;padding:12px">Fly this plane (2D)</button></div>
+ <div id="note">Drag = turn the camera · wheel or +/- = zoom · tap a face to add / paint / erase.<br>This is a test: the real game would use rounder shapes.</div>
+ <div class="row"><button class="btn" id="zi">+</button><button class="btn" id="zo">−</button></div>
+</div></div>
+<div id="fly"><canvas id="fc"></canvas><div id="hud"></div>
+ <div id="fbar"><button class="btn" id="back">Back to editor</button></div>
+ <div id="ctl"><div><button id="bUp">PITCH ▲</button><button id="bDn">PITCH ▼</button></div>
+ <div><button id="bThr">THROTTLE</button><button id="bBomb">BOMB</button><button id="bMis">MISSILE</button><button class="flip" id="bFlip">SWITCH ⟲</button></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- parts ---------- */
+const P={
+ body:{n:'Body',c:'#e8eef5',s:[1,1,1],o:0},
+ cockpit:{n:'Cockpit',c:'#5fc4ee',s:[1,.9,.9],o:0},
+ wing:{n:'Wing',c:'#e8eef5',s:[1,.16,1],o:0},
+ fin:{n:'Tail fin',c:'#e53935',s:[1,1,.16],o:0},
+ engine:{n:'Jet engine',c:'#90a4ae',s:[1,.7,.7],o:0,fl:1},
+ booster:{n:'Rocket',c:'#ff7043',s:[1,.55,.55],o:0,fl:2},
+ smoke:{n:'Smoke',c:'#9e9e9e',s:[.6,.4,.4],o:0},
+ wheel:{n:'Wheel',c:'#37474f',s:[.6,.6,.3],o:0},
+ bomb:{n:'Bomb',c:'#455a64',s:[.9,.5,.5],o:-.25,ammo:1},
+ missile:{n:'Missile',c:'#cfd8dc',s:[1,.25,.25],o:-.3,ammo:1}
+};
+let cells=new Map();const K=(x,y,z)=>x+','+y+','+z,U=k=>k.split(',').map(Number);
+const put=(x,y,z,t,c)=>cells.set(K(x,y,z),{t,c:c||P[t].c});
+function preset(name){cells=new Map();
+ const row=(x0,x1,y,z,t,c)=>{for(let x=x0;x<=x1;x++)put(x,y,z,t,c)};
+ if(name=='clear'){put(0,0,0,'body');return}
+ row(-7,5,0,0,'body');put(6,0,0,'cockpit');
+ for(let x=-1;x<=1;x++)for(let z=1;z<=5;z++){put(x,0,z,'wing');put(x,0,-z,'wing')}
+ if(name=='trijet'){
+  row(-7,-6,1,0,'fin');row(-7,-6,2,0,'fin');put(-7,3,0,'fin');
+  put(-7,0,1,'wing');put(-6,0,1,'wing');put(-7,0,-1,'wing');put(-6,0,-1,'wing');put(-7,0,2,'wing');put(-7,0,-2,'wing');
+  put(-6,3,0,'engine');put(-7,3,0,'engine');   // engine in the tail like a DC-10 / MD-11
+  put(0,-1,3,'engine');put(0,-1,-3,'engine');
+  put(-7,0,0,'body','#e53935');put(2,0,0,'body','#ffb703');
+  put(2,-1,0,'wheel');put(-1,-1,2,'wheel');put(-1,-1,-2,'wheel');
+ }else{
+  row(-7,-6,1,0,'fin');row(-7,-6,2,0,'fin');
+  put(-7,0,1,'wing');put(-7,0,-1,'wing');put(-6,0,1,'wing');put(-6,0,-1,'wing');
+  put(0,-1,3,'engine');put(0,-1,-3,'engine');put(1,-1,5,'bomb');put(1,-1,-5,'bomb');
+  put(-1,-1,0,'bomb');put(0,-1,0,'bomb');put(1,-1,0,'bomb');
+  put(3,-1,0,'missile');put(4,-1,0,'missile');put(-3,1,0,'smoke');
+  put(2,-2,0,'wheel');put(-1,-2,2,'wheel');put(-1,-2,-2,'wheel');
+  for(let x=-3;x<=5;x++)put(x,0,0,'body',x%2?'#78909c':'#8d9d6c');
+ }}
+/* ---------- 3D rendering ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;const f=$('fc');const r2=f.getBoundingClientRect();f.width=r2.width*DPR;f.height=r2.height*DPR}
+let OFF=[0,0],yaw=-.6,pit=.45,zoom=26,flat=false;
+const LGT=(()=>{const v=[-.4,.85,.5],l=Math.hypot(...v);return v.map(a=>a/l)})();
+function view(p,a,b,D){const x=p[0]*Math.cos(a)+p[2]*Math.sin(a),z0=-p[0]*Math.sin(a)+p[2]*Math.cos(a),y=p[1]*Math.cos(b)-z0*Math.sin(b),z=p[1]*Math.sin(b)+z0*Math.cos(b);const f=D/(D-z);return [x*f,-y*f,z,f]}
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const rgb=(c,k)=>'rgb('+c.map(v=>Math.max(0,Math.min(255,v*k|0))).join(',')+')';
+/* build faces of all cells. opt: a,b yaw/pitch, D camera distance, skip(key) */
+function faces(a,b,D,skip,fl){const out=[];
+ for(const [k,c] of cells){if(skip&&skip(k,c))continue;const [x,y,z]=U(k),sp=P[c.t],h=sp.s.map(v=>v/2),ctr=[x-OFF[0],y+sp.o-OFF[1],z],col=hex(c.c);
+  for(let ax=0;ax<3;ax++)for(const sg of [-1,1]){const bi=(ax+1)%3,ci=(ax+2)%3,n=[0,0,0];n[ax]=sg;
+   const vs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const p=ctr.slice();p[ax]+=sg*h[ax];p[bi]+=u*h[bi];p[ci]+=v*h[ci];return p});
+   const pr=vs.map(p=>view(p,a,b,D)),nv=view([n[0]+0,n[1]+0,n[2]+0],a,b,1e9);
+   const o=view([0,0,0],a,b,1e9),nn=[nv[0]-o[0],nv[1]-o[1],nv[2]-o[2]];
+   const cen=[0,1,2].map(i=>vs.reduce((s,p)=>s+p[i],0)/4),cv_=view(cen,a,b,D);
+   // visible if normal faces the viewer (viewer is at +z in view space)
+   const vis=nn[2]*(1)+ (1-cv_[3])*0>0.0001; if(!vis)continue;
+   const l=Math.max(0,n[0]*LGT[0]+n[1]*LGT[1]+n[2]*LGT[2]);
+   out.push({pts:pr,d:cv_[2],k,n,col,t:c.t,sh:flat?(.78+.22*l):(.5+.5*l)})}}
+ out.sort((p,q)=>p.d-q.d);return out}
+function poly(g,pts,ox,oy,s){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(ox+p[0]*s,oy+p[1]*s):g.moveTo(ox+p[0]*s,oy+p[1]*s));g.closePath()}
+let hitList=[];
+function drawEditor(){cx.setTransform(DPR,0,0,DPR,0,0);const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a78c8');g.addColorStop(1,'#bfe6fa');cx.fillStyle=flat?g:'#0e1a2b';cx.fillRect(0,0,W,H);
+ const ox=W/2,oy=H/2+10,D=60;
+ if(!flat){ // floor grid + nose marker
+  cx.strokeStyle='#2d4a73';cx.lineWidth=1;for(let i=-12;i<=12;i+=2){for(const [a,b,c,d] of [[i,-6,i,6],[-12,i/2,12,i/2]]){const p=view([a,-3.5,b],yaw,pit,D),q=view([c,-3.5,d],yaw,pit,D);cx.beginPath();cx.moveTo(ox+p[0]*zoom,oy+p[1]*zoom);cx.lineTo(ox+q[0]*zoom,oy+q[1]*zoom);cx.stroke()}}
+  const nm=[[13,-3.5,0],[11.5,-3.5,1],[11.5,-3.5,-1]].map(p=>view(p,yaw,pit,D));cx.fillStyle='#ffb703';poly(cx,nm,ox,oy,zoom);cx.fill();cx.fillStyle='#ffb703';cx.font='12px sans-serif';cx.fillText('NOSE',ox+nm[0][0]*zoom-12,oy+nm[0][1]*zoom-8)}
+ const fs=faces(yaw,pit,D);hitList=[];
+ for(const f of fs){poly(cx,f.pts,ox,oy,zoom);cx.fillStyle=rgb(f.col,f.sh);cx.fill();cx.strokeStyle=flat?'rgba(10,20,40,.75)':'rgba(8,16,30,.55)';cx.lineWidth=flat?1.4:1;cx.stroke();hitList.push({pts:f.pts.map(p=>[ox+p[0]*zoom,oy+p[1]*zoom]),k:f.k,n:f.n})}
+ hitList.reverse()}
+function inPoly(pt,ps){let s=0;for(let i=0;i<4;i++){const a=ps[i],b=ps[(i+1)%4],c=(b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]);if(c>0)s|=1;else if(c<0)s|=2}return s!=3}
+/* ---------- editor input ---------- */
+let tool='add',part='body',mirror=true,down=null;
+function apply(pt){const h=hitList.find(f=>inPoly(pt,f.pts));if(!h){return}
+ const [x,y,z]=U(h.k),col=$('col').value,zs=mirror&&z!=0?[z,-z]:[z];
+ if(tool=='pick'){$('col').value=cells.get(h.k).c;return}
+ for(const zz of zs){
+  if(tool=='paint'){const c=cells.get(K(x,y,zz));if(c)c.c=col}
+  else if(tool=='erase'){cells.delete(K(x,y,zz))}
+  else{const nz=h.n[2]*(zz==z?1:-1),nx=x+h.n[0],ny=y+h.n[1],nzz=zz+nz;if(Math.abs(nx)>14||ny<-5||ny>7||Math.abs(nzz)>8)continue;put(nx,ny,nzz,part,P[part].fix?P[part].c:col)}}}
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,pit,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>5)down.m=1;if(down.m){flat=false;$('look2d').classList.remove('on');yaw=down.yaw+dx*.008;pit=Math.max(-1.45,Math.min(1.45,down.pit+dy*.008))}});
+cv.addEventListener('pointerup',e=>{if(down&&!down.m){const r=cv.getBoundingClientRect();apply([e.clientX-r.left,e.clientY-r.top])}down=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(10,Math.min(70,zoom*(e.deltaY<0?1.1:.9)))},{passive:false});
+$('zi').onclick=()=>zoom=Math.min(70,zoom*1.15);$('zo').onclick=()=>zoom=Math.max(10,zoom/1.15);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{flat=false;$('look2d').classList.remove('on');const v=b.dataset.v;[yaw,pit]=v=='iso'?[-.6,.45]:v=='side'?[0,0]:v=='top'?[0,1.5]:[Math.PI/2,0]});
+$('look2d').onclick=()=>{flat=!flat;$('look2d').classList.toggle('on',flat);if(flat){yaw=0;pit=0}};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x==b))});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>preset(b.dataset.p));
+$('mir').onclick=()=>{mirror=!mirror;$('mir').classList.toggle('on',mirror)};
+Object.keys(P).forEach(k=>{const b=document.createElement('button');b.className='btn part'+(k==part?' on':'');b.textContent=P[k].n;b.onclick=()=>{part=k;tool='add';document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t=='add'));document.querySelectorAll('.part').forEach(x=>x.classList.toggle('on',x==b));$('col').value=P[k].c};$('parts').appendChild(b)});
+/* ---------- flying (2D look from the 3D model) ---------- */
+const fcv=$('fc'),fx=fcv.getContext('2d');let mode='edit',fl=null;
+const keys={};
+function startFly(){mode='fly';$('app').style.display='none';$('fly').style.display='block';fit();
+ let low=0,xs=[];for(const k of cells.keys()){const [x,y]=U(k);low=Math.min(low,y);xs.push(x)}
+ const cxm=xs.reduce((a,b)=>a+b,0)/xs.length;
+ fl={x:0,y:0,s:0,th:0,thr:0,yaw:0,flip:null,dir:1,low:low-.5+ -P.body.s[1]/2*0,cx:cxm,cells:new Map([...cells].map(([k,c])=>[k,{...c,used:0}])),bombs:[],mis:[],ps:[],boom:[],t:0,dead:0,
+  tg:[...Array(8)].map((_,i)=>({x:260+i*110,w:20+(i%3)*8,h:16+(i%4)*8,alive:1}))};
+ // lowest point of the plane, so wheels stand on the ground
+ let lo=1e9;for(const k of cells.keys()){const y=U(k)[1];lo=Math.min(lo,y-.5)}fl.low=lo;OFF=[fl.cx,fl.low]}
+function endFly(){OFF=[0,0];mode='edit';$('fly').style.display='none';$('app').style.display='flex';fit()}
+$('goFly').onclick=startFly;$('back').onclick=endFly;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(mode!='fly')return;if(e.key.toLowerCase()=='f')doFlip();if(e.key==' '||e.key.toLowerCase()=='b'){e.preventDefault();dropBomb()}if(e.key.toLowerCase()=='m')fireMissile();if(e.key.toLowerCase()=='r')startFly()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const hold=(id,k)=>{const b=$(id);b.onpointerdown=e=>{keys[k]=1;b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>keys[k]=0};hold('bUp','arrowup');hold('bDn','arrowdown');hold('bThr','w');
+$('bBomb').onclick=()=>dropBomb();$('bMis').onclick=()=>fireMissile();$('bFlip').onclick=()=>doFlip();
+function doFlip(){if(!fl||fl.flip||fl.dead)return;fl.flip={t:0,from:fl.yaw,to:fl.yaw+Math.PI,done:0}}
+const rot=(x,y,th)=>[x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)];
+// a part of the plane in world coordinates (x forward along heading)
+function worldOf(k,c){const [x,y]=U(k),sp=P[c.t],lx=(x-fl.cx)*fl.dir,ly=y+sp.o-fl.low,r=rot(lx,ly,fl.th*fl.dir);return [fl.x+r[0],fl.y+r[1]]}
+function dropBomb(){if(!fl||fl.dead)return;const k=[...fl.cells].filter(([k,c])=>c.t=='bomb'&&!c.used).sort((a,b)=>Math.abs(U(a[0])[2])-Math.abs(U(b[0])[2]))[0];if(!k)return;k[1].used=1;const [x,y]=worldOf(k[0],k[1]),v=rot(fl.s*fl.dir,0,fl.th*fl.dir);fl.bombs.push({x,y,vx:v[0],vy:v[1],a:Math.atan2(0,1)})}
+function fireMissile(){if(!fl||fl.dead)return;const k=[...fl.cells].find(([k,c])=>c.t=='missile'&&!c.used);if(!k)return;k[1].used=1;const [x,y]=worldOf(k[0],k[1]);fl.mis.push({x,y,vx:fl.s*Math.cos(fl.th)*fl.dir,vy:fl.s*Math.sin(fl.th),a:fl.dir>0?fl.th:Math.PI-fl.th,dir:fl.dir,t:0})}
+function boom(x,y,r){fl.boom.push({x,y,r,t:0});for(let i=0;i<26;i++){const a=Math.random()*6.28,s=4+Math.random()*16;fl.ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s+4,t:0,l:.5+Math.random()*.8,k:'f'})}
+ for(const t of fl.tg)if(t.alive&&Math.abs(t.x-x)<r+t.w/2&&y<r+4)t.alive=0}
+function step(dt){fl.t+=dt;
+ if(fl.flip){const f=fl.flip;f.t=Math.min(1,f.t+dt/1.25);const e=f.t<.5?2*f.t*f.t:1-Math.pow(-2*f.t+2,2)/2;fl.yaw=f.from+(f.to-f.from)*e;if(f.t>.5&&!f.done){fl.dir*=-1;f.done=1}if(f.t>=1){fl.flip=null;fl.yaw=fl.dir>0?0:Math.PI}}
+ if(!fl.dead){const up=keys['arrowup']||keys['arrowdown'];
+  if(keys['w'])fl.thr=Math.min(1,fl.thr+dt*.8);if(keys['s'])fl.thr=Math.max(0,fl.thr-dt*.8);
+  let eng=0,flames=0;for(const c of fl.cells.values())if(P[c.t].fl)eng+=P[c.t].fl*P[c.t].fl==1?1:3;
+  const thrust=Math.min(34,eng*3+4)*fl.thr;
+  fl.s=Math.max(0,fl.s+(thrust-fl.s*fl.s*.012-Math.max(0,Math.sin(fl.th))*9)*dt);
+  const air=fl.y>.05,ctl=(keys['arrowup']?1:0)-(keys['arrowdown']?1:0);
+  if(air||fl.s>22){fl.th+=ctl*1.1*dt;fl.th=Math.max(-1.5,Math.min(1.5,fl.th))}
+  const lift=Math.min(1,fl.s/26),vy=fl.s*Math.sin(fl.th)-(1-lift)*(air?18:0);
+  fl.y+=vy*dt;fl.x+=fl.s*Math.cos(fl.th)*fl.dir*dt;
+  if(fl.y<=0){if(air&&(vy<-9||Math.abs(fl.th)>.6)){fl.dead=1;boom(fl.x,0,6);fl.ps.push({k:'x'})}else{fl.y=0;fl.th*=.9;if(fl.th<0)fl.th=0}}
+  if(fl.y<=0&&fl.thr<.05)fl.s=Math.max(0,fl.s-14*dt)}
+ for(const b of fl.bombs){b.vy-=14*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.999;if(b.y<=0){b.dead=1;boom(b.x,0,9)}}fl.bombs=fl.bombs.filter(b=>!b.dead);
+ for(const m of fl.mis){m.t+=dt;const sp=m.t<.35?0:Math.min(95,(m.t-.35)*70+40);if(m.t<.35){m.vy-=14*dt}else{m.vx=Math.cos(m.a)*sp*(m.dir>0?1:1);m.vy=Math.sin(m.a)*sp*1}m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.t>.35)fl.ps.push({x:m.x,y:m.y,vx:0,vy:0,t:0,l:.9,k:'s'});if(m.y<=0||m.t>4){m.dead=1;boom(m.x,Math.max(0,m.y),8)}}fl.mis=fl.mis.filter(m=>!m.dead);
+ for(const p of fl.ps){p.t+=dt;if(p.k=='f'){p.vy-=12*dt;p.x+=p.vx*dt;p.y=Math.max(0,p.y+p.vy*dt)}else if(p.k=='s'){p.y+=2*dt}}fl.ps=fl.ps.filter(p=>p.k=='x'||p.t<p.l);
+ for(const b of fl.boom)b.t+=dt;fl.boom=fl.boom.filter(b=>b.t<.8);
+ // smoke parts and engine flames make trails
+ if(!fl.dead&&fl.thr>.1)for(const [k,c] of fl.cells)if(c.t=='smoke'&&Math.random()<.9&&!c.used){const [x,y]=worldOf(k,c);fl.ps.push({x,y,vx:0,vy:0,t:0,l:2.2,k:'s'})}}
+function drawFly(){const w=fcv.width/DPR,h=fcv.height/DPR;fx.setTransform(DPR,0,0,DPR,0,0);
+ const Z=Math.max(18,Math.min(30,w/36)),sy=h*.5,scx=w*.4,cam={x:fl.x,y:Math.max(fl.y,5)};const X=x=>scx+(x-cam.x)*Z*.8,Y=y=>sy-(y-cam.y)*Z*.8;
+ const sg=fx.createLinearGradient(0,0,0,h);sg.addColorStop(0,'#2a78c8');sg.addColorStop(1,'#bfe6fa');fx.fillStyle=sg;fx.fillRect(0,0,w,h);
+ fx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<8;i++){const x=((i*330-cam.x*.2)%(w+300)+w+300)%(w+300)-150,y=60+(i*57%140);fx.beginPath();fx.ellipse(x,y,50,16,0,0,7);fx.fill()}
+ fx.fillStyle='#4a7c33';fx.fillRect(0,Y(0),w,h);fx.fillStyle='#3a6528';fx.fillRect(0,Y(0),w,4);
+ fx.fillStyle='#455a64';fx.fillRect(X(-40)-0,Y(0),(X(190)-X(-40)),5);
+ fx.fillStyle='#fff';for(let i=-30;i<180;i+=14)fx.fillRect(X(i),Y(0)+1,X(i+6)-X(i),2);
+ for(const t of fl.tg){if(!t.alive)continue;const x=X(t.x),y=Y(0);fx.fillStyle='#8d6e63';fx.fillRect(x-t.w/2*Z*.4,y-t.h*Z*.4,t.w*Z*.4,t.h*Z*.4);fx.fillStyle='#b71c1c';fx.fillRect(x-t.w/2*Z*.4-3,y-t.h*Z*.4-6,t.w*Z*.4+6,6)}
+ // trails
+ for(const p of fl.ps){if(p.k=='s'){fx.fillStyle='rgba(255,255,255,'+(.55*(1-p.t/p.l))+')';fx.beginPath();fx.arc(X(p.x),Y(p.y),4+p.t*5,0,7);fx.fill()}else if(p.k=='f'){fx.fillStyle='rgba(255,'+(120+p.t*100|0)+',40,'+(1-p.t/p.l)+')';fx.beginPath();fx.arc(X(p.x),Y(p.y),3,0,7);fx.fill()}}
+ // bombs & missiles
+ for(const b of fl.bombs){fx.save();fx.translate(X(b.x),Y(b.y));fx.fillStyle='#37474f';fx.beginPath();fx.ellipse(0,0,.55*Z*.8,.3*Z*.8,-Math.atan2(b.vy,b.vx),0,7);fx.fill();fx.restore()}
+ for(const m of fl.mis){fx.save();fx.translate(X(m.x),Y(m.y));fx.rotate(-m.a);fx.fillStyle='#eceff1';fx.fillRect(-.5*Z*.8,-.12*Z*.8,Z*.8,.24*Z*.8);fx.fillStyle='#e53935';fx.fillRect(.3*Z*.8,-.12*Z*.8,.2*Z*.8,.24*Z*.8);if(m.t>.35){fx.fillStyle='#ffb300';fx.beginPath();fx.moveTo(-.5*Z*.8,-.1*Z*.8);fx.lineTo(-1.1*Z*.8,0);fx.lineTo(-.5*Z*.8,.1*Z*.8);fx.fill()}fx.restore()}
+ // the plane: same 3D model, looked at from the side
+ if(!fl.dead){const t=fl.flip?Math.sin(Math.PI*fl.flip.t):0,a=fl.yaw,b=.5*t*(fl.dir>0?1:1)*1,D=60-t*30,sc=Z*.8*(1+.25*t);
+  const px=X(fl.x),py=Y(fl.y),r=-fl.th*Math.cos(a);
+  fx.save();fx.translate(px,py);fx.rotate(r);
+  const fs=faces(a,b,D,(k,c)=>fl.cells.get(k).used);
+  // flames behind engines (drawn first so they sit under the plane)
+  const flame=Math.max(.2,fl.thr);
+  for(const [k,c] of fl.cells){const sp=P[c.t];if(!sp.fl||c.used)continue;const [x,y,z]=U(k),back=[[x-.5-1.2*flame*sp.fl,y+sp.o,z],[x-.5,y+sp.o+.28,z],[x-.5,y+sp.o-.28,z]].map(p=>view([p[0]-fl.cx,p[1]-fl.low,p[2]],a,b,D));if(fl.thr<.05)continue;fx.fillStyle=sp.fl==2?'#ff7043':'#ffd54f';poly(fx,back,0,0,sc);fx.fill()}
+  for(const f of fs){poly(fx,f.pts.map(p=>[p[0]+0,p[1]+0]).map(p=>p),0,0,sc);fx.fillStyle=rgb(f.col,.8+.2*(f.sh));fx.fill();fx.strokeStyle='rgba(10,20,40,.7)';fx.lineWidth=1.3;fx.stroke()}
+  fx.restore()}
+ // plane model shift: faces() is centred on world (0,0,0); we shift by drawing offsets inside faces via view() of cx/low below
+ for(const b of fl.boom){const u=b.t/.8,r=b.r*Z*.8*(.4+u*.9);const g=fx.createRadialGradient(X(b.x),Y(b.y),0,X(b.x),Y(b.y),r);g.addColorStop(0,'rgba(255,255,230,'+(1-u)+')');g.addColorStop(.4,'rgba(255,170,50,'+.8*(1-u)+')');g.addColorStop(1,'rgba(255,90,20,0)');fx.fillStyle=g;fx.beginPath();fx.arc(X(b.x),Y(b.y),r,0,7);fx.fill()}
+ const left=[...fl.cells.values()].filter(c=>!c.used);
+ $('hud').innerHTML='SPEED '+(fl.s*3.6|0)+' km/h<br>ALT '+(fl.y|0)+' m<br>THROTTLE '+(fl.thr*100|0)+'%<br>FACING '+(fl.dir>0?'RIGHT →':'← LEFT')+'<br>BOMBS '+left.filter(c=>c.t=='bomb').length+' · MISSILES '+left.filter(c=>c.t=='missile').length+'<br>TARGETS LEFT '+fl.tg.filter(t=>t.alive).length+(fl.dead?'<br><span style="color:#ff5252">CRASHED — press R</span>':'')+'<br><small style="font-weight:400">W/S throttle · ↑/↓ pitch · F switch · B bomb · M missile · R restart</small>'}
+// the plane must be centred on its own centre and stand on its wheels
+/* ---------- main loop ---------- */
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(mode=='edit')drawEditor();else if(fl){step(dt);drawFly()}requestAnimationFrame(loop)}
+addEventListener('resize',fit);preset('trijet');fit();requestAnimationFrame(loop);
+</script></body></html>
