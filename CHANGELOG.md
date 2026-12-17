@@ -91,3 +91,5 @@
 55. v1.0.46 — The 4 quest planes now have their own special looks: Candy Cane Glider (candy cane over the cockpit, striped wings), Reindeer Hauler (antlers, glowing red nose, bell belt), Santa's Jet (Santa hat and beard cockpit, gold belt), Star Express (glowing golden star on the cockpit, twinkling stars). "Copy & edit" drops these looks.
 
 56. v1.0.47 — The 4 quest planes are now their own designs (no more copies of other presets): Candy Cane Glider (twin-wing glider), Reindeer Hauler (short 4-prop sleigh freighter), Santa's Jet (5 jet engines, still over 1000 km/h), Star Express (double-deck liner with 4 fans).
+
+57. v1.0.48 — The 4 Christmas quest planes are hidden from the plane list until the event starts (18 Dec 2026, 00:00 Czechia time). Then they appear (locked ones show their unlock day).
