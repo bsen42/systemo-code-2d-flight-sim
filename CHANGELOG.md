@@ -87,3 +87,5 @@
 53. **v1.0.44 – 747 kamburu (2 kat)**: 747 Jumbo artık üst katlı: gövdenin önünde pencereli bir kambur (7 hücre), kendi kapısı ve önünde Jumbo kokpiti var; alt burun yuvarlak yolcu burnu. Üst kat yolcuları da sayılır (pax 102) ve üst kapıdan kayakla tahliye olur.
 
 54. v1.0.45 — Harder Christmas quests + 4 quest planes (Candy Cane Glider day 3, Reindeer Hauler day 4, Santa's Jet day 5, Star Express day 7). Some quests only count in that plane. Quests reset (new keys ss2d_xmas3 / ss2d_xq3).
+
+55. v1.0.46 — The 4 quest planes now have their own special looks: Candy Cane Glider (candy cane over the cockpit, striped wings), Reindeer Hauler (antlers, glowing red nose, bell belt), Santa's Jet (Santa hat and beard cockpit, gold belt), Star Express (glowing golden star on the cockpit, twinkling stars). "Copy & edit" drops these looks.
