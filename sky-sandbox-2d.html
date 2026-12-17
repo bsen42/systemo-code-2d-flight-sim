@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.41 · 2026-12-17 13:32 UTC</span>
+<span id="ver">v1.0.42 · 2026-12-17 14:30 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -839,16 +839,17 @@ const XM_START=Date.UTC(2026,11,17,23,0,0);        // 18.12.2026 00:00 Czechia (
 const XM_END=XM_START+7*864e5;                     // 25.12.2026 00:00 Czechia
 const XM_LV=['#c62828','#ffffff'];
 const lvOf=c=>WR_ON?XM_LV:(c||DEF);
-const QL=[[1,'a1','Fly for 1 minute','air',60,'s'],[1,'a2','Climb to 200 m','maxalt',200,'m'],[1,'a3','Land and stop on the ground','land',1,''],
- [2,'b1','Fly 3 km','dist',3,'km'],[2,'b2','Use the flaps in the air for 3 s','flaps',3,'s'],[2,'b3','Pull the landing gear up in flight (G)','gear',1,''],
- [3,'c1','Climb to 500 m','maxalt',500,'m'],[3,'c2','Glide with the throttle at zero for 10 s','glide',10,'s'],[3,'c3','Land gently (softer than 2.5 m/s)','gland',1,''],
- [4,'d1','Fly 8 km','dist',8,'km'],[4,'d2','Fly over water for 5 s','water',5,'s'],[4,'d3','Use the spoilers in the air for 3 s (T)','spoil',3,'s'],
- [5,'e1','Reach 300 km/h','speed',300,'km/h'],[5,'e2','Fly upside down for 3 s','inv',3,'s'],[5,'e3','Do one full loop','loop',1,''],
- [6,'f1','Fly 15 km','dist',15,'km'],[6,'f2','Land 3 times','land',3,''],[6,'f3','Fly 2 different planes (20 s each)','planes',2,''],
- [7,'g1','Climb to 800 m','maxalt',800,'m'],[7,'g2','Fly 25 km','dist',25,'km'],[7,'g3','Make a perfect landing (softer than 1.5 m/s)','pland',1,'']];
+const QL=[[1,'a1','Fly for 5 minutes in total','air',300,'s'],[1,'a2','Climb to 500 m','maxalt',500,'m'],[1,'a3','Land and stop on the ground 2 times','land',2,''],
+ [2,'b1','Fly 20 km in total','dist',20,'km'],[2,'b2','Use the flaps in the air for 1 minute','flaps',60,'s'],[2,'b3','Land gently (softer than 2 m/s) 2 times','gland',2,''],
+ [3,'c1','Climb to 1500 m','maxalt',1500,'m'],[3,'c2','Glide with the throttle at zero for 90 s','glide',90,'s'],[3,'c3','Fly 30 km in total','dist',30,'km'],
+ [4,'d1','Fly over water for 2 minutes','water',120,'s'],[4,'d2','Use the spoilers in the air for 45 s (T)','spoil',45,'s'],[4,'d3','Land and stop on the ground 5 times','land',5,''],
+ [5,'e1','Reach 400 km/h','speed',400,'km/h'],[5,'e2','Fly upside down for 30 s in total','inv',30,'s'],[5,'e3','Do 5 full loops','loop',5,''],
+ [6,'f1','Fly 60 km in total','dist',60,'km'],[6,'f2','Fly 3 different planes (1 minute each)','planes',3,''],[6,'f3','Make 2 perfect landings (softer than 1.5 m/s)','pland',2,''],
+ [7,'g1','Climb to 3000 m','maxalt',3000,'m'],[7,'g2','Fly 80 km in total','dist',80,'km'],[7,'g3','Make 3 perfect landings (softer than 1.5 m/s)','pland',3,'']];
+const QMIN=[10,15,15,20,20,25,30]; // rough minutes of flying per day
 let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[]};
-try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq')||'{}'))}catch(e){}
-const xSave=()=>{try{localStorage.setItem('ss2d_xmas',JSON.stringify(XS));localStorage.setItem('ss2d_xq',JSON.stringify(XQ))}catch(e){}};
+try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas2')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq2')||'{}'))}catch(e){}
+const xSave=()=>{try{localStorage.setItem('ss2d_xmas2',JSON.stringify(XS));localStorage.setItem('ss2d_xq2',JSON.stringify(XQ))}catch(e){}};
 function xNow(){if(window.TESTNOW!=null)return window.TESTNOW;let t=Date.now(),sn=0;try{sn=+localStorage.getItem('ss2d_seen')||0}catch(e){}if(sn>t)t=sn;else if(t>sn+60000){try{localStorage.setItem('ss2d_seen',String(t))}catch(e){}}return t}
 const qDayOf=n=>n<XM_START?0:Math.min(7,Math.floor((n-XM_START)/864e5)+1);
 const qCount=()=>QL.filter(q=>XQ.done[q[1]]).length;
@@ -860,7 +861,7 @@ function qTick(dt){if(!QA||!sim||sim.crash>0||sim.ej)return;const T=sim.qt||(sim
  const alt=sim.y-sim.hg-gh(sim.x),air=alt>3,v=Math.hypot(sim.vx,sim.vy),kmh=v*3.6;
  if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.03||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
   if(sim.gu==1&&T.pgu==0)qAdd('gear',1);let dth=sim.th-T.pth;dth=Math.atan2(Math.sin(dth),Math.cos(dth));T.acc+=dth;if(Math.abs(T.acc)>=6.0){T.acc=0;qAdd('loop',1)}
-  T.pt+=dt;if(T.pt>=20&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
+  T.pt+=dt;if(T.pt>=60&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
   T.pvy=sim.vy;if(T.air>8)T.landed=0;if(alt>8)T.sink=0}
  else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<2.5)qAdd('gland',1);if(T.sink<1.5)qAdd('pland',1)}}}
  T.pgu=sim.gu;T.pth=sim.th;T.qs+=dt;if(T.qs>5){T.qs=0;xSave()}if(speedOK(kmh))qAdd('speed',kmh,1)}
@@ -882,7 +883,7 @@ function xDeco(c,q,st){const T=performance.now()/1000;
  const tw=document.createElement('div');tw.style.cssText='position:relative;margin-top:10px;padding-top:8px;border-top:1px dashed #fff6;font-size:11px';tw.innerHTML='<span id="xnow"></span>';
  const two=n=>String(n).padStart(2,'0'),fmt=n=>new Date(n).toLocaleString('en-GB',{timeZone:'Europe/Prague',dateStyle:'medium',timeStyle:'medium'});
  const left=()=>{const d=Math.max(0,XM_END-xNow());return Math.floor(d/864e5)+' d '+two(Math.floor(d%864e5/36e5))+' h '+two(Math.floor(d%36e5/6e4))+' m '+two(Math.floor(d%6e4/1e3))+' s'};
- const qRow=(q,day)=>{const done=XQ.done[q[1]],lock=q[0]>day,pv=Math.min(q[4],XQ.prog[q[1]]||0),pc=done?100:Math.round(pv/q[4]*100);return '<div class="qr'+(lock?' qd':'')+'"><i>'+(done?'✅':lock?'🔒':'⬜')+'</i><span style="flex:1">'+q[2]+'</span>'+(lock?'<small style="margin:0">day '+q[0]+'</small>':'<span class="qb"><b style="width:'+pc+'%"></b></span><small style="margin:0;width:62px;text-align:right">'+(done?'done':(q[3]=='dist'?pv.toFixed(1):Math.floor(pv))+'/'+q[4]+(q[5]?' '+q[5]:''))+'</small>')+'</div>'};
+ const fv=(v,u)=>u=='s'&&v>=60?Math.floor(v/60)+':'+two(Math.floor(v%60)):(u=='km'?v.toFixed(1):Math.floor(v)),qRow=(q,day)=>{const done=XQ.done[q[1]],lock=q[0]>day,pv=Math.min(q[4],XQ.prog[q[1]]||0),pc=done?100:Math.round(pv/q[4]*100);return '<div class="qr'+(lock?' qd':'')+'"><i>'+(done?'✅':lock?'🔒':'⬜')+'</i><span style="flex:1">'+q[2]+'</span>'+(lock?'<small style="margin:0">day '+q[0]+'</small>':'<span class="qb"><b style="width:'+pc+'%"></b></span><small style="margin:0;width:62px;text-align:right">'+(done?'done':fv(pv,q[5])+' / '+fv(q[4],q[5])+(q[5]&&!(q[5]=='s'&&q[4]>=60)?' '+q[5]:''))+'</small>')+'</div>'};
  let lastKey='';
  function key(){const n=xNow();return [XS.claimed,XS.on,qDayOf(n),n<XM_START,n<XM_END,qCount(),XQ.doneAt?1:0].join('|')}
  function render(){qRefresh();const now=xNow(),day=QDAY,n=qCount();let h='';lastKey=key();
@@ -890,7 +891,7 @@ function xDeco(c,q,st){const T=performance.now()/1000;
   else if(now<XM_START)h='<h3>🎄 Christmas quests · starting soon</h3><p>From <b>18 Dec 2026, 00:00 (Czechia time)</b> there are 3 quests every day for 7 days. Finish all 21 and you can claim the Christmas wrap forever.</p>';
   else if(XQ.doneAt&&XQ.doneAt<XM_END)h='<h3>🎄 All 21 quests done!</h3><p>Great flying! Claim your Christmas wrap now.</p><button class="btn go" id="xClaim">Claim the wrap</button>';
   else if(now>=XM_END)h='<h3>🎄 Christmas quests · ended</h3><p>The quests ended on 25 Dec 2026, 00:00 (Czechia time) and the wrap can not be claimed any more. You finished '+n+' of 21.</p>';
-  else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY</div>'+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
+  else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY · about '+QMIN[day-1]+' min of flying</div>'+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
    +(QL.some(q=>q[0]<day&&!XQ.done[q[1]])?'<div class="qh">EARLIER DAYS (still open)</div>'+QL.filter(q=>q[0]<day&&!XQ.done[q[1]]).map(q=>qRow(q,day)).join(''):'')
    +'<details><summary>All days</summary>'+[1,2,3,4,5,6,7].map(d=>'<div class="qh">DAY '+d+'</div>'+QL.filter(q=>q[0]==d).map(q=>qRow(q,day)).join('')).join('')+'</details><small>Quests count while you fly. A new day unlocks at midnight Czechia time. Quests you miss stay open until the end.</small>'}
   body.innerHTML=h;tw.querySelector('#xnow').textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+fmt(now)+' (Prague)';
