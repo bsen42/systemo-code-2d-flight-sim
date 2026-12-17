@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.43 · 2026-12-17 14:43 UTC</span>
+<span id="ver">v1.0.44 · 2026-12-17 16:22 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -744,6 +744,11 @@ function autoEl(dt){
 [['747 Jumbo',['TT.........................','TTT.........................','BBBBBBBBBWWWWWWWWWBBBBBBXBBBI','............H.H......H'],['#ffffff','#1565c0'],{wb:'B',eng:[[10,'fan'],[12,'fan'],[15,'fan'],[17,'fan']]}],
 ['Beluga',['TT........................','TTT.....WWWWWWWWWW.......','bbbbbbbbbbbbbbbbbbYbbbbbU','bbbbbbbbbbbbbbbbbbbbbbbbZ','........K..K..K.......G'],['#f5f5f5','#1e88e5'],{eng:[[10,'fan',2],[15,'fan',2]]}],
 ['Strike Fighter',['TT..................','TTT..........CC.....','AAbbbbbwwwwwbbbbbbbb','....AA...O......O...'],['#b0bec5','#37474f'],{wb:'b'}]].forEach(([n,r,c,o])=>presets.push({name:n,parts:AA(r,o),c}));
+{const j=presets.find(p=>p.name=='747 Jumbo'),ps=j.parts,nose=ps.findIndex(q=>q.t=='cockpit'&&q.y==0);if(nose>=0)ps.splice(nose,1,{t:'body',v:4,x:14,y:0}); // lower nose = round passenger nose, the cockpit moves up
+ // the hump: a second floor with its own windows, door and the cockpit in front
+ for(let x=6;x<=11;x++)ps.push({t:'body',v:x==6?5:1,x,y:1});
+ ps.push({t:'door',v:0,x:9,y:1});
+ ps.push({t:'cockpit',v:3,x:12,y:1})}
 let anim=0,selP=null;
 (()=>{const e=$('editor'),top=document.createElement('div'),es=document.createElement('div'),sv=document.createElement('button');top.id='etop';es.id='es2';sv.className='btn';sv.id='eSave';sv.textContent='Save';$('eFly').textContent='Test fly';
  top.append($('eBack'),$('ename'),es,$('eFly'),sv);e.insertBefore(top,$('eMain'));
