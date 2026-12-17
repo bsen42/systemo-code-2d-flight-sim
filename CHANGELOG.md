@@ -89,3 +89,5 @@
 54. v1.0.45 — Harder Christmas quests + 4 quest planes (Candy Cane Glider day 3, Reindeer Hauler day 4, Santa's Jet day 5, Star Express day 7). Some quests only count in that plane. Quests reset (new keys ss2d_xmas3 / ss2d_xq3).
 
 55. v1.0.46 — The 4 quest planes now have their own special looks: Candy Cane Glider (candy cane over the cockpit, striped wings), Reindeer Hauler (antlers, glowing red nose, bell belt), Santa's Jet (Santa hat and beard cockpit, gold belt), Star Express (glowing golden star on the cockpit, twinkling stars). "Copy & edit" drops these looks.
+
+56. v1.0.47 — The 4 quest planes are now their own designs (no more copies of other presets): Candy Cane Glider (twin-wing glider), Reindeer Hauler (short 4-prop sleigh freighter), Santa's Jet (5 jet engines, still over 1000 km/h), Star Express (double-deck liner with 4 fans).
