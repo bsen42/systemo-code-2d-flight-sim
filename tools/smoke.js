@@ -9,7 +9,7 @@ const mk=()=>{const f=function(){};return new Proxy(f,{get(t,k){if(k===Symbol.to
  if(k==='getBoundingClientRect')return()=>({left:0,top:0,width:650,height:300});if(k==='querySelector')return()=>mk();if(k==='querySelectorAll')return()=>[];
  if(k==='value')return'';if(k==='width'||k==='height')return 650;return t[k]!==undefined?t[k]:mk()},set(t,k,v){t[k]=v;return true},apply(){return mk()},construct(){return mk()}})};
 const els={},store={};
-const g={document:{getElementById:id=>els[id]||(els[id]=mk()),createElement:()=>mk(),querySelectorAll:()=>[],addEventListener(){}},
+const g={document:{getElementById:id=>els[id]||(els[id]=mk()),createElement:()=>mk(),querySelectorAll:()=>[],querySelector:()=>mk(),head:mk(),body:mk(),hidden:false,addEventListener(){}},matchMedia:()=>({matches:false}),
  localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},innerWidth:900,innerHeight:420,devicePixelRatio:1,addEventListener(){},requestAnimationFrame(){},
  performance:{now:()=>0},setInterval(){},clearInterval(){},setTimeout(){},prompt:()=>'TXT',console,Math,JSON,Set,Array,Object,Number,String,Date,Proxy,Symbol,parseInt,parseFloat,isNaN};
 g.window=g;vm.createContext(g);
