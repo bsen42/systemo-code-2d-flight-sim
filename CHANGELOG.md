@@ -85,3 +85,5 @@
 51. **v1.0.42 – Noel görevleri zorlaştırıldı**: günlük 3 görev toplamda yaklaşık 10–30 dk sürecek (gün 1 ≈10 dk … gün 7 ≈30 dk): daha uzun uçuş süresi/mesafe, daha yüksek irtifa, çoklu iniş, 5 loop vb.; "3 farklı uçak" için 1 dk/uçak. Süreler dk:sn gösterilir, "TODAY · about N min" etiketi eklendi. Depolama anahtarları ss2d_xmas2 / ss2d_xq2 (eski test ilerlemesi sıfırlanır).
 52. **v1.0.43 – Switch (taraf değiştirme)**: uçuşta üst sıradaki ⟲ SWITCH düğmesi veya U tuşu: uçak 3B görünüme geçip 180° dönerek diğer tarafa bakar (~1.3 sn), dünya da aynalanır; kontroller aynı kalır. Dönüş sırasında alev/iniş takımı animasyonu çizilmez. Yeniden başlatınca (R) sağa bakar.
 53. **v1.0.44 – 747 kamburu (2 kat)**: 747 Jumbo artık üst katlı: gövdenin önünde pencereli bir kambur (7 hücre), kendi kapısı ve önünde Jumbo kokpiti var; alt burun yuvarlak yolcu burnu. Üst kat yolcuları da sayılır (pax 102) ve üst kapıdan kayakla tahliye olur.
+
+54. v1.0.45 — Harder Christmas quests + 4 quest planes (Candy Cane Glider day 3, Reindeer Hauler day 4, Santa's Jet day 5, Star Express day 7). Some quests only count in that plane. Quests reset (new keys ss2d_xmas3 / ss2d_xq3).

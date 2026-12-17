@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.44 · 2026-12-17 16:22 UTC</span>
+<span id="ver">v1.0.45 · 2026-12-17 16:41 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -438,7 +438,7 @@ function buildMenu(){const box=$('cards');box.innerHTML='';rwsR();
   const bx=d.lastChild;const b1=document.createElement('button');b1.className='btn';b1.textContent=cu?'Edit':'Copy & edit';
   b1.onclick=e=>{e.stopPropagation();p.par?openDesigner(p,cu?i:-1,cu):openEditor(p,cu?i:-1,cu)};bx.appendChild(b1);
   if(cu){const b2=document.createElement('button');b2.className='btn';b2.textContent='Delete';b2.onclick=e=>{e.stopPropagation();customs.splice(i,1);saveC();buildMenu()};bx.appendChild(b2)}
-  d.onclick=()=>startFlight(p);box.appendChild(d);LV=lvOf(p.c);thumb(d.querySelector('canvas'),p.parts)};
+  giftTag(p,d,b1);d.onclick=()=>{if(giftOpen(p))startFlight(p)};box.appendChild(d);LV=lvOf(p.c);thumb(d.querySelector('canvas'),p.parts)};
  presets.forEach((p,i)=>mk(p,i,false));customs.forEach((p,i)=>mk(p,i,true))}
 $('newBtn').onclick=()=>openEditor({name:'My Plane',parts:[]},-1,true);
 /* ---------- flight ---------- */
@@ -845,29 +845,30 @@ const XM_START=Date.UTC(2026,11,17,23,0,0);        // 18.12.2026 00:00 Czechia (
 const XM_END=XM_START+7*864e5;                     // 25.12.2026 00:00 Czechia
 const XM_LV=['#c62828','#ffffff'];
 const lvOf=c=>WR_ON?XM_LV:(c||DEF);
-const QL=[[1,'a1','Fly for 5 minutes in total','air',300,'s'],[1,'a2','Climb to 500 m','maxalt',500,'m'],[1,'a3','Land and stop on the ground 2 times','land',2,''],
- [2,'b1','Fly 20 km in total','dist',20,'km'],[2,'b2','Use the flaps in the air for 1 minute','flaps',60,'s'],[2,'b3','Land gently (softer than 2 m/s) 2 times','gland',2,''],
- [3,'c1','Climb to 1500 m','maxalt',1500,'m'],[3,'c2','Glide with the throttle at zero for 90 s','glide',90,'s'],[3,'c3','Fly 30 km in total','dist',30,'km'],
- [4,'d1','Fly over water for 2 minutes','water',120,'s'],[4,'d2','Use the spoilers in the air for 45 s (T)','spoil',45,'s'],[4,'d3','Land and stop on the ground 5 times','land',5,''],
- [5,'e1','Reach 400 km/h','speed',400,'km/h'],[5,'e2','Fly upside down for 30 s in total','inv',30,'s'],[5,'e3','Do 5 full loops','loop',5,''],
- [6,'f1','Fly 60 km in total','dist',60,'km'],[6,'f2','Fly 3 different planes (1 minute each)','planes',3,''],[6,'f3','Make 2 perfect landings (softer than 1.5 m/s)','pland',2,''],
- [7,'g1','Climb to 3000 m','maxalt',3000,'m'],[7,'g2','Fly 80 km in total','dist',80,'km'],[7,'g3','Make 3 perfect landings (softer than 1.5 m/s)','pland',3,'']];
-const QMIN=[10,15,15,20,20,25,30]; // rough minutes of flying per day
-let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[]};
-try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas2')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq2')||'{}'))}catch(e){}
-const xSave=()=>{try{localStorage.setItem('ss2d_xmas2',JSON.stringify(XS));localStorage.setItem('ss2d_xq2',JSON.stringify(XQ))}catch(e){}};
+const QL=[[1,'a1','Fly for 15 minutes in total','air',900,'s'],[1,'a2','Climb to 1000 m','maxalt',1000,'m'],[1,'a3','Land and stop on the ground 5 times','land',5,''],
+ [2,'b1','Fly 50 km in total','dist',50,'km'],[2,'b2','Use the flaps in the air for 3 minutes','flaps',180,'s'],[2,'b3','Land gently (softer than 2 m/s) 4 times','gland',4,''],
+ [3,'c1','Climb to 2000 m','maxalt',2000,'m'],[3,'c2','Fly 40 km in the Candy Cane Glider','dist',40,'km','glider'],[3,'c3','Glide with the throttle at zero for 5 minutes','glide',300,'s'],
+ [4,'d1','Fly over water for 5 minutes','water',300,'s'],[4,'d2','Fly 45 km in the Reindeer Hauler','dist',45,'km','hauler'],[4,'d3','Land the Reindeer Hauler 3 times','land',3,'','hauler'],
+ [5,'e1',"Reach 900 km/h in Santa's Jet",'speed',900,'km/h','jet'],[5,'e2','Fly upside down for 2 minutes in total','inv',120,'s'],[5,'e3',"Do 15 full loops in Santa's Jet",'loop',15,'','jet'],
+ [6,'f1','Fly 120 km in total','dist',120,'km'],[6,'f2','Fly 3 different planes (2 minutes each)','planes',3,''],[6,'f3','Make 4 perfect landings (softer than 1.5 m/s)','pland',4,''],
+ [7,'g1','Climb to 4000 m','maxalt',4000,'m'],[7,'g2','Fly 100 km in the Star Express','dist',100,'km','star'],[7,'g3','Make 3 perfect landings in the Star Express','pland',3,'','star']];
+const QMIN=[25,30,30,35,20,30,45]; // rough minutes of flying per day
+const GIFTS=[{qid:'glider',name:'Candy Cane Glider',day:3},{qid:'hauler',name:'Reindeer Hauler',day:4},{qid:'jet',name:"Santa's Jet",day:5},{qid:'star',name:'Star Express',day:7}];
+let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[],gifts:{}};
+try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas3')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq3')||'{}'))}catch(e){}
+const xSave=()=>{try{localStorage.setItem('ss2d_xmas3',JSON.stringify(XS));localStorage.setItem('ss2d_xq3',JSON.stringify(XQ))}catch(e){}};
 function xNow(){if(window.TESTNOW!=null)return window.TESTNOW;let t=Date.now(),sn=0;try{sn=+localStorage.getItem('ss2d_seen')||0}catch(e){}if(sn>t)t=sn;else if(t>sn+60000){try{localStorage.setItem('ss2d_seen',String(t))}catch(e){}}return t}
 const qDayOf=n=>n<XM_START?0:Math.min(7,Math.floor((n-XM_START)/864e5)+1);
 const qCount=()=>QL.filter(q=>XQ.done[q[1]]).length;
-function qRefresh(){const n=xNow();QDAY=qDayOf(n);QA=n>=XM_START&&n<XM_END&&!XS.claimed&&qCount()<QL.length;WR_ON=!!(XS.claimed&&XS.on)}
+function qRefresh(){const n=xNow();QDAY=qDayOf(n);if(n>=XM_START&&n<XM_END){let ch=0;for(const g of GIFTS)if(g.day<=QDAY&&!XQ.gifts[g.qid]){XQ.gifts[g.qid]=1;ch=1}if(ch){xSave();if(window.buildMenu&&typeof buildMenu=='function')try{buildMenu()}catch(e){}}}QA=n>=XM_START&&n<XM_END&&!XS.claimed&&qCount()<QL.length;WR_ON=!!(XS.claimed&&XS.on)}
 /* --- quest progress --- */
-function qAdd(kind,v,mx){let hit=0;for(const q of QL){if(q[3]!=kind||q[0]>QDAY||XQ.done[q[1]])continue;XQ.prog[q[1]]=mx?Math.max(XQ.prog[q[1]]||0,v):(XQ.prog[q[1]]||0)+v;if(XQ.prog[q[1]]>=q[4]){XQ.done[q[1]]=1;hit=1;if(sim)note('QUEST DONE: '+q[2]);if(qCount()>=QL.length&&!XQ.doneAt)XQ.doneAt=xNow()}}
+function qAdd(kind,v,mx){let hit=0;const pid=sim&&sim.p?sim.p.qid:null;for(const q of QL){if(q[3]!=kind||q[0]>QDAY||XQ.done[q[1]]||(q[6]&&q[6]!=pid))continue;XQ.prog[q[1]]=mx?Math.max(XQ.prog[q[1]]||0,v):(XQ.prog[q[1]]||0)+v;if(XQ.prog[q[1]]>=q[4]){XQ.done[q[1]]=1;hit=1;if(sim)note('QUEST DONE: '+q[2]);if(qCount()>=QL.length&&!XQ.doneAt)XQ.doneAt=xNow()}}
  if(hit){xSave();qRefresh();window.__xm&&window.__xm.render()}}
 function qTick(dt){if(!QA||!sim||sim.crash>0||sim.ej)return;const T=sim.qt||(sim.qt={air:0,at:0,pvy:0,pgu:sim.gu,acc:0,pth:sim.th,sink:0,landed:1,pt:0,qs:0});
  const alt=sim.y-sim.hg-gh(sim.x),air=alt>3,v=Math.hypot(sim.vx,sim.vy),kmh=v*3.6;
  if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.03||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
   if(sim.gu==1&&T.pgu==0)qAdd('gear',1);let dth=sim.th-T.pth;dth=Math.atan2(Math.sin(dth),Math.cos(dth));T.acc+=dth;if(Math.abs(T.acc)>=6.0){T.acc=0;qAdd('loop',1)}
-  T.pt+=dt;if(T.pt>=60&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
+  T.pt+=dt;if(T.pt>=120&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
   T.pvy=sim.vy;if(T.air>8)T.landed=0;if(alt>8)T.sink=0}
  else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<2.5)qAdd('gland',1);if(T.sink<1.5)qAdd('pland',1)}}}
  T.pgu=sim.gu;T.pth=sim.th;T.qs+=dt;if(T.qs>5){T.qs=0;xSave()}if(speedOK(kmh))qAdd('speed',kmh,1)}
@@ -881,6 +882,15 @@ function xDeco(c,q,st){const T=performance.now()/1000;
  else if(q.t=='cockpit'){c.fillStyle='#c62828';c.beginPath();c.moveTo(-.3,-.38);c.quadraticCurveTo(0,-.95,.34,-.42);c.lineTo(.34,-.34);c.lineTo(-.3,-.3);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(-.32,-.4,.68,.1);c.beginPath();c.arc(.1,-.78,.08,0,7);c.fill()}
  else if(isEng(q.t)){c.fillStyle='#fff';c.fillRect(-.06,-.3,.12,.6);c.fillStyle='#c62828';c.fillRect(-.06,-.3,.12,.2);c.fillRect(-.06,.1,.12,.2)}}
 
+
+/* ---------- quest planes (gifts) ---------- */
+function giftOpen(p){return !p.gift||!!(XQ.gifts&&XQ.gifts[p.qid])}
+function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(giftOpen(p)){sm.textContent='🎁 Quest plane · '+sm.textContent}else{sm.textContent='🔒 Unlocks on day '+p.gift+' of the Christmas quests';d.style.opacity='.55';d.style.filter='grayscale(.7)';d.style.cursor='default';b1.disabled=true}}
+{const cl=n=>presets.find(p=>p.name==n).parts.map(q=>({...q}));
+ presets.push({name:'Candy Cane Glider',qid:'glider',gift:3,parts:AA(['.TT..................','.TTT.............MM..','BBBBBWWWWWWWWWWWWBBBBP','........O............'],{wb:'B'}),c:['#ffffff','#c62828']});
+ presets.push({name:'Reindeer Hauler',qid:'hauler',gift:4,parts:cl('Cargo Hauler'),c:['#8d6e63','#c62828']});
+ presets.push({name:"Santa's Jet",qid:'jet',gift:5,parts:cl('Strike Fighter'),c:['#c62828','#ffffff']});
+ presets.push({name:'Star Express',qid:'star',gift:7,parts:cl('747 Jumbo'),c:['#1b5e20','#ffd740']})}
 /* --- card in the menu --- */
 (()=>{const card=document.createElement('div');card.id='xm';card.style.cssText='margin:8px auto 12px;max-width:680px;padding:12px 14px;border-radius:14px;border:2px solid #ffd740;background:linear-gradient(135deg,#7f1111,#1b5e20);color:#fff;position:relative;overflow:hidden;text-align:left';
  const st=document.createElement('style');st.textContent='#xm .fl{position:absolute;top:-14px;color:#fff;opacity:.8;animation:xf 7s linear infinite;pointer-events:none}@keyframes xf{to{transform:translateY(260px) rotate(300deg)}}#xm h3{margin:0 0 4px;font-size:18px}#xm p{margin:2px 0 8px;font-size:13px;opacity:.95}#xm .btn{margin:2px 4px 2px 0}#xm small{display:block;margin-top:6px;opacity:.75;font-size:11px}#xm .go{background:#ffd740;color:#3e2723;border-color:#fff;font-weight:800}#xm .qr{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}#xm .qr i{font-style:normal;width:20px;text-align:center}#xm .qb{flex:0 0 90px;height:7px;border-radius:5px;background:#0006;overflow:hidden}#xm .qb b{display:block;height:100%;background:#ffd740}#xm .qd{opacity:.6}#xm details{margin-top:6px;font-size:12px}#xm summary{cursor:pointer}#xm .qh{margin:8px 0 2px;font-weight:800;font-size:12px;letter-spacing:.4px;opacity:.9}#setd{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:flex;align-items:center;justify-content:center}#setd.hidden{display:none}#setd .c{background:#1b2c45;border:1px solid #3b5378;border-radius:16px;padding:16px 18px;max-width:420px;width:90%}#setd h2{margin:0 0 10px}#setd .r2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}#setd small{opacity:.7;display:block}';document.head.appendChild(st);
@@ -897,7 +907,7 @@ function xDeco(c,q,st){const T=performance.now()/1000;
   else if(now<XM_START)h='<h3>🎄 Christmas quests · starting soon</h3><p>From <b>18 Dec 2026, 00:00 (Czechia time)</b> there are 3 quests every day for 7 days. Finish all 21 and you can claim the Christmas wrap forever.</p>';
   else if(XQ.doneAt&&XQ.doneAt<XM_END)h='<h3>🎄 All 21 quests done!</h3><p>Great flying! Claim your Christmas wrap now.</p><button class="btn go" id="xClaim">Claim the wrap</button>';
   else if(now>=XM_END)h='<h3>🎄 Christmas quests · ended</h3><p>The quests ended on 25 Dec 2026, 00:00 (Czechia time) and the wrap can not be claimed any more. You finished '+n+' of 21.</p>';
-  else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY · about '+QMIN[day-1]+' min of flying</div>'+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
+  else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY · about '+QMIN[day-1]+' min of flying</div>'+GIFTS.filter(g=>g.day==day).map(g=>'<p style="margin:4px 0">🎁 New plane today: <b>'+g.name+'</b> (at the end of the plane list). Some quests only count in this plane.</p>').join('')+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
    +(QL.some(q=>q[0]<day&&!XQ.done[q[1]])?'<div class="qh">EARLIER DAYS (still open)</div>'+QL.filter(q=>q[0]<day&&!XQ.done[q[1]]).map(q=>qRow(q,day)).join(''):'')
    +'<details><summary>All days</summary>'+[1,2,3,4,5,6,7].map(d=>'<div class="qh">DAY '+d+'</div>'+QL.filter(q=>q[0]==d).map(q=>qRow(q,day)).join('')).join('')+'</details><small>Quests count while you fly. A new day unlocks at midnight Czechia time. Quests you miss stay open until the end.</small>'}
   body.innerHTML=h;tw.querySelector('#xnow').textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+fmt(now)+' (Prague)';
