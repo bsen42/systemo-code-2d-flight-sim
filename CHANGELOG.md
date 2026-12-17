@@ -93,3 +93,5 @@
 56. v1.0.47 — The 4 quest planes are now their own designs (no more copies of other presets): Candy Cane Glider (twin-wing glider), Reindeer Hauler (short 4-prop sleigh freighter), Santa's Jet (5 jet engines, still over 1000 km/h), Star Express (double-deck liner with 4 fans).
 
 57. v1.0.48 — The 4 Christmas quest planes are hidden from the plane list until the event starts (18 Dec 2026, 00:00 Czechia time). Then they appear (locked ones show their unlock day).
+
+58. v1.0.49 — Quest planes are back to the earlier designs (glider, Cargo Hauler, Strike Fighter, 747 Jumbo shapes) with their special looks. Still hidden until the event starts.
