@@ -124,7 +124,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <meta name="theme-color" content="#0e1a2b">
 </head><body>
 <canvas id="c"></canvas>
-<div id="menu" class="scr"><h1>✈️ Sky Sandbox 2D</h1><p>Free flight. No coins, no missions.</p><p style="font-size:13px;opacity:.75;margin:-4px 0 10px">Made for PC, and it works on mobile too.</p><details id="kbd"><summary>⌨ Keyboard shortcuts</summary><div class="kl"><div><b>W / S</b><span>throttle up / down</span></div><div><b>A / D  ← / →</b><span>pitch</span></div><div><b>Z / X</b><span>full throttle / idle</span></div><div><b>F / V</b><span>flaps more / less</span></div><div><b>T</b><span>spoilers</span></div><div><b>B / Space</b><span>brakes</span></div><div><b>G</b><span>landing gear</span></div><div><b>O</b><span>doors</span></div><div><b>E</b><span>engine on / off</span></div><div><b>C</b><span>mouse mode</span></div><div><b>R</b><span>restart on runway</span></div><div><b>Y</b><span>start in the air</span></div><div><b>M</b><span>mute</span></div><div><b>K</b><span>evacuate: open doors, slides out</span></div><div><b>N</b><span>launch boats (on water)</span></div><div><b>J</b><span>eject (asks first)</span></div><div><b>H</b><span>show / hide keys in flight</span></div></div></details>
+<div id="menu" class="scr"><h1>✈️ Sky Sandbox 2D</h1><p>Free flight. No coins.</p><p style="font-size:13px;opacity:.75;margin:-4px 0 10px">Made for PC, and it works on mobile too.</p><details id="kbd"><summary>⌨ Keyboard shortcuts</summary><div class="kl"><div><b>W / S</b><span>throttle up / down</span></div><div><b>A / D  ← / →</b><span>pitch</span></div><div><b>Z / X</b><span>full throttle / idle</span></div><div><b>F / V</b><span>flaps more / less</span></div><div><b>T</b><span>spoilers</span></div><div><b>B / Space</b><span>brakes</span></div><div><b>G</b><span>landing gear</span></div><div><b>O</b><span>doors</span></div><div><b>E</b><span>engine on / off</span></div><div><b>C</b><span>mouse mode</span></div><div><b>R</b><span>restart on runway</span></div><div><b>Y</b><span>start in the air</span></div><div><b>M</b><span>mute</span></div><div><b>K</b><span>evacuate: open doors, slides out</span></div><div><b>N</b><span>launch boats (on water)</span></div><div><b>J</b><span>eject (asks first)</span></div><div><b>H</b><span>show / hide keys in flight</span></div></div></details>
 <div id="rws" style="margin-bottom:10px"></div><div class="grid" id="cards"></div><button id="newBtn" class="btn big">+ Build new plane</button><button id="mapBtn" class="btn big">Map editor</button></div>
 <div id="hud" class="hidden">
 <div id="info"></div>
@@ -454,7 +454,7 @@ function startFlight(p,air){cur=p;const s=stats(p.parts);let low=0;
  if(air||!s.E){sim.gu=sim.gp=1;sim.x=MAP.rw[RW].x+100;sim.y=gh(sim.x)+450;sim.vx=30;sim.th=.06;sim.thr=s.E?.7:0}
  sim.ep=sim.thr;sim.tm=tailMax(p.parts,s);sim.live.forEach(q=>{if(q.t=='gear')q.gp=sim.gp;if(q.t=='door'){q.dp=0;q.dg=0;q.sl=0}});
  $('res').classList.add('hidden');$('statsBtn').classList.add('hidden');camx=sim.x;camy=sim.y;mode='fly';$('menu').classList.add('hidden');$('editor').classList.add('hidden');$('designer').classList.add('hidden');$('hud').classList.remove('hidden');$('msg').textContent=''}
-function step(dt){const s=sim.s;sim.t+=dt;ejStep(dt);if(sim.noPilot){K.up=K.down=K.tu=K.td=K.br=0}
+function step(dt){const s=sim.s;sim.t+=dt;qTick(dt);ejStep(dt);if(sim.noPilot){K.up=K.down=K.tu=K.td=K.br=0}
  if(sim.crash>0){fx(dt);sim.rt=(sim.rt||0)+dt;if(sim.rt>2&&!sim.st.shown)offerResults('crash',sim.why);return}
  {const gs=sim.live.filter(q=>q.t=='gear');if(gs.length){for(const q of gs){if(q.gp==null)q.gp=sim.gp;if(!q.jam)q.gp+=Math.sign(sim.gu-q.gp)*Math.min(Math.abs(sim.gu-q.gp),dt*.5)}sim.gp=gs.reduce((a,q)=>a+q.gp,0)/gs.length}else sim.gp+=Math.sign(sim.gu-sim.gp)*Math.min(Math.abs(sim.gu-sim.gp),dt*.5)}{const ds=sim.live.filter(q=>q.t=='door');for(const q of ds){if(q.dp==null){q.dp=sim.dop;q.dg=sim.dg;q.sl=0}q.dp+=Math.sign(q.dg-q.dp)*Math.min(Math.abs(q.dg-q.dp),dt*1.5);const ok=q.dp>.9&&Math.hypot(sim.vx,sim.vy)<4&&(sim.gnd||sim.af||sim.gl>0)&&(q.v||0)<2?1:0;q.sl+=Math.sign(ok-q.sl)*Math.min(Math.abs(ok-q.sl),dt*1.2)}sim.dop=ds.length?ds.reduce((a,q)=>a+q.dp,0)/ds.length:0;evacStep(dt)}sim.comp=Math.max(sim.gnd?.3:0,sim.comp-dt*1.2);sim.fa+=Math.sign(sim.fl/3-sim.fa)*Math.min(Math.abs(sim.fl/3-sim.fa),dt*.9);sim.sa+=Math.sign(sim.sp-sim.sa)*Math.min(Math.abs(sim.sp-sim.sa),dt*3);sim.ws=sim.gnd?sim.vx/.3:(sim.ws||0)*Math.max(0,1-dt*.6);sim.wr=(sim.wr||0)+sim.ws*dt;sim.ga=(sim.ga||0)+((sim.y-sim.hg-gh(sim.x)>1.5?1:0)-(sim.ga||0))*Math.min(1,dt*2.5);sim.gl=Math.max(0,(sim.gl||0)-dt);sim.susv=(sim.susv||0)+(-45*(sim.sus||0)-13.5*(sim.susv||0))*dt;sim.sus=Math.max(-.15,Math.min(.7,(sim.sus||0)+sim.susv*dt));sim.gb=(sim.gb||0)+((sim.y-sim.hg-gh(sim.x)>4?1:0)-(sim.gb||0))*Math.min(1,dt*3);sim.gnd=0;fx(dt);const ahd=gh(sim.x+sim.vx*7);sim.ter=sim.vx>8&&sim.y-sim.hg-gh(sim.x)>3&&ahd>gh(sim.x)+8&&sim.y+sim.vy*5-sim.hg-ahd<30;let el=sim.al?autoEl(dt):(K.up||K.down||!MP)?K.up-K.down:mpEl();sim.thr=Math.max(0,Math.min(1,sim.thr+(K.tu-K.td)*dt*1.2));
  const em=sim.em,eng0=sim.live.filter(q=>isEng(q.t));em.fire=eng0.some(q=>q.fire)?1:0;em.dead=eng0.filter(q=>q.dead).length;sim.ep+=(sim.thr-sim.ep)*Math.min(1,dt*(sim.thr>sim.ep?.9:1.6));for(const q of eng0)if(q.fire){q.ft=(q.ft||0)+dt;if(q.ft>14)lose([q],10)}
@@ -833,14 +833,38 @@ $('eBack').onclick=()=>{mode='menu';$('editor').classList.add('hidden');buildMen
 $('eFly').onclick=()=>{if(!ed.parts.length)return;const p={name:$('ename').value.trim()||'My Plane',parts:ed.parts.map(q=>({...q})),c:[...ed.c]};
  if(ed.idx>=0)customs[ed.idx]=p;else{customs.push(p);ed.idx=customs.length-1}saveC();startFlight(p,false)};
 
-/* ===================== CHRISTMAS WRAP (limited-time unlock, permanent once claimed) ===================== */
-var WR_ON=false;
-const XM_END=Date.UTC(2026,11,24,23,0,0); // = 25.12.2026 00:00 in Czechia (CET, UTC+1)
+/* ===================== CHRISTMAS WRAP: 7 days x 3 quests, then claim (permanent) ===================== */
+var WR_ON=false,QA=false,QDAY=0;
+const XM_START=Date.UTC(2026,11,17,23,0,0);        // 18.12.2026 00:00 Czechia (CET, UTC+1) = day 1
+const XM_END=XM_START+7*864e5;                     // 25.12.2026 00:00 Czechia
 const XM_LV=['#c62828','#ffffff'];
 const lvOf=c=>WR_ON?XM_LV:(c||DEF);
-let XS={claimed:0,on:0};try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas')||'{}'))}catch(e){}
-const xSave=()=>{try{localStorage.setItem('ss2d_xmas',JSON.stringify(XS))}catch(e){}};
+const QL=[[1,'a1','Fly for 1 minute','air',60,'s'],[1,'a2','Climb to 200 m','maxalt',200,'m'],[1,'a3','Land and stop on the ground','land',1,''],
+ [2,'b1','Fly 3 km','dist',3,'km'],[2,'b2','Use the flaps in the air for 3 s','flaps',3,'s'],[2,'b3','Pull the landing gear up in flight (G)','gear',1,''],
+ [3,'c1','Climb to 500 m','maxalt',500,'m'],[3,'c2','Glide with the throttle at zero for 10 s','glide',10,'s'],[3,'c3','Land gently (softer than 2.5 m/s)','gland',1,''],
+ [4,'d1','Fly 8 km','dist',8,'km'],[4,'d2','Fly over water for 5 s','water',5,'s'],[4,'d3','Use the spoilers in the air for 3 s (T)','spoil',3,'s'],
+ [5,'e1','Reach 300 km/h','speed',300,'km/h'],[5,'e2','Fly upside down for 3 s','inv',3,'s'],[5,'e3','Do one full loop','loop',1,''],
+ [6,'f1','Fly 15 km','dist',15,'km'],[6,'f2','Land 3 times','land',3,''],[6,'f3','Fly 2 different planes (20 s each)','planes',2,''],
+ [7,'g1','Climb to 800 m','maxalt',800,'m'],[7,'g2','Fly 25 km','dist',25,'km'],[7,'g3','Make a perfect landing (softer than 1.5 m/s)','pland',1,'']];
+let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[]};
+try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq')||'{}'))}catch(e){}
+const xSave=()=>{try{localStorage.setItem('ss2d_xmas',JSON.stringify(XS));localStorage.setItem('ss2d_xq',JSON.stringify(XQ))}catch(e){}};
 function xNow(){if(window.TESTNOW!=null)return window.TESTNOW;let t=Date.now(),sn=0;try{sn=+localStorage.getItem('ss2d_seen')||0}catch(e){}if(sn>t)t=sn;else if(t>sn+60000){try{localStorage.setItem('ss2d_seen',String(t))}catch(e){}}return t}
+const qDayOf=n=>n<XM_START?0:Math.min(7,Math.floor((n-XM_START)/864e5)+1);
+const qCount=()=>QL.filter(q=>XQ.done[q[1]]).length;
+function qRefresh(){const n=xNow();QDAY=qDayOf(n);QA=n>=XM_START&&n<XM_END&&!XS.claimed&&qCount()<QL.length;WR_ON=!!(XS.claimed&&XS.on)}
+/* --- quest progress --- */
+function qAdd(kind,v,mx){let hit=0;for(const q of QL){if(q[3]!=kind||q[0]>QDAY||XQ.done[q[1]])continue;XQ.prog[q[1]]=mx?Math.max(XQ.prog[q[1]]||0,v):(XQ.prog[q[1]]||0)+v;if(XQ.prog[q[1]]>=q[4]){XQ.done[q[1]]=1;hit=1;if(sim)note('QUEST DONE: '+q[2]);if(qCount()>=QL.length&&!XQ.doneAt)XQ.doneAt=xNow()}}
+ if(hit){xSave();qRefresh();window.__xm&&window.__xm.render()}}
+function qTick(dt){if(!QA||!sim||sim.crash>0||sim.ej)return;const T=sim.qt||(sim.qt={air:0,at:0,pvy:0,pgu:sim.gu,acc:0,pth:sim.th,sink:0,landed:1,pt:0,qs:0});
+ const alt=sim.y-sim.hg-gh(sim.x),air=alt>3,v=Math.hypot(sim.vx,sim.vy),kmh=v*3.6;
+ if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.03||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
+  if(sim.gu==1&&T.pgu==0)qAdd('gear',1);let dth=sim.th-T.pth;dth=Math.atan2(Math.sin(dth),Math.cos(dth));T.acc+=dth;if(Math.abs(T.acc)>=6.0){T.acc=0;qAdd('loop',1)}
+  T.pt+=dt;if(T.pt>=20&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
+  T.pvy=sim.vy;if(T.air>8)T.landed=0;if(alt>8)T.sink=0}
+ else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<2.5)qAdd('gland',1);if(T.sink<1.5)qAdd('pland',1)}}}
+ T.pgu=sim.gu;T.pth=sim.th;T.qs+=dt;if(T.qs>5){T.qs=0;xSave()}if(speedOK(kmh))qAdd('speed',kmh,1)}
+const speedOK=k=>k>50;
 function xDeco(c,q,st){const T=performance.now()/1000;
  if(q.t=='body'&&(q.v||0)<2){c.fillStyle='#fff';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-.46+i*.25,-.5);c.lineTo(-.34+i*.25,-.5);c.lineTo(-.22+i*.25,-.38);c.lineTo(-.34+i*.25,-.38);c.closePath();c.fill()}
   c.strokeStyle='#1b5e20';c.lineWidth=.025;c.beginPath();c.moveTo(-.5,.4);c.quadraticCurveTo(0,.56,.5,.4);c.stroke();
@@ -849,23 +873,41 @@ function xDeco(c,q,st){const T=performance.now()/1000;
  else if(q.t=='tail'){c.strokeStyle='#fff';c.lineWidth=.045;c.lineCap='round';for(let k=0;k<3;k++){const a=k*Math.PI/3;c.beginPath();c.moveTo(Math.cos(a)*.2,-.05+Math.sin(a)*.2);c.lineTo(-Math.cos(a)*.2,-.05-Math.sin(a)*.2);c.stroke()}c.fillStyle='#ffd740';c.beginPath();for(let k=0;k<10;k++){const r=k%2?.07:.15,a=-Math.PI/2+k*Math.PI/5;c.lineTo(Math.cos(a)*r,-.35+Math.sin(a)*r)}c.closePath();c.fill()}
  else if(q.t=='cockpit'){c.fillStyle='#c62828';c.beginPath();c.moveTo(-.3,-.38);c.quadraticCurveTo(0,-.95,.34,-.42);c.lineTo(.34,-.34);c.lineTo(-.3,-.3);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(-.32,-.4,.68,.1);c.beginPath();c.arc(.1,-.78,.08,0,7);c.fill()}
  else if(isEng(q.t)){c.fillStyle='#fff';c.fillRect(-.06,-.3,.12,.6);c.fillStyle='#c62828';c.fillRect(-.06,-.3,.12,.2);c.fillRect(-.06,.1,.12,.2)}}
-/* card in the menu */
-(()=>{const card=document.createElement('div');card.id='xm';card.style.cssText='margin:8px auto 12px;max-width:640px;padding:12px 14px;border-radius:14px;border:2px solid #ffd740;background:linear-gradient(135deg,#7f1111,#1b5e20);color:#fff;position:relative;overflow:hidden;text-align:left';
- const st=document.createElement('style');st.textContent='#xm .fl{position:absolute;top:-14px;color:#fff;opacity:.8;animation:xf 7s linear infinite;pointer-events:none}@keyframes xf{to{transform:translateY(190px) rotate(300deg)}}#xm h3{margin:0 0 4px;font-size:18px}#xm p{margin:2px 0 8px;font-size:13px;opacity:.95}#xm .btn{margin:2px 4px 2px 0}#xm small{display:block;margin-top:8px;opacity:.7;font-size:11px}#xm .go{background:#ffd740;color:#3e2723;border-color:#fff;font-weight:800}';document.head.appendChild(st);
+
+/* --- card in the menu --- */
+(()=>{const card=document.createElement('div');card.id='xm';card.style.cssText='margin:8px auto 12px;max-width:680px;padding:12px 14px;border-radius:14px;border:2px solid #ffd740;background:linear-gradient(135deg,#7f1111,#1b5e20);color:#fff;position:relative;overflow:hidden;text-align:left';
+ const st=document.createElement('style');st.textContent='#xm .fl{position:absolute;top:-14px;color:#fff;opacity:.8;animation:xf 7s linear infinite;pointer-events:none}@keyframes xf{to{transform:translateY(260px) rotate(300deg)}}#xm h3{margin:0 0 4px;font-size:18px}#xm p{margin:2px 0 8px;font-size:13px;opacity:.95}#xm .btn{margin:2px 4px 2px 0}#xm small{display:block;margin-top:6px;opacity:.75;font-size:11px}#xm .go{background:#ffd740;color:#3e2723;border-color:#fff;font-weight:800}#xm .qr{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}#xm .qr i{font-style:normal;width:20px;text-align:center}#xm .qb{flex:0 0 90px;height:7px;border-radius:5px;background:#0006;overflow:hidden}#xm .qb b{display:block;height:100%;background:#ffd740}#xm .qd{opacity:.6}#xm details{margin-top:6px;font-size:12px}#xm summary{cursor:pointer}#xm .qh{margin:8px 0 2px;font-weight:800;font-size:12px;letter-spacing:.4px;opacity:.9}#setd{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:flex;align-items:center;justify-content:center}#setd.hidden{display:none}#setd .c{background:#1b2c45;border:1px solid #3b5378;border-radius:16px;padding:16px 18px;max-width:420px;width:90%}#setd h2{margin:0 0 10px}#setd .r2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}#setd small{opacity:.7;display:block}';document.head.appendChild(st);
  for(let i=0;i<9;i++){const f=document.createElement('i');f.className='fl';f.textContent='❄';f.style.left=(i*11+3)+'%';f.style.animationDelay=(-i*.8)+'s';f.style.fontSize=(10+i%3*5)+'px';f.style.fontStyle='normal';card.appendChild(f)}
  const body=document.createElement('div');body.style.position='relative';card.appendChild(body);
- const tw=document.createElement('div');tw.style.cssText='position:relative;margin-top:10px;padding-top:8px;border-top:1px dashed #fff6;font-size:11px';tw.innerHTML='<b>TEST TOOLS</b> (only in this test file) · clock: <span id="xnow"></span><br><button class="btn" data-w="real">Real time</button><button class="btn" data-w="before">1 hour before the end</button><button class="btn" data-w="after">After the end</button><button class="btn" data-w="reset">Forget my unlock</button>';card.appendChild(tw);
- const two=n=>String(n).padStart(2,'0');
- let lastKey='';function tick(){const now=xNow(),open=now<XM_END;if(lastKey!=XS.claimed+'|'+XS.on+'|'+open){render();return}const cd=body.querySelector('#xcd');if(cd){const d=XM_END-now;cd.textContent=Math.floor(d/864e5)+' d '+two(Math.floor(d%864e5/36e5))+' h '+two(Math.floor(d%36e5/6e4))+' m '+two(Math.floor(d%6e4/1e3))+' s'}const n=tw.querySelector('#xnow');n.textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+new Date(now).toLocaleString('en-GB',{timeZone:'Europe/Prague',dateStyle:'medium',timeStyle:'medium'})+' (Prague)'}
- function render(){const now=xNow(),open=now<XM_END;WR_ON=!!(XS.claimed&&XS.on);let h='';
-  if(XS.claimed){h='<h3>🎄 Christmas wrap · unlocked forever</h3><p>Red and white wrap with candy stripes, twinkling lights, snow on the wings, a Santa hat and a snowflake tail. It is yours for good.</p><button class="btn '+(XS.on?'on':'')+'" id="xOn">'+(XS.on?'Wrap is ON for all planes':'Wrap is OFF · tap to turn on')+'</button>'}
-  else if(open){const d=XM_END-now,dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5),mm=Math.floor(d%36e5/6e4),ss=Math.floor(d%6e4/1e3);h='<h3>🎄 Christmas wrap · limited time</h3><p>Claim it before <b>25 Dec 2026, 00:00 (Czechia time)</b> and you keep it forever. Time left: <b id="xcd">'+dd+' d '+two(hh)+' h '+two(mm)+' m '+two(ss)+' s</b></p><button class="btn go" id="xClaim">Claim the wrap</button>'}
-  else h='<h3>🎄 Christmas wrap · ended</h3><p>This wrap could only be claimed until 25 Dec 2026, 00:00 (Czechia time). It is gone now. Anyone who claimed it keeps it.</p>';
-  body.innerHTML=h+'<small>Works on every plane. Colours you paint on single parts still win over the wrap.</small>';lastKey=XS.claimed+'|'+XS.on+'|'+open;
-  const n=tw.querySelector('#xnow');n.textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+new Date(now).toLocaleString('en-GB',{timeZone:'Europe/Prague',dateStyle:'medium',timeStyle:'medium'})+' (Prague)';
-  const cl=body.querySelector('#xClaim');if(cl)cl.onclick=()=>{if(xNow()>=XM_END){render();return}XS.claimed=1;XS.on=1;xSave();render();buildMenu()};
-  const on=body.querySelector('#xOn');if(on)on.onclick=()=>{XS.on=XS.on?0:1;xSave();render();buildMenu()}}
- tw.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w=='real')window.TESTNOW=null;else if(w=='before')window.TESTNOW=XM_END-36e5;else if(w=='after')window.TESTNOW=XM_END+1000;else{XS={claimed:0,on:0};xSave()}render();buildMenu()});
- $('cards').parentNode.insertBefore(card,$('cards'));render();setInterval(()=>{if(!$('menu').classList.contains('hidden'))tick()},1000);window.__xm={render,XS:()=>XS}})();
+ const tw=document.createElement('div');tw.style.cssText='position:relative;margin-top:10px;padding-top:8px;border-top:1px dashed #fff6;font-size:11px';tw.innerHTML='<b>TEST TOOLS</b> (only in this test file) · clock: <span id="xnow"></span><br><button class="btn" data-w="real">Real time</button><button class="btn" data-w="d1">Pretend day 1</button><button class="btn" data-w="d4">Day 4</button><button class="btn" data-w="d7">Day 7</button><button class="btn" data-w="after">After the end</button><br><button class="btn" data-w="today">Finish today\'s quests</button><button class="btn" data-w="all">Finish ALL quests</button><button class="btn" data-w="reset">Reset everything</button>';card.appendChild(tw);
+ const two=n=>String(n).padStart(2,'0'),fmt=n=>new Date(n).toLocaleString('en-GB',{timeZone:'Europe/Prague',dateStyle:'medium',timeStyle:'medium'});
+ const left=()=>{const d=Math.max(0,XM_END-xNow());return Math.floor(d/864e5)+' d '+two(Math.floor(d%864e5/36e5))+' h '+two(Math.floor(d%36e5/6e4))+' m '+two(Math.floor(d%6e4/1e3))+' s'};
+ const qRow=(q,day)=>{const done=XQ.done[q[1]],lock=q[0]>day,pv=Math.min(q[4],XQ.prog[q[1]]||0),pc=done?100:Math.round(pv/q[4]*100);return '<div class="qr'+(lock?' qd':'')+'"><i>'+(done?'✅':lock?'🔒':'⬜')+'</i><span style="flex:1">'+q[2]+'</span>'+(lock?'<small style="margin:0">day '+q[0]+'</small>':'<span class="qb"><b style="width:'+pc+'%"></b></span><small style="margin:0;width:62px;text-align:right">'+(done?'done':(q[3]=='dist'?pv.toFixed(1):Math.floor(pv))+'/'+q[4]+(q[5]?' '+q[5]:''))+'</small>')+'</div>'};
+ let lastKey='';
+ function key(){const n=xNow();return [XS.claimed,XS.on,qDayOf(n),n<XM_START,n<XM_END,qCount(),XQ.doneAt?1:0].join('|')}
+ function render(){qRefresh();const now=xNow(),day=QDAY,n=qCount();let h='';lastKey=key();
+  if(XS.claimed)h='<h3>🎄 Christmas wrap · unlocked forever</h3><p>You finished the quests. The wrap is yours for good. Turn it on or off in <b>⚙ Settings</b> (at the bottom of this menu).</p><button class="btn go" id="xSet">Open Settings</button>';
+  else if(now<XM_START)h='<h3>🎄 Christmas quests · starting soon</h3><p>From <b>18 Dec 2026, 00:00 (Czechia time)</b> there are 3 quests every day for 7 days. Finish all 21 and you can claim the Christmas wrap forever.</p>';
+  else if(XQ.doneAt&&XQ.doneAt<XM_END)h='<h3>🎄 All 21 quests done!</h3><p>Great flying! Claim your Christmas wrap now.</p><button class="btn go" id="xClaim">Claim the wrap</button>';
+  else if(now>=XM_END)h='<h3>🎄 Christmas quests · ended</h3><p>The quests ended on 25 Dec 2026, 00:00 (Czechia time) and the wrap can not be claimed any more. You finished '+n+' of 21.</p>';
+  else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY</div>'+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
+   +(QL.some(q=>q[0]<day&&!XQ.done[q[1]])?'<div class="qh">EARLIER DAYS (still open)</div>'+QL.filter(q=>q[0]<day&&!XQ.done[q[1]]).map(q=>qRow(q,day)).join(''):'')
+   +'<details><summary>All days</summary>'+[1,2,3,4,5,6,7].map(d=>'<div class="qh">DAY '+d+'</div>'+QL.filter(q=>q[0]==d).map(q=>qRow(q,day)).join('')).join('')+'</details><small>Quests count while you fly. A new day unlocks at midnight Czechia time. Quests you miss stay open until the end.</small>'}
+  body.innerHTML=h;tw.querySelector('#xnow').textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+fmt(now)+' (Prague)';
+  const cl=body.querySelector('#xClaim');if(cl)cl.onclick=()=>{if(!(XQ.doneAt&&XQ.doneAt<XM_END))return;XS.claimed=1;XS.on=1;xSave();render();buildMenu();setRender()};
+  const so=body.querySelector('#xSet');if(so)so.onclick=()=>{setRender();setd.classList.remove('hidden')}}
+ function tick(){qRefresh();if(!$('menu').classList.contains('hidden')){if(lastKey!=key())render();else{const cd=body.querySelector('#xcd');if(cd)cd.textContent=left();tw.querySelector('#xnow').textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+fmt(xNow())+' (Prague)'}}}
+ tw.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,day=n=>XM_START+(n-1)*864e5+36e5;
+  if(w=='real')window.TESTNOW=null;else if(w=='d1')window.TESTNOW=day(1);else if(w=='d4')window.TESTNOW=day(4);else if(w=='d7')window.TESTNOW=day(7);else if(w=='after')window.TESTNOW=XM_END+1000;
+  else if(w=='today'||w=='all'){qRefresh();for(const q of QL)if(w=='all'||q[0]==QDAY)XQ.done[q[1]]=1;if(qCount()>=QL.length&&!XQ.doneAt)XQ.doneAt=xNow();xSave()}
+  else{XS={claimed:0,on:0};XQ={done:{},prog:{},doneAt:0,planes:[]};xSave()}
+  render();buildMenu();setRender()});
+ /* settings screen */
+ const setd=document.createElement('div');setd.id='setd';setd.className='hidden';setd.innerHTML='<div class="c"><h2>⚙ Settings</h2><div class="r2"><div><b>🎄 Christmas wrap</b><small id="swt"></small></div><button class="btn" id="swb"></button></div><div style="text-align:right;margin-top:10px"><button class="btn big" id="swx">Close</button></div></div>';document.body.appendChild(setd);
+ function setRender(){const b=setd.querySelector('#swb'),t=setd.querySelector('#swt');if(XS.claimed){t.textContent='Red wrap with lights, snow and a Santa hat on every plane';b.disabled=false;b.className='btn'+(XS.on?' on':'');b.textContent=XS.on?'ON':'OFF'}else{t.textContent='Locked · finish all 21 Christmas quests to unlock it';b.disabled=true;b.className='btn';b.textContent='Locked'}}
+ setd.querySelector('#swb').onclick=()=>{XS.on=XS.on?0:1;xSave();qRefresh();setRender();render();buildMenu()};
+ setd.querySelector('#swx').onclick=()=>setd.classList.add('hidden');setd.onclick=e=>{if(e.target==setd)setd.classList.add('hidden')};
+ const bs=document.createElement('button');bs.className='btn big';bs.textContent='⚙ Settings';bs.onclick=()=>{setRender();setd.classList.remove('hidden')};$('newBtn').parentNode.appendChild(bs);
+ $('cards').parentNode.insertBefore(card,$('cards'));render();setInterval(tick,1000);window.__xm={render,tick,XS:()=>XS,XQ:()=>XQ}})();
 buildMenu();
 </script></body></html>
