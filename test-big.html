@@ -1154,13 +1154,14 @@ function ckHtml(){if(!CK)return;const c=CK,s=sim.s;const row=(ok,txt,btn,prog)=>
   '<div style="margin-top:6px"><button data-k="skip" style="background:#455a64;color:#fff">Skip checklist</button></div>';
  ckl.innerHTML=h;ckl.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k=='walk'){c.walkRun=1}else if(k=='fuel'){c.fuelRun=1}else if(k=='board'){if(c.hasDoor&&sim.dg!=1){note('OPEN THE DOOR FIRST (O)');return}c.boardRun=1}else if(k=='skip'){c.walk=c.fuel=c.board=1;sim.fuel=s.fuel;if(c.hasDoor&&sim.dg==1)toggleDoor();sim.on=1;if(c.wing)sim.fl=Math.max(1,sim.fl)}})}
 function ckTick(dt){if(!CK||!sim||sim.crash>0)return;const c=CK,s=sim.s;let ch=0;
- if(c.walkRun&&c.walk<1){c.walk=Math.min(1,c.walk+dt/5);ch=1;if(c.walk>=1)note('WALK-AROUND DONE')}
- if(c.fuelRun&&c.fuel<1){c.fuel=Math.min(1,c.fuel+dt/5);sim.fuel=Math.min(s.fuel,sim.fuel+s.fuel*.7*dt/5);ch=1;if(c.fuel>=1)note('TANKS FULL')}
- if(c.boardRun&&c.board<1){c.board=Math.min(1,c.board+dt/7);ch=1;if(c.board>=1)note('EVERYONE IS ON BOARD')}
+ if(c.walkRun&&c.walk<1){c.walk=Math.min(1,c.walk+dt/12);ch=1;if(c.walk>=1)note('WALK-AROUND DONE')}
+ if(c.fuelRun&&c.fuel<1){if(c.f0==null)c.f0=sim.fuel;c.ft=(c.ft||0)+dt;c.fuel=Math.min(1,c.ft/10);sim.fuel=c.f0+(s.fuel-c.f0)*Math.max(0,Math.min(1,(c.ft-4)/4));ch=1;if(c.fuel>=1){sim.fuel=s.fuel;note('TANKS FULL')}}
+ if(c.boardRun&&c.board<1){c.board=Math.min(1,c.board+dt/14);ch=1;if(c.board>=1)note('EVERYONE IS ON BOARD')}
  const ok=c.walk>=1&&(c.fuel>=1||sim.fuel>=s.fuel*.99||window.INF)&&c.board>=1&&(!c.hasDoor||sim.dg==0)&&(!c.wing||sim.fl>=1)&&sim.on;
  if(ok&&!c.done){c.done=1;c.fin=3;note('CHECKLIST DONE - READY FOR TAKEOFF!')}
  if(c.done){c.fin-=dt;if(c.fin<=0){ckStop();return}}
  c.t=(c.t||0)+dt;if(ch||c.t>.25){c.t=0;ckHtml()}}
+window.CKS=()=>CK;
 
 /* ---------- video recording ---------- */
 let REC=null,vdb=null;const memV=[];
@@ -1192,9 +1193,12 @@ async function galFill(){const L=(await vAll()).sort((a,b)=>b.date-a.date),g=$('
  for(const v of L){const d=document.createElement('div');d.className='vc';const vid=document.createElement('video');vid.controls=true;vid.playsInline=true;vid.preload='metadata';vid.src=URL.createObjectURL(v.blob);if(v.th)vid.poster=v.th;d.appendChild(vid);
   const b=document.createElement('b');b.textContent=v.name;const sm=document.createElement('small');sm.textContent=new Date(v.date).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+' · '+fmtD(v.dur)+' · '+(v.blob.size/1048576).toFixed(1)+' MB';d.append(b,sm);
   const row=document.createElement('div');const sv=document.createElement('button');sv.className='btn';sv.textContent='💾 Save';sv.onclick=()=>vSave(v);const dl=document.createElement('button');dl.className='btn';dl.textContent='🗑 Delete';let arm=0;dl.onclick=async()=>{if(!arm){arm=1;dl.textContent='Sure? Tap again';setTimeout(()=>{arm=0;dl.textContent='🗑 Delete'},3000);return}await vDel(v.id);galFill()};row.append(sv,dl);d.appendChild(row);g.appendChild(d)}}
-async function vSave(v){const ext=v.type.includes('mp4')?'mp4':'webm',fn=(v.name||'flight').replace(/[^\w -]/g,'')+' '+new Date(v.date).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;
- try{const f=new File([v.blob],fn,{type:v.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sky Sandbox 2D flight'});return}}catch(e){if(e&&e.name=='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(v.blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
+async function vSave(v){let blob=v.blob,type=v.type;
+ if(window.wmCopy){const ov=document.createElement('div');ov.id='wmp';ov.innerHTML='<div><b>Making your video copy...</b><div class="pb"><i></i></div><small>Adding a small "Sky Sandbox 2D" label. It takes about as long as the video.</small><br><button class="btn" id="wmx" style="margin-top:8px">Skip the label</button></div>';document.body.appendChild(ov);let skip=0;ov.querySelector('#wmx').onclick=()=>{skip=1};
+  try{const r=await Promise.race([wmCopy(v,p=>{const e=ov.querySelector('i');if(e)e.style.width=Math.round(p*100)+'%'}),new Promise(res=>{const iv=setInterval(()=>{if(skip){clearInterval(iv);res(null)}},200)})]);if(r&&r.blob&&r.blob.size>1000){blob=r.blob;type=r.type}}catch(e){}ov.remove()}
+ const ext=type.includes('mp4')?'mp4':'webm',fn=(v.name||'flight').replace(/[^\w -]/g,'')+' '+new Date(v.date).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;
+ try{const f=new File([blob],fn,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sky Sandbox 2D flight'});return}}catch(e){if(e&&e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
 $('mapBtn').insertAdjacentHTML('afterend','<button id="galBtn" class="btn big">🎞 Videos</button>');
 $('galBtn').onclick=()=>{gal.classList.remove('hidden');galFill()};$('galBack').onclick=()=>{gal.classList.add('hidden');galFill()};
 
@@ -1203,7 +1207,7 @@ const RK=['x','y','th','gp','fa','sa','wr','sus','dop','ep','thr','on','fuel','r
 var RB=[],RBt=0,RLc=null,RLl=-1,RPL=null;window.RB=RB;
 function repSnap(){const L=sim.live;if(L.length!=RLl||!RLc){RLc=L.slice();RLl=L.length}return{x:sim.x,y:sim.y,th:sim.th,gp:sim.gp,fa:sim.fa,sa:sim.sa,wr:sim.wr,sus:sim.sus,dop:sim.dop,ep:sim.ep,thr:sim.thr,on:sim.on,fuel:sim.fuel,rot:sim.rot,rw:sim.rw,vx:sim.vx,vy:sim.vy,gnd:sim.gnd,fl:sim.fl,sp:sim.sp,L:RLc}}
 const _st=step;window.step=step=function(dt){if(RPL){repStep(dt);return}
- _st(dt);if(!sim)return;
+ if(window.wkPre)wkPre(dt);_st(dt);if(!sim)return;if(window.wkPost)wkPost(dt);
  if(sim.s.heli){const w=sim.on&&sim.fuel>0?(.28+.72*sim.ep)*34:0;sim.rw=(sim.rw||0)+(w-(sim.rw||0))*Math.min(1,dt*(w>(sim.rw||0)?.7:.25));sim.rot=(sim.rot||0)+sim.rw*dt}
  ckTick(dt);
  if(sim.crash<=0){RBt+=dt;if(RBt>=.05){RBt-=.05;RB.push(repSnap());if(RB.length>1800)RB.shift()}}};
