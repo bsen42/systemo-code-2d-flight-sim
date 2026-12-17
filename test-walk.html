@@ -1422,6 +1422,26 @@ const fl=(h,m)=>String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
 const FL=[['SS 101','PARIS','10:15','B12','ON TIME'],['SS 214','TOKYO','10:40','A03','BOARDING'],['SS 330','NEW YORK','11:05','C21','DELAYED'],['SS 418','CAIRO','11:30','A07','ON TIME'],['SS 512','SYDNEY','12:10','D02','ON TIME'],['SS 655','ROME','12:25','B05','GATE OPEN'],['SS 777','LONDON','12:50','C11','ON TIME'],['SS 808','DUBAI','13:20','D09','ON TIME']];
 
 function mk(x,o){const n=Object.assign({x,lane:rnd(),dir:rnd()<.5?-1:1,ph:rnd()*6,col:pick(PAL),pants:pick(['#37474f','#1a237e','#4e342e','#212121','#455a64']),skin:pick(SK),hair:pick(HR),bag:pick(['roll','back','hand','roll',null]),bagc:pick(PAL),sp:.6+rnd()*.8,lo:0,hi:L,mode:'walk',wait:0,hairL:rnd()<.3},o);npcs.push(n);return n}
+const SL={
+ info:['Welcome! How can I help you?','Check-in is straight ahead.','Gates are at the end of the hall.'],
+ ci:['Next, please!','Passport and ticket, please.','Do you have any bags to check in?','Window or aisle seat?','Enjoy your flight!'],
+ sec:['Please put your bag on the belt.','Coats and laptops in the tray, please.','Step through, please.','Next person, please.','Please empty your pockets.'],
+ perfume:['Try our new perfume!','Everything is duty free here.','Would you like a gift box?'],books:['A good book makes the flight shorter!','Looking for a story?','Comics are on the left.'],tech:['Need a charger? We have them!','These headphones are on sale.','Looking for a phone case?'],candy:['Try a free sweet!','Fresh chocolate today!','Merry Christmas! Candy canes are here.'],fashion:['Warm scarves, only today!','Can I help you find a size?','Winter hats are on the left.'],gifts:['A little plane makes a nice present!','Snow globes for Christmas!','Looking for a souvenir?'],
+ barista:['What can I get you?','Fresh coffee coming up!','Hot chocolate with marshmallows?','Latte, tea or juice?'],
+ cashier:['Do you want a bag?','That is free today! Merry Christmas!','Thank you, come again!','Did you find everything?'],
+ gate:['Boarding is open!','Boarding pass, please.','Have a nice flight!','Please wait at the gate until your row is called.'],
+ queue:['Is this the right queue?','I hope I am not late.','Passport ready!','Is it far to the gate?','I have my boarding pass.'],
+ sit:['I am waiting for my flight.','This seat is comfy.','This coffee is hot!','Is our gate open yet?','I like watching the planes.'],
+ kid:['Mummy, look, a plane!','Can I have some sweets?','Wheee!','I want to fly!'],
+ mop:['Mind the wet floor!','Careful, the floor is wet.'],
+ walk:['Which way is the gate?','Merry Christmas!','Where is the toilet?','I love flying!','Duty free is that way.','Nice airport!','I need a coffee.','I have to buy a present.'],
+ shopper:['Look at these!','Hmm, nice.','I like this one.','Is it really free?','What a lot of things!']};
+function lineFor(n){const R=INS.room;
+ if(n.mop)return pick(SL.mop);if(n.kid)return pick(SL.kid);
+ if(R){if(n.work||n.mode=='work'||n.hat){if(R.kind=='cafe')return pick(SL.barista);if(R.kind=='shop')return pick(SL.cashier);return pick(SL.walk)}
+  if(n.mode=='sit')return pick(SL.sit);if(R.kind=='shop')return pick(SL.shopper);return pick(SL.walk)}
+ if(n.mode=='work'||n.hat){const x=n.x;if(x<16)return pick(SL.info);if(x<54)return pick(SL.ci);if(x<90)return pick(SL.sec);if(x<146){const s=INS.shops.find(s=>x>=s.x0&&x<s.x0+9);return pick(SL[s?s.kind:'walk'])}if(x<156)return pick(SL.barista);if(x>225)return pick(SL.gate);return pick(SL.walk)}
+ if(n.mode=='sit')return pick(SL.sit);if(n.mode=='stand')return pick(SL.queue);return pick(SL.walk)}
 function init(){seed=11;npcs=[];ints=[];
  // arrivals
  for(let i=0;i<4;i++)mk(3+rnd()*10,{lo:2,hi:15});
@@ -1476,7 +1496,7 @@ window.insAct=function(){if(!INS.on||INS.scan||INS.act||INS.menu)return;const o=
  case'enter':roomEnter(o);break;
  case'vend':if(INS.hold){say2('You are already holding something. Finish it first!',INS.x,3)}else{INS.hold={kind:'chips',name:'crisps',left:5,col:'#ffb300'};INS.drop={t:0,x:o.x};beepSafe();say2('Clunk! A bag of crisps falls out. Press Q to eat.',INS.x,3.2)}break;
  case'water':if(INS.hold)say2('Your hands are full!',INS.x,2);else{INS.act={kind:'water',t:0,x:INS.x,d:1.8};}break;
- case'gate':if(!INS.pass)say2('You need a boarding pass first.',INS.x,3);else if(!INS.sec)say2('Please go through security first.',INS.x,3);else{say2('Boarding now! Have a nice flight!',235,2);fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
+ case'gate':{say2('Boarding now! Have a nice flight!',235,2);fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
  default:roomAct(o)}};
 function beepSafe(){try{beep(660,.12)}catch(e){}}
 function showCard(h,ms){insCard.innerHTML=h;insCard.classList.remove('hidden');clearTimeout(card);card=setTimeout(()=>insCard.classList.add('hidden'),ms)}
@@ -1548,7 +1568,7 @@ function zoneSecurity(){if(!vis(52,92))return;
   // metal detector arch
   const ax=82,flash=INS.scan&&INS.scan.t>3.2&&INS.scan.t<5;rc(ax-.9,0,.3,2.6,'#eceff1');rc(ax+.6,0,.3,2.6,'#eceff1');rr(ax-1,2.4,2,.5,.1,'#eceff1');g.fillStyle=flash?(INS.scan.beep?'#ff1744':'#00e676'):'#90a4ae';g.beginPath();g.arc(X(ax),Y(2.65),S*.12,0,7);g.fill();
   // glass barrier
-  const open=INS.sec;rc(88.5,0,.15,3,'rgba(160,210,240,.35)');if(!open){rc(88.5,0,.15,3,'rgba(160,210,240,.7)');tx('STOP',88.6,3.2,.22,'#c62828')}else tx('→',88.6,3.2,.4,'#2e7d32');
+  const open=1;rc(88.5,0,.15,3,'rgba(160,210,240,.35)');if(!open){rc(88.5,0,.15,3,'rgba(160,210,240,.7)');tx('STOP',88.6,3.2,.22,'#c62828')}else tx('→',88.6,3.2,.4,'#2e7d32');
   // signs
   rr(55,3.3,7.5,1.3,.1,'#fff9c4');tx('PREPARE FOR SECURITY',58.7,4.1,.26,'#333');tx('Liquids · Laptops · Coats off',58.7,3.7,.2,'#555');}
 function itemRow(kind,x,y,w){let k=0;for(let xx=x;xx<x+w-.3;xx+=.5,k++){const c=PAL[(k*5+kind.length)%12];
@@ -1674,7 +1694,7 @@ function prod(i,x,y,col){switch(i%4){case 0:rc(x,y,.22,.34,col);rc(x+.06,y+.34,.
 function roomBase(R){const L=R.L;
  rc(0,0,L,6.3,R.wall);rc(0,0,L,.25,'rgba(0,0,0,.12)');rc(-.4,0,.4,6.4,'#546e7a');rc(L,0,.4,6.4,'#546e7a');
  // exit door
- rr(.9,0,2.2,3.3,.05,'#6d4c41');rc(1.05,.15,1.9,3,'#8d6e63');rc(2.65,1.5,.15,.35,'#ffd54f');rr(.9,3.45,2.2,.4,.08,'#2e7d32');tx('EXIT',2,3.55,.26,'#fff')}
+ const nr=Math.abs(INS.x-2)<2.2;g.save();g.translate(0,S*.2);rr(.6,0,2.8,3.6,.05,'#455a64');rc(.8,0,2.4,3.4,nr?'#a1887f':'#6d4c41');if(nr){rc(1,0,2,3.2,'#26323880')}rc(2.7,1.5,.15,.35,'#ffd54f');rr(.6,3.75,2.8,.45,.08,'#2e7d32');tx('EXIT',2,3.88,.28,'#fff');g.restore()}
 function roomShop(R){roomBase(R);const col=R.col;g.fillStyle=col+'22';g.fillRect(X(0),Y(5.9),R.L*S,5.6*S);
  rr(4,4.2,R.L-8,1.2,.15,col);tx(R.n,R.L/2,4.55,.7,'#fff');for(let k=0;k<R.L-9;k++){g.fillStyle=Math.floor(t*2+k)%2?'#fff59d':'#ffeb3b';g.beginPath();g.arc(X(4.6+k*1),Y(5.3),S*.07,0,7);g.fill()}
  // cart stand
@@ -1690,7 +1710,7 @@ function roomCafe(R){roomBase(R);
  rc(0,0,R.L,2.2,'#8d6e63');rc(0,2.2,R.L,.1,'#5d4037');for(let k=0;k<R.L;k+=1.2)rc(k,0,.04,2.2,'rgba(0,0,0,.15)');
  rr(.8,4.2,R.L-1.6,1.2,.15,'#4e342e');tx('☕ SKY CAFÉ',R.L/2,4.55,.7,'#ffecb3');
  // menu board
- rr(5.6,2.35,7.6,1.7,.08,'#212121');tx('MENU',9.4,3.7,.26,'#ffd54f');DRINKS.forEach((d,i)=>{const cx=6.2+(i%2)*3.7,cy=3.3-Math.floor(i/2)*.38;g.fillStyle=d[1];g.beginPath();g.arc(X(cx),Y(cy+.07),S*.08,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff';g.font='bold '+S*.2+'px system-ui';g.fillText(d[0],X(cx+.2),Y(cy))});
+ rr(5.6,2.35,7.6,1.7,.08,'#212121');tx('MENU',9.4,3.7,.26,'#ffd54f');DRINKS.forEach((d,i)=>{const cx=6.2+(i%2)*3.7,cy=3.45-Math.floor(i/2)*.3;g.fillStyle=d[1];g.beginPath();g.arc(X(cx),Y(cy+.07),S*.08,0,7);g.fill();g.textAlign='left';g.fillStyle='#fff';g.font='bold '+S*.2+'px system-ui';g.fillText(d[0],X(cx+.2),Y(cy))});
  // machine + shelves behind counter
  rr(11.6,1.2,2,1,.06,'#b0bec5');rc(11.9,1.45,.5,.2,'#546e7a');rc(12.8,1.45,.5,.2,'#546e7a');rc(12.2,1.2,.6,.15,'#37474f');rc(14.4,1.2,.5,.6,'#ef5350');for(let k=0;k<5;k++){rc(15.2+k*.6,1.2,.4,.4,'#fff8e1');rc(15.2+k*.6,1.5,.4,.08,'#6d4c41')}
  // numbers screen
@@ -1713,7 +1733,8 @@ function roomWc(R){roomBase(R);const L=R.L,pink=R.g=='f';g.fillStyle=pink?'#f3bf
  // dryer
  rr(17,1.3,1,.6,.08,'#b0bec5');rc(17.2,1.45,.6,.15,'#546e7a');tx('DRY',17.5,2.05,.2,'#37474f')}
 function roomWcFront(R){const L=R.L;
- [20.6,23.4].forEach(x=>{const occ=INS.act&&INS.act.kind=='stall'&&Math.abs(INS.act.x-x)<.1;rc(x-1.2,.3,2.4,2.7,'#90a4ae');rc(x-1.1,.4,2.2,2.5,occ?'#ef9a9a':'#b0bec5');rc(x-.8,1.5,.1,.3,'#37474f');rr(x-.35,2.4,.7,.35,.05,occ?'#c62828':'#2e7d32');tx(occ?'BUSY':'FREE',x,2.5,.14,'#fff')});
+ g.save();g.translate(0,S*.2);
+ [20.6,23.4].forEach(x=>{const occ=INS.act&&INS.act.kind=='stall'&&Math.abs(INS.act.x-x)<.1;rc(x-1.2,.3,2.4,2.7,'#90a4ae');rc(x-1.1,.4,2.2,2.5,occ?'#ef9a9a':'#b0bec5');rc(x-.8,1.5,.1,.3,'#37474f');rr(x-.35,2.4,.7,.35,.05,occ?'#c62828':'#2e7d32');tx(occ?'BUSY':'FREE',x,2.5,.14,'#fff')});g.restore();
  const a=INS.act;
  if(a&&a.kind=='wash'){const x=a.x,tt=a.t;g.strokeStyle='rgba(120,190,255,.9)';g.lineWidth=S*.07;g.setLineDash([S*.15,S*.1]);g.lineDashOffset=-tt*S*6;g.beginPath();g.moveTo(X(x+.3),Y(1.55));g.lineTo(X(x+.3),Y(1.15));g.stroke();g.setLineDash([]);for(let k=0;k<7;k++){const u=(tt*.8+k*.17)%1;g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(X(x-.2+Math.sin(k*2.1)*.5),Y(1.3+u*.9),S*(.04+(k%3)*.02),0,7);g.fill()}}
  if(a&&a.kind=='dry'){for(let k=0;k<9;k++){const u=(a.t*1.5+k*.11)%1;g.strokeStyle='rgba(255,255,255,'+(1-u)*.8+')';g.lineWidth=S*.04;g.beginPath();g.moveTo(X(17.3+(k%3)*.2),Y(1.3-u*.9));g.lineTo(X(17.3+(k%3)*.2),Y(1.2-u*.9));g.stroke()}}}
@@ -1736,7 +1757,7 @@ let last2=0,tipT=0;
 window.insFrame=function(dt){g=ctx;t+=dt;S=Math.min(S0,Math.max(30,H/9));FY=H*.84;WS=1;
  // move
  actTick(dt);useTick(dt);orderTick(dt);if(INS.drop){INS.drop.t+=dt;if(INS.drop.t>.8)INS.drop=null}
- const sp=(wkY.run?5.8:2.6),v=(INS.scan||INS.act||INS.menu)?0:(wkY.r-wkY.l)*sp;INS.vx+=(v-INS.vx)*Math.min(1,dt*10);if(INS.sit)INS.vx=0;INS.x+=INS.vx*dt;const maxX=INS.room?INS.room.L-1.2:(INS.sec?236:88),Lr=INS.room?INS.room.L:L;INS.x=Math.max(1,Math.min(maxX,INS.x));if(Math.abs(INS.vx)>.15){INS.dir=INS.vx>0?1:-1;INS.ph+=Math.abs(INS.vx)*dt*3.4;if(INS.sit){INS.sit=0}}else INS.ph*=.9;
+ const sp=(wkY.run?5.8:2.6),v=(INS.scan||INS.act||INS.menu)?0:(wkY.r-wkY.l)*sp;INS.vx+=(v-INS.vx)*Math.min(1,dt*10);if(INS.sit)INS.vx=0;INS.x+=INS.vx*dt;const maxX=INS.room?INS.room.L-1.2:236,Lr=INS.room?INS.room.L:L;INS.x=Math.max(1,Math.min(maxX,INS.x));if(Math.abs(INS.vx)>.15){INS.dir=INS.vx>0?1:-1;INS.ph+=Math.abs(INS.vx)*dt*3.4;if(INS.sit){INS.sit=0}}else INS.ph*=.9;
  cam+=(INS.x-cam)*Math.min(1,dt*6);cam=Math.max(W/S/2-1,Math.min(Lr-W/S/2+1,cam));
  // security scan sequence
  if(INS.scan){const sc=INS.scan;sc.t+=dt;if(sc.t<3.2){INS.x+=(66-INS.x)*Math.min(1,dt*3);if(!sc.xr&&sc.t>1.2){sc.xr=1;xr.classList.remove('hidden')}if(sc.xr){const x=xr.getContext('2d');x.fillStyle='#04121a';x.fillRect(0,0,300,130);x.strokeStyle='#4cff91';x.lineWidth=2;x.strokeRect(20,20,260,90);const prog=cl2((sc.t-1.2)/1.8,0,1);x.save();x.beginPath();x.rect(0,0,300*prog,130);x.clip();for(const it of sc.items){x.fillStyle=it.c;x.globalAlpha=.75;x.fillRect(it.x*.85+10,it.y,it.w*.8,it.h*.8)}x.restore();x.globalAlpha=1;x.fillStyle='#4cff91';x.font='bold 11px monospace';x.fillText('X-RAY  '+(prog<1?'SCANNING...':'CLEAR'),24,14);x.fillRect(300*prog-2,18,3,94)}}
@@ -1762,7 +1783,7 @@ window.insFrame=function(dt){g=ctx;t+=dt;S=Math.min(S0,Math.max(30,H/9));FY=H*.8
  // speech
  talk.forEach(b=>{b.t-=dt});talk=talk.filter(b=>b.t>0);for(const b of talk)bubble(b.txt,b.n?b.n.x:b.x,b.hh||2.1);
  // random chatter
- tipT-=dt;if(tipT<=0){tipT=2.2+rnd()*2.5;const cands=NP.filter(n=>Math.abs(n.x-INS.x)<10&&!talk.length);if(cands.length&&!INS.scan){const n=pick(cands);const hh=n.mode=='sit'?1.7:2.15;talk.push({txt:pick(SAY),x:n.x,t:2.4,n,hh})}}
+ tipT-=dt;if(tipT<=0){tipT=2.2+rnd()*2.5;const cands=NP.filter(n=>Math.abs(n.x-INS.x)<10&&!talk.length);if(cands.length&&!INS.scan){const n=pick(cands);const hh=n.mode=='sit'?1.7:2.15;talk.push({txt:lineFor(n),x:n.x,t:2.6,n,hh})}}
  // announcements
  INS.pa=(INS.pa||0)-dt;if(INS.pa<=0&&!INS.room){INS.pa=22;INS.paT=5;INS.paTxt=pick(['Flight '+flightNo+' to PARIS is now boarding at gate '+gate+'.','Please keep your luggage with you at all times.','Merry Christmas from all of us at the airport!','Passengers to TOKYO: gate A03 is open.']);try{tone(880,660,.5,'sine',.1)}catch(e){}}
  if(INS.paT>0){INS.paT-=dt;g.fillStyle='rgba(13,71,161,.9)';g.fillRect(0,H-34,W,34);g.fillStyle='#fff';g.font='bold 15px system-ui';g.textAlign='center';g.fillText('🔊 '+INS.paTxt,W/2,H-12)}
