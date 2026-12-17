@@ -95,3 +95,5 @@
 57. v1.0.48 — The 4 Christmas quest planes are hidden from the plane list until the event starts (18 Dec 2026, 00:00 Czechia time). Then they appear (locked ones show their unlock day).
 
 58. v1.0.49 — Quest planes are back to the earlier designs (glider, Cargo Hauler, Strike Fighter, 747 Jumbo shapes) with their special looks. Still hidden until the event starts.
+
+59. v1.0.50 — Big update: start modes (Air, Runway, Takeoff, Landing); replay with Save video (gallery); helicopters and helipads; get out of the plane and walk around outside (fuel truck, boarding, cargo); airports in the map editor (wide as the runway, up to 8 entrances, runway length shown); walk into airports with shops, café (order number), toilets, vending machine and free shopping cart; sensible NPC talk; check-in and security are optional; per-part rotation in the plane editor; switch button spins the plane without flipping the map; animated day/night cycle; sound effects. SOUND button still mutes all.
