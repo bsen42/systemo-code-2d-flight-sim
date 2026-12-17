@@ -1204,7 +1204,7 @@ $('galBtn').onclick=()=>{gal.classList.remove('hidden');galFill()};$('galBack').
 
 /* ---------- replay ---------- */
 const RK=['x','y','th','gp','fa','sa','wr','sus','dop','ep','thr','on','fuel','rot','rw','vx','vy','gnd','fl','sp','crash','live','deb','pt','birds','boats','run'];
-var RB=[],RBt=0,RLc=null,RLl=-1,RPL=null;window.RB=RB;
+var RB=[],RBt=0,RLc=null,RLl=-1,RPL=null;window.RB=RB;window.RPLget=()=>RPL;window.RECget=()=>REC;
 function repSnap(){const L=sim.live;if(L.length!=RLl||!RLc){RLc=L.slice();RLl=L.length}return{x:sim.x,y:sim.y,th:sim.th,gp:sim.gp,fa:sim.fa,sa:sim.sa,wr:sim.wr,sus:sim.sus,dop:sim.dop,ep:sim.ep,thr:sim.thr,on:sim.on,fuel:sim.fuel,rot:sim.rot,rw:sim.rw,vx:sim.vx,vy:sim.vy,gnd:sim.gnd,fl:sim.fl,sp:sim.sp,L:RLc}}
 const _st=step;window.step=step=function(dt){if(RPL){repStep(dt);return}
  if(window.wkPre)wkPre(dt);_st(dt);if(!sim)return;if(window.wkPost)wkPost(dt);
