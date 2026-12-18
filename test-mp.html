@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">TEST-MP v1.0.52 · 2026-12-18 12:26 UTC</span>
+<span id="ver">TEST-MP v1.0.53 · 2026-12-18 12:29 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -1956,6 +1956,10 @@ addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.
 {const _s2=startFlight;window.startFlight=startFlight=function(){wkReset();insReset();return _s2.apply(this,arguments)}}
 ensureAirports(MAP);{const _bm2=buildMenu;window.buildMenu=buildMenu=function(){ensureAirports(MAP);return _bm2()}}
 
+/* after you eject there is no pilot: the controls are switched off */
+document.head.insertAdjacentHTML('beforeend','<style>body.ejd #panel,body.ejd #tq,body.ejd #sys,body.ejd #pitch{opacity:.3;pointer-events:none!important}</style>');
+setInterval(()=>document.body.classList.toggle('ejd',!!(mode=='fly'&&sim&&sim.noPilot)),150);
+addEventListener('keydown',e=>{if(!(mode=='fly'&&sim&&sim.noPilot)||(e.target&&e.target.tagName=='INPUT'))return;const k=e.key.toLowerCase();if(['w','s','a','d','z','x','f','v','t','g','l','e','o','b','u','c',' ','arrowup','arrowdown','arrowleft','arrowright','shift','control'].includes(k)){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* ================= ONLINE ROOMS + WALK IN THE PLANE + AUTOPILOT (test) ================= */
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#mpPill{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:70;background:rgba(0,0,0,.6);color:#fff;font:600 13px/1.35 system-ui,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid #fff4;max-width:92vw;text-align:center;cursor:pointer}'+
@@ -1975,10 +1979,10 @@ document.body.insertAdjacentHTML('beforeend',
 '<div id="mpPill" class="hidden"></div><div id="apBadge" class="hidden">🤖 AUTOPILOT ON · nobody is in the cockpit</div><div id="mpToast" class="hidden"></div>'+
 '<div id="cabpad" class="hidden"><div><button id="cbL">◀</button><button id="cbR">▶</button></div><div><button class="act hidden" id="cbAct"></button></div></div>'+
 '<div id="mpScr" class="scr hidden"><h1>🌐 Play online</h1><p>Fly one plane together. The first person in the cockpit is the pilot, the next one is the first officer.</p>'+
-'<div id="mpHome"><div><input id="mpName" maxlength="12" placeholder="Your nickname"></div><button class="btn big" id="mpHost">Create a room</button>'+
+'<div id="mpErr" class="hidden" style="background:#7f1d1d;border-radius:10px;padding:10px;margin:8px auto;max-width:420px"></div><div id="mpHome"><div><input id="mpName" maxlength="12" placeholder="Your nickname"></div><button class="btn big" id="mpHost">Create a room</button>'+
 '<div style="margin-top:14px"><input id="mpCode" maxlength="5" placeholder="Room code" style="text-transform:uppercase;letter-spacing:4px"></div><button class="btn big" id="mpJoin">Join this room</button></div>'+
 '<div id="mpRoom" class="hidden"><div id="mpBig">-----</div><div id="mpSt"></div><div id="mpList"></div><button class="btn big" id="mpPick">Choose a plane ›</button></div>'+
-'<div style="margin-top:14px"><button class="btn" id="mpLeave">Leave room</button> <button class="btn" id="mpBack">‹ Back</button></div></div>');
+'<pre id="mpDbg" style="font-size:11px;opacity:.6;text-align:left;max-width:420px;margin:10px auto;white-space:pre-wrap"></pre><div style="margin-top:14px"><button class="btn" id="mpLeave">Leave room</button> <button class="btn" id="mpBack">‹ Back</button></div></div>');
 $('mapBtn').insertAdjacentHTML('afterend','<button id="mpBtn" class="btn big">🌐 Play online with friends</button>');
 
 const MPX={on:0,role:null,code:'',peer:null,me:'host',conns:new Map(),crew:{p:null,f:null},big:{},cv:{},hold:{},pend:{},snap:null,myMap:null,hc:null,hostCrash:0,tk:0,seatHold:0};
@@ -2048,10 +2052,13 @@ function step(dt){if(sim.mpG){mpGuestStep(dt);return}
  const sv={up:K.up,down:K.down,tu:K.tu,td:K.td,br:K.br},C=MPX.crew;
  if(C.p!='host'&&C.f!='host')K.up=K.down=K.tu=K.td=K.br=0;
  for(const id of[C.p,C.f])if(id&&id!='host'){const p=PL.get(id);if(p&&p.K){K.up|=p.K.up;K.down|=p.K.down;K.tu|=p.K.tu;K.td|=p.K.td;K.br|=p.K.br}}
- const apNow=!C.p&&!C.f&&!sim.noPilot&&sim.crash<=0;
+ if(sim.ej&&!sim._ejH){sim._ejH=1;if(C.p=='host'||C.f=='host')crewSet('host','stand');ME.seat='out';if(MPX.role=='host')mpRoster()}
+ if(sim.ej)sim.noPilot=PL.size>1?0:1;
+ const crewed=!!(C.p||C.f),air=!sim.gnd&&sim.y-sim.hg-gh(sim.x)>=1.5;
+ const apNow=!crewed&&!sim.noPilot&&sim.crash<=0&&air&&!(window.WKS&&WKS());
  if(apNow&&!sim.ap){sim.apAlt=sim.y-sim.hg;sim.apV=Math.hypot(sim.vx,sim.vy);sim.apI=0}
  sim.ap=apNow?1:0;
- if(sim.ap&&!sim.al&&(sim.gnd||sim.y-sim.hg-gh(sim.x)<1.5))K.br=1;
+ if(!crewed&&!sim.noPilot&&!air&&!sim.al){K.br=1;sim.thr=0}
  try{step0(dt)}finally{K.up=sv.up;K.down=sv.down;K.tu=sv.tu;K.td=sv.td;K.br=sv.br}}
 function applySet(o){if(!sim||sim.crash>0)return;if('thr'in o)sim.thr=clampN(o.thr,0,1);if('sp'in o)sim.sp=o.sp?1:0;if('on'in o)sim.on=o.on?1:0;
  if('gu'in o&&!!o.gu!=!!sim.gu)toggleGear();if('fl'in o)sim.fl=Math.round(clampN(o.fl,0,3));if('dg'in o&&!!o.dg!=!!sim.dg)toggleDoor();
@@ -2105,6 +2112,8 @@ function cabFrame(dt){if(sim&&mode=='fly')cabOutCheck();if(!sim||mode!='fly'){do
 
 /* ---------- network (PeerJS cloud: free public matchmaker, loaded only when you press Play online) ---------- */
 function mpLoadLib(cb){if(window.Peer)return cb(null);const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>cb(null);s.onerror=()=>{toast('Could not load the online part. Are you connected to the internet?');cb('err')};document.head.appendChild(s)}
+const mpLog=t=>{(MPX.log||(MPX.log=[])).push(t);if(MPX.log.length>8)MPX.log.shift();const e=$('mpDbg');if(e)e.textContent=MPX.log.join('\n')};
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 function mpSend(m){const c=MPX.hc;if(c&&c.open)try{c.send(m)}catch(e){}}
 function mpAll(m,except){for(const [id,c] of MPX.conns)if(id!=except&&c.open)try{c.send(m)}catch(e){}}
 function bigSend(c,k,obj){const s=JSON.stringify(obj),n=Math.ceil(s.length/12000);for(let i=0;i<n;i++)c.send({t:'big',k,i,n,d:s.slice(i*12000,(i+1)*12000)})}
@@ -2157,22 +2166,25 @@ function mpTick(){if(!MPX.on)return;MPX.tk++;
 setInterval(mpTick,50);
 
 /* ---------- create / join / leave ---------- */
-function mpHostStart(){mpLoadLib(err=>{if(err)return;let tries=0;const go=()=>{const code=mkCode(),pr=new Peer('sky2d-'+code);MPX.peer=pr;
-  pr.on('open',()=>{MPX.on=1;MPX.role='host';MPX.code=code;MPX.me='host';ME.id='host';PL.clear();PL.set('host',ME);mpRender()});pr.on('connection',hostConn);
-  pr.on('error',e=>{if(e.type=='unavailable-id'&&tries++<5){try{pr.destroy()}catch(x){}go()}else{toast('Online error: '+(e.type||'unknown'));mpLeave()}})};go()})}
-function mpJoinStart(code){mpLoadLib(err=>{if(err)return;$('mpSt').textContent='Looking for the room…';$('mpHome').classList.add('hidden');$('mpRoom').classList.remove('hidden');$('mpBig').textContent=code;$('mpPick').classList.add('hidden');
-  const pr=new Peer();MPX.peer=pr;let done=0;const fail=t=>{if(done)return;done=1;toast(t);mpLeave()};
-  pr.on('open',id=>{MPX.me=id;const c=pr.connect('sky2d-'+code,{reliable:true,serialization:'json'});MPX.hc=c;MPX.code=code;
-   c.on('open',()=>{done=1;c.send({t:'hello',n:ME.n})});c.on('data',guestData);c.on('close',()=>mpLeave('The host closed the room'));
-   setTimeout(()=>{if(!MPX.on)fail('Could not find that room')},12000)});
-  pr.on('error',e=>{if(e.type=='peer-unavailable')fail('Room not found. Check the code.');else fail('Online error: '+(e.type||'unknown'))})})}
+function mpHostStart(){mpLog('Loading online part...');mpLoadLib(err=>{if(err){mpFail('Could not load the online part. Check your internet.');return}mpLog('Online part loaded');let tries=0;const go=()=>{const code=mkCode(),pr=new Peer('sky2d-'+code,{config:ICE});MPX.peer=pr;
+  pr.on('open',()=>{mpLog('Room ready: '+code);MPX.on=1;MPX.role='host';MPX.code=code;MPX.me='host';ME.id='host';PL.clear();PL.set('host',ME);mpRender()});pr.on('connection',hostConn);
+  pr.on('error',e=>{mpLog('Error: '+(e.type||e.message));if(e.type=='unavailable-id'&&tries++<5){try{pr.destroy()}catch(x){}go()}else mpFail('Could not make a room ('+(e.type||'unknown')+'). The free matchmaker may be busy or blocked. Try again in a minute.')});pr.on('disconnected',()=>mpLog('Matchmaker connection lost'))};go()})}
+function mpJoinStart(code){mpLog('Loading online part...');mpLoadLib(err=>{if(err){mpFail('Could not load the online part. Check your internet.');return}mpLog('Online part loaded');$('mpSt').textContent='Looking for the room…';$('mpHome').classList.add('hidden');$('mpRoom').classList.remove('hidden');$('mpBig').textContent=code;$('mpPick').classList.add('hidden');
+  const pr=new Peer(undefined,{config:ICE});MPX.peer=pr;let done=0,opened=0;const fail=t=>{if(done)return;done=1;mpFail(t)};
+  pr.on('open',id=>{opened=1;mpLog('Matchmaker OK');MPX.me=id;const c=pr.connect('sky2d-'+code,{reliable:true,serialization:'json'});MPX.hc=c;MPX.code=code;mpLog('Asking room '+code+'...');
+   try{const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>mpLog('Link: '+pc.iceConnectionState))}catch(x){}
+   c.on('open',()=>{done=1;mpLog('Connected to host');c.send({t:'hello',n:ME.n})});c.on('data',guestData);c.on('close',()=>mpLeave('The host closed the room'));c.on('error',e=>mpLog('Link error: '+(e.type||e.message)));
+   setTimeout(()=>{if(!MPX.on)fail('Found the matchmaker but could not link to your friend. Their phone or your network may block it. Try both on the SAME Wi-Fi, and keep the host on the room screen.')},15000)});
+  setTimeout(()=>{if(!opened)fail('Could not reach the matchmaker (it may be busy or blocked on this network).')},12000);
+  pr.on('error',e=>{mpLog('Error: '+(e.type||e.message));if(e.type=='peer-unavailable')fail('Room not found. Check the code, and ask the host to stay on the room screen.');else fail('Online error: '+(e.type||'unknown')+'. Try again in a minute.')})})}
+function mpFail(t){const log=MPX.log;mpLeave();MPX.log=log;const e=$('mpErr');e.textContent=t;e.classList.remove('hidden');mpLog('FAILED: '+t.slice(0,60))}
 function mpLeave(msg){const wasG=MPX.role=='guest';try{MPX.peer&&MPX.peer.destroy()}catch(e){}
  if(wasG&&MPX.myMap){const m=JSON.parse(MPX.myMap);MAP.h=m.h;MAP.rw=m.rw;RW=Math.min(RW,MAP.rw.length-1)}
  if(wasG&&sim&&sim.mpG){mode='menu';sim=null;$('hud').classList.add('hidden');$('res').classList.add('hidden');buildMenu();$('menu').classList.remove('hidden')}
  MPX.on=0;MPX.role=null;MPX.code='';MPX.peer=null;MPX.hc=null;MPX.conns.clear();MPX.myMap=null;MPX.snap=null;MPX.sm=0;MPX.big={};
  PL.clear();ME.id='host';PL.set('host',ME);if(wasG){MPX.crew={p:null,f:null};ME.seat='stand'}else{const C=MPX.crew;if(C.p!='host')C.p=null;if(C.f!='host')C.f=null;crewFix();crewSync()}
  document.body.classList.remove('mpg');mpRender();$('mpHome').classList.remove('hidden');$('mpRoom').classList.add('hidden');if(msg)toast(msg)}
-function mpOpen(){$('mpName').value=ME.n;$('mpScr').classList.remove('hidden');mpRender()}
+function mpOpen(){$('mpErr').classList.add('hidden');$('mpName').value=ME.n;$('mpScr').classList.remove('hidden');mpRender()}
 function mpRender(){const on=MPX.on,sc=$('mpScr');
  $('mpHome').classList.toggle('hidden',!!on||!!MPX.peer);$('mpRoom').classList.toggle('hidden',!on&&!MPX.peer);$('mpLeave').classList.toggle('hidden',!on&&!MPX.peer);
  $('mpBig').textContent=MPX.code||'-----';$('mpPick').classList.toggle('hidden',MPX.role!='host');
@@ -2183,8 +2195,8 @@ $('mpBtn').onclick=mpOpen;$('mpPill').onclick=mpOpen;
 $('mpBack').onclick=()=>$('mpScr').classList.add('hidden');
 $('mpPick').onclick=()=>$('mpScr').classList.add('hidden');
 $('mpLeave').onclick=()=>{mpLeave('You left the room');$('mpScr').classList.add('hidden')};
-$('mpHost').onclick=()=>{ME.n=cleanName($('mpName').value);try{localStorage.setItem('ss2d_mpname',ME.n)}catch(e){}MPX.peer=1;mpRender();mpHostStart()};
-$('mpJoin').onclick=()=>{ME.n=cleanName($('mpName').value);try{localStorage.setItem('ss2d_mpname',ME.n)}catch(e){}const c=$('mpCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=5){toast('The room code has 5 letters or numbers');return}MPX.peer=1;mpRender();mpJoinStart(c)};
+$('mpHost').onclick=()=>{MPX.log=[];$('mpErr').classList.add('hidden');ME.n=cleanName($('mpName').value);try{localStorage.setItem('ss2d_mpname',ME.n)}catch(e){}MPX.peer=1;mpRender();mpHostStart()};
+$('mpJoin').onclick=()=>{MPX.log=[];$('mpErr').classList.add('hidden');ME.n=cleanName($('mpName').value);try{localStorage.setItem('ss2d_mpname',ME.n)}catch(e){}const c=$('mpCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=5){toast('The room code has 5 letters or numbers');return}MPX.peer=1;mpRender();mpJoinStart(c)};
 $('bMenu').addEventListener('click',()=>{if(MPX.role=='guest')mpLeave('You left the room');else if(MPX.role=='host'){mpAll({t:'end'});ME.seat='stand'}});
 setInterval(()=>{const fly=mode=='fly'&&!!sim;$('apBadge').classList.toggle('hidden',!(fly&&sim.ap&&!(sim.crash>0)));
  $('bStand').classList.toggle('hidden',!(fly&&(ME.seat=='pilot'||ME.seat=='fo')));

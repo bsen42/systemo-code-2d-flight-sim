@@ -101,3 +101,5 @@
 60. v1.0.51 — Phone fix: holding the walk arrows (◀ ▶) no longer selects the arrow like text or opens the long-press menu.
 
 61. v1.0.52 — SWITCH is now a half turn (180 degrees) instead of a full 360 spin. The plane turns to face the other way and stops; the map and sky do not move or flip. Press SWITCH again to turn back.
+
+62. v1.0.53 — After you eject there is no pilot any more: the throttle, pitch and system buttons are dimmed and switched off, and the flight keys stop working. The plane keeps flying as before.
