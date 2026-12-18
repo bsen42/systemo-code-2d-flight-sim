@@ -105,3 +105,5 @@
 62. v1.0.53 — After you eject there is no pilot any more: the throttle, pitch and system buttons are dimmed and switched off, and the flight keys stop working. The plane keeps flying as before.
 
 63. v1.0.54 — The upcoming Christmas quests are hidden: only today and earlier days are shown, and a quest plane appears only after it unlocks (no more locked cards).
+
+64. v1.0.55 — Quest fix: the quest list in the menu now updates right after a flight (it used to keep showing the old numbers, for example "Land and stop" stayed at 0 / 5), and your quest progress is saved when you press MENU.

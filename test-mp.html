@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">TEST-MP v1.0.54 · 2026-12-18 13:32 UTC</span>
+<span id="ver">TEST-MP v1.0.55 · 2026-12-18 16:27 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -1002,7 +1002,7 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
  const left=()=>{const d=Math.max(0,XM_END-xNow());return Math.floor(d/864e5)+' d '+two(Math.floor(d%864e5/36e5))+' h '+two(Math.floor(d%36e5/6e4))+' m '+two(Math.floor(d%6e4/1e3))+' s'};
  const fv=(v,u)=>u=='s'&&v>=60?Math.floor(v/60)+':'+two(Math.floor(v%60)):(u=='km'?v.toFixed(1):Math.floor(v)),qRow=(q,day)=>{const done=XQ.done[q[1]],lock=q[0]>day,pv=Math.min(q[4],XQ.prog[q[1]]||0),pc=done?100:Math.round(pv/q[4]*100);return '<div class="qr'+(lock?' qd':'')+'"><i>'+(done?'✅':lock?'🔒':'⬜')+'</i><span style="flex:1">'+q[2]+'</span>'+(lock?'<small style="margin:0">day '+q[0]+'</small>':'<span class="qb"><b style="width:'+pc+'%"></b></span><small style="margin:0;width:62px;text-align:right">'+(done?'done':fv(pv,q[5])+' / '+fv(q[4],q[5])+(q[5]&&!(q[5]=='s'&&q[4]>=60)?' '+q[5]:''))+'</small>')+'</div>'};
  let lastKey='';
- function key(){const n=xNow();return [XS.claimed,XS.on,qDayOf(n),n<XM_START,n<XM_END,qCount(),XQ.doneAt?1:0].join('|')}
+ function key(){const n=xNow();return [XS.claimed,XS.on,qDayOf(n),n<XM_START,n<XM_END,qCount(),XQ.doneAt?1:0,Math.floor(Object.values(XQ.prog).reduce((t,v)=>t+(+v||0),0))].join('|')}
  function render(){qRefresh();const now=xNow(),day=QDAY,n=qCount();let h='';lastKey=key();
   if(XS.claimed)h='<h3>🎄 Christmas wrap · unlocked forever</h3><p>You finished the quests. The wrap is yours for good. Turn it on or off in <b>⚙ Settings</b> (at the bottom of this menu).</p><button class="btn go" id="xSet">Open Settings</button>';
   else if(now<XM_START)h='';
@@ -1956,6 +1956,7 @@ addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.
 {const _s2=startFlight;window.startFlight=startFlight=function(){wkReset();insReset();return _s2.apply(this,arguments)}}
 ensureAirports(MAP);{const _bm2=buildMenu;window.buildMenu=buildMenu=function(){ensureAirports(MAP);return _bm2()}}
 
+$('bMenu').addEventListener('click',()=>{try{xSave()}catch(e){}});
 /* after you eject there is no pilot: the controls are switched off */
 document.head.insertAdjacentHTML('beforeend','<style>body.ejd #panel,body.ejd #tq,body.ejd #sys,body.ejd #pitch{opacity:.3;pointer-events:none!important}</style>');
 setInterval(()=>document.body.classList.toggle('ejd',!!(mode=='fly'&&sim&&sim.noPilot)),150);
