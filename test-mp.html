@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">TEST-MP v1.0.53 · 2026-12-18 12:29 UTC</span>
+<span id="ver">TEST-MP v1.0.54 · 2026-12-18 13:32 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -513,7 +513,7 @@ function buildMenu(){const box=$('cards');box.innerHTML='';rwsR();
   b1.onclick=e=>{e.stopPropagation();p.par?openDesigner(p,cu?i:-1,cu):openEditor(p,cu?i:-1,cu)};bx.appendChild(b1);
   if(cu){const b2=document.createElement('button');b2.className='btn';b2.textContent='Delete';b2.onclick=e=>{e.stopPropagation();customs.splice(i,1);saveC();buildMenu()};bx.appendChild(b2)}
   giftTag(p,d,b1);d.onclick=()=>{if(giftOpen(p))pickMode(p)};box.appendChild(d);LV=lvOf(p.c);thumb(d.querySelector('canvas'),p.parts)};
- presets.forEach((p,i)=>{if(p.gift){let hid=0;try{hid=xNow()<XM_START}catch(e){hid=1}if(hid)return}mk(p,i,false)});customs.forEach((p,i)=>mk(p,i,true))}
+ presets.forEach((p,i)=>{if(p.gift){let hid=0;try{hid=xNow()<XM_START}catch(e){hid=1}if(hid||!giftOpen(p))return}mk(p,i,false)});customs.forEach((p,i)=>mk(p,i,true))}
 $('newBtn').onclick=()=>openEditor({name:'My Plane',parts:[]},-1,true);
 /* ---------- flight ---------- */
 const cv=$('c'),ctx=cv.getContext('2d');let W=0,H=0;
@@ -1005,12 +1005,12 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
  function key(){const n=xNow();return [XS.claimed,XS.on,qDayOf(n),n<XM_START,n<XM_END,qCount(),XQ.doneAt?1:0].join('|')}
  function render(){qRefresh();const now=xNow(),day=QDAY,n=qCount();let h='';lastKey=key();
   if(XS.claimed)h='<h3>🎄 Christmas wrap · unlocked forever</h3><p>You finished the quests. The wrap is yours for good. Turn it on or off in <b>⚙ Settings</b> (at the bottom of this menu).</p><button class="btn go" id="xSet">Open Settings</button>';
-  else if(now<XM_START)h='<h3>🎄 Christmas quests · starting soon</h3><p>From <b>18 Dec 2026, 00:00 (Czechia time)</b> there are 3 quests every day for 7 days. Finish all 21 and you can claim the Christmas wrap forever.</p>';
+  else if(now<XM_START)h='';
   else if(XQ.doneAt&&XQ.doneAt<XM_END)h='<h3>🎄 All 21 quests done!</h3><p>Great flying! Claim your Christmas wrap now.</p><button class="btn go" id="xClaim">Claim the wrap</button>';
   else if(now>=XM_END)h='<h3>🎄 Christmas quests · ended</h3><p>The quests ended on 25 Dec 2026, 00:00 (Czechia time) and the wrap can not be claimed any more. You finished '+n+' of 21.</p>';
   else{h='<h3>🎄 Christmas quests · day '+day+' of 7</h3><p>Finish all 21 quests before <b>25 Dec 2026, 00:00 (Czechia time)</b> to claim the wrap forever. Done: <b>'+n+' / 21</b> · time left: <b id="xcd">'+left()+'</b></p><div class="qh">TODAY · about '+QMIN[day-1]+' min of flying</div>'+GIFTS.filter(g=>g.day==day).map(g=>'<p style="margin:4px 0">🎁 New plane today: <b>'+g.name+'</b> (at the end of the plane list). Some quests only count in this plane.</p>').join('')+QL.filter(q=>q[0]==day).map(q=>qRow(q,day)).join('')
    +(QL.some(q=>q[0]<day&&!XQ.done[q[1]])?'<div class="qh">EARLIER DAYS (still open)</div>'+QL.filter(q=>q[0]<day&&!XQ.done[q[1]]).map(q=>qRow(q,day)).join(''):'')
-   +'<details><summary>All days</summary>'+[1,2,3,4,5,6,7].map(d=>'<div class="qh">DAY '+d+'</div>'+QL.filter(q=>q[0]==d).map(q=>qRow(q,day)).join('')).join('')+'</details><small>Quests count while you fly. A new day unlocks at midnight Czechia time. Quests you miss stay open until the end.</small>'}
+   +'<details><summary>All days</summary>'+[1,2,3,4,5,6,7].filter(d=>d<=day).map(d=>'<div class="qh">DAY '+d+'</div>'+QL.filter(q=>q[0]==d).map(q=>qRow(q,day)).join('')).join('')+'</details><small>Quests count while you fly. A new day unlocks at midnight Czechia time. Quests you miss stay open until the end.</small>'}
   body.innerHTML=h;tw.querySelector('#xnow').textContent=(window.TESTNOW!=null?'PRETEND ':'real ')+fmt(now)+' (Prague)';
   const cl=body.querySelector('#xClaim');if(cl)cl.onclick=()=>{if(!(XQ.doneAt&&XQ.doneAt<XM_END))return;XS.claimed=1;XS.on=1;xSave();render();buildMenu();setRender()};
   const so=body.querySelector('#xSet');if(so)so.onclick=()=>{setRender();setd.classList.remove('hidden')}}
