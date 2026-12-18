@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">TEST-MP v1.0.50 · 2026-12-17 20:32 UTC</span>
+<span id="ver">TEST-MP v1.0.51 · 2026-12-18 12:08 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -1285,6 +1285,7 @@ body.insm #wkpad{bottom:14px}#wkpad>div{display:flex;gap:10px;pointer-events:aut
 #wkpad button{width:74px;height:64px;border-radius:16px;border:1px solid #fff6;background:rgba(0,0,0,.5);color:#fff;font-size:22px;font-weight:700;touch-action:none}
 #wkpad button.act{width:auto;min-width:130px;padding:0 14px;font-size:15px;background:#ffb703;color:#111}
 #wkpad button.act.hidden{display:none}
+#wkpad,#wkpad *,#insUse,#insTip,#insMenu button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#wkpad button{touch-action:none}
 #wkEj{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:46}
 #insBack{position:fixed;left:10px;top:10px;z-index:44}
 #insTip{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:44;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:5px 12px;font-size:13px;pointer-events:none;max-width:70vw;text-align:center}
@@ -1323,6 +1324,7 @@ $('bExit').onclick=()=>{if(canExit())exitPlane()};
 const pad=document.createElement('div');pad.id='wkpad';pad.className='hidden';pad.innerHTML='<div><button id="wkL">◀</button><button id="wkR">▶</button></div><div><button class="act hidden" id="wkAct"></button></div>';document.body.appendChild(pad);
 for(const [id,k] of[['wkL','l'],['wkR','r']]){const b=$(id);b.onpointerdown=e=>{wkY[k]=1;b.setPointerCapture(e.pointerId);e.preventDefault()};b.onpointerup=b.onpointercancel=()=>wkY[k]=0}
 let wkAct=null;
+['contextmenu','selectstart','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#wkpad,#cabpad,#insUse'))e.preventDefault()},true));
 function wkCtx(){const a=$('wkAct');if(window.INS&&INS.on)return;wkAct=null;if(!sim||mode!='fly'||!WK){a.classList.add('hidden');return}
  if(Math.abs(WK.x-doorXp())<3.6){wkAct=enterPlane;a.textContent='✈ Enter plane (E)'}
  else for(const r of MAP.rw)if(r.ap){const dd=apGeom(r).doors.find(d=>Math.abs(WK.x-d)<4);if(dd!=null){wkAct=()=>insEnter(r,dd);a.textContent='🏢 Enter airport (E)';break}}
@@ -1964,7 +1966,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#mpSt{opacity:.9;margin:8px 0}'+
 '#cabpad{position:fixed;left:0;right:0;bottom:12px;z-index:42;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}#cabpad>div{display:flex;gap:10px;pointer-events:auto}'+
 '#cabpad button{width:74px;height:60px;border-radius:16px;border:1px solid #fff6;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:700;touch-action:none}'+
-'#cabpad button.act{width:auto;min-width:150px;padding:0 14px;font-size:15px;background:#ffb703;color:#111}#cabpad button.act.hidden{display:none}#cabpad button.act.off{background:#78909c;color:#eee}'+
+'#cabpad button.act{width:auto;min-width:150px;padding:0 14px;font-size:15px;background:#ffb703;color:#111}#cabpad,#cabpad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#cabpad button.act.hidden{display:none}#cabpad button.act.off{background:#78909c;color:#eee}'+
 'body.cabs #panel,body.cabs #ts,body.cabs #tq,body.cabs #pitch,body.cabs #sys,body.cabs #help,body.cabs #kb,body.cabs #wkpad{display:none!important}'+
 'body.mpg #bReset,body.mpg #bAir,body.mpg #bEdit,body.mpg #bInf,body.mpg #bEm,body.mpg #bEvac,body.mpg #bBoat,body.mpg #bEj,body.mpg #bExit,body.mpg #bFlip,body.mpg #bMp,body.mpg #statsBtn,body.mpg #wkEj{display:none!important}'+
 '</style>');
