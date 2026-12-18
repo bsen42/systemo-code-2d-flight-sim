@@ -1478,7 +1478,7 @@ function init(){seed=11;npcs=[];ints=[];
  for(const n of npcs){n.t0=rnd()*10}
  INS.pass=0;INS.sec=0;INS.hold=null;INS.cart=null;INS.bags=[];INS.room=null;INS.act=null;INS.use=null;INS.ord=null;INS.menu=0;INS.wet=0;INS.hide=0;INS.sit=0;INS.scan=null;INS.x=3.5;INS.dir=1;INS.ph=0;INS.vx=0;INS.msg=''}
 
-window.insEnter=function(r,dx){if(!sim)return;INS.r=r;INS.dx=dx==null?apGeom(r).door:dx;init();const p=cur.name||'Plane';flightNo='SS '+(100+(p.length*37+p.charCodeAt(0))%800);gate=['A','B','C','D'][p.length%4]+String(2+p.length*3%19).padStart(2,'0');seatNo=(10+p.length%20)+'ABCDEF'[p.charCodeAt(0)%6];FL[0][0]=flightNo;FL[0][3]=gate;
+window.insEnter=function(r,dx){if(!sim)return;INS.r=r;INS.dx=dx==null?apGeom(r).door:dx;init();INS.strict=!!(sim&&sim.mode=='boarding');const p=cur.name||'Plane';flightNo='SS '+(100+(p.length*37+p.charCodeAt(0))%800);gate=['A','B','C','D'][p.length%4]+String(2+p.length*3%19).padStart(2,'0');seatNo=(10+p.length%20)+'ABCDEF'[p.charCodeAt(0)%6];FL[0][0]=flightNo;FL[0][3]=gate;
  INS.on=true;document.body.classList.add('insm');fade=1;$('hud').classList.add('hidden');ui.classList.remove('hidden');$('wkpad').classList.remove('hidden');$('wkAct').classList.remove('hidden');$('wkAct').textContent='E  Interact';wkSetAct();cam=Math.max(0,INS.x);t=0;say2('Welcome to '+(r.n||'the airport')+'!',INS.x)};
 function insLeave(toPlane){INS.on=false;INS.room=null;INS.hold=null;INS.cart=null;cartUI();menuEl.classList.add('hidden');$('insUse').classList.add('hidden');document.body.classList.remove('insm');ui.classList.add('hidden');insCard.classList.add('hidden');xr.classList.add('hidden');$('hud').classList.remove('hidden');
  if(toPlane){window.wkEnterPlane&&wkEnterPlane();note('YOU BOARDED YOUR PLANE')}else{window.wkExit(INS.dx,false);note('OUTSIDE')}}
@@ -1497,7 +1497,7 @@ window.insAct=function(){if(!INS.on||INS.scan||INS.act||INS.menu)return;const o=
  case'enter':roomEnter(o);break;
  case'vend':if(INS.hold){say2('You are already holding something. Finish it first!',INS.x,3)}else{INS.hold={kind:'chips',name:'crisps',left:5,col:'#ffb300'};INS.drop={t:0,x:o.x};beepSafe();say2('Clunk! A bag of crisps falls out. Press Q to eat.',INS.x,3.2)}break;
  case'water':if(INS.hold)say2('Your hands are full!',INS.x,2);else{INS.act={kind:'water',t:0,x:INS.x,d:1.8};}break;
- case'gate':{say2('Boarding now! Have a nice flight!',235,2);fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
+ case'gate':{if(INS.strict&&!(INS.pass&&INS.sec)){say2('You need your boarding pass and security first!',235,3);break}say2('Boarding now! Have a nice flight!',235,2);fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
  default:roomAct(o)}};
 function beepSafe(){try{beep(660,.12)}catch(e){}}
 function showCard(h,ms){insCard.innerHTML=h;insCard.classList.remove('hidden');clearTimeout(card);card=setTimeout(()=>insCard.classList.add('hidden'),ms)}
@@ -1569,7 +1569,7 @@ function zoneSecurity(){if(!vis(52,92))return;
   // metal detector arch
   const ax=82,flash=INS.scan&&INS.scan.t>3.2&&INS.scan.t<5;rc(ax-.9,0,.3,2.6,'#eceff1');rc(ax+.6,0,.3,2.6,'#eceff1');rr(ax-1,2.4,2,.5,.1,'#eceff1');g.fillStyle=flash?(INS.scan.beep?'#ff1744':'#00e676'):'#90a4ae';g.beginPath();g.arc(X(ax),Y(2.65),S*.12,0,7);g.fill();
   // glass barrier
-  const open=1;rc(88.5,0,.15,3,'rgba(160,210,240,.35)');if(!open){rc(88.5,0,.15,3,'rgba(160,210,240,.7)');tx('STOP',88.6,3.2,.22,'#c62828')}else tx('→',88.6,3.2,.4,'#2e7d32');
+  const open=!INS.strict||INS.sec;rc(88.5,0,.15,3,'rgba(160,210,240,.35)');if(!open){rc(88.5,0,.15,3,'rgba(160,210,240,.7)');tx('STOP',88.6,3.2,.22,'#c62828')}else tx('→',88.6,3.2,.4,'#2e7d32');
   // signs
   rr(55,3.3,7.5,1.3,.1,'#fff9c4');tx('PREPARE FOR SECURITY',58.7,4.1,.26,'#333');tx('Liquids · Laptops · Coats off',58.7,3.7,.2,'#555');}
 function itemRow(kind,x,y,w){let k=0;for(let xx=x;xx<x+w-.3;xx+=.5,k++){const c=PAL[(k*5+kind.length)%12];
@@ -1758,7 +1758,7 @@ let last2=0,tipT=0;
 window.insFrame=function(dt){g=ctx;t+=dt;S=Math.min(S0,Math.max(30,H/9));FY=H*.84;WS=1;
  // move
  actTick(dt);useTick(dt);orderTick(dt);if(INS.drop){INS.drop.t+=dt;if(INS.drop.t>.8)INS.drop=null}
- const sp=(wkY.run?5.8:2.6),v=(INS.scan||INS.act||INS.menu)?0:(wkY.r-wkY.l)*sp;INS.vx+=(v-INS.vx)*Math.min(1,dt*10);if(INS.sit)INS.vx=0;INS.x+=INS.vx*dt;const maxX=INS.room?INS.room.L-1.2:236,Lr=INS.room?INS.room.L:L;INS.x=Math.max(1,Math.min(maxX,INS.x));if(Math.abs(INS.vx)>.15){INS.dir=INS.vx>0?1:-1;INS.ph+=Math.abs(INS.vx)*dt*3.4;if(INS.sit){INS.sit=0}}else INS.ph*=.9;
+ const sp=(wkY.run?5.8:2.6),v=(INS.scan||INS.act||INS.menu)?0:(wkY.r-wkY.l)*sp;INS.vx+=(v-INS.vx)*Math.min(1,dt*10);if(INS.sit)INS.vx=0;INS.x+=INS.vx*dt;const maxX=INS.room?INS.room.L-1.2:(INS.strict&&!INS.sec?87:236),Lr=INS.room?INS.room.L:L;INS.x=Math.max(1,Math.min(maxX,INS.x));if(Math.abs(INS.vx)>.15){INS.dir=INS.vx>0?1:-1;INS.ph+=Math.abs(INS.vx)*dt*3.4;if(INS.sit){INS.sit=0}}else INS.ph*=.9;
  cam+=(INS.x-cam)*Math.min(1,dt*6);cam=Math.max(W/S/2-1,Math.min(Lr-W/S/2+1,cam));
  // security scan sequence
  if(INS.scan){const sc=INS.scan;sc.t+=dt;if(sc.t<3.2){INS.x+=(66-INS.x)*Math.min(1,dt*3);if(!sc.xr&&sc.t>1.2){sc.xr=1;xr.classList.remove('hidden')}if(sc.xr){const x=xr.getContext('2d');x.fillStyle='#04121a';x.fillRect(0,0,300,130);x.strokeStyle='#4cff91';x.lineWidth=2;x.strokeRect(20,20,260,90);const prog=cl2((sc.t-1.2)/1.8,0,1);x.save();x.beginPath();x.rect(0,0,300*prog,130);x.clip();for(const it of sc.items){x.fillStyle=it.c;x.globalAlpha=.75;x.fillRect(it.x*.85+10,it.y,it.w*.8,it.h*.8)}x.restore();x.globalAlpha=1;x.fillStyle='#4cff91';x.font='bold 11px monospace';x.fillText('X-RAY  '+(prog<1?'SCANNING...':'CLEAR'),24,14);x.fillRect(300*prog-2,18,3,94)}}
@@ -1793,7 +1793,7 @@ window.insFrame=function(dt){g=ctx;t+=dt;S=Math.min(S0,Math.max(30,H/9));FY=H*.8
  if(fade>0)fade=Math.max(0,fade-dt*2.5);else if(fade<0)fade=Math.max(-1,fade-dt*1.8);if(fade){g.fillStyle='rgba(0,0,0,'+Math.abs(fade)+')';g.fillRect(0,0,W,H)}
  g.restore();
  // tip
- const o=near();let tp='';if(INS.scan)tp='Scanning...';else if(INS.act)tp='Please wait...';else if(o)tp='E — '+o.label;else tp='◀ ▶ to walk · Shift to run';if(INS.x>85&&!INS.sec&&0)tp='';$('insTip').textContent=tp+(INS.pass?'   🎫 Boarding pass':'')+(INS.sec?'   ✅ Security':'')+(INS.bags.length?'   🛍 '+INS.bags.reduce((a,b)=>a+b.items.length,0)+' things':'')+(INS.ord&&!INS.ord.ready?'   🧾 #'+INS.ord.no+' waiting':'');{const ub=$('insUse'),hh=INS.hold;ub.classList.toggle('hidden',!hh);if(hh)ub.textContent=(hh.kind=='drink'?'🥤 Drink':'🍟 Eat')+' (Q)'}$('wkAct').textContent=o?'E  '+o.label.split(' ').slice(0,3).join(' '):'E  Interact';
+ const o=near();let tp='';if(INS.scan)tp='Scanning...';else if(INS.act)tp='Please wait...';else if(o)tp='E — '+o.label;else tp=INS.strict&&!(INS.pass&&INS.sec)?(INS.pass?'Next: go to SECURITY ▶':'First: go to CHECK-IN ▶'):'◀ ▶ to walk · Shift to run';$('insTip').textContent=tp+(INS.pass?'   🎫 Boarding pass':'')+(INS.sec?'   ✅ Security':'')+(INS.bags.length?'   🛍 '+INS.bags.reduce((a,b)=>a+b.items.length,0)+' things':'')+(INS.ord&&!INS.ord.ready?'   🧾 #'+INS.ord.no+' waiting':'');{const ub=$('insUse'),hh=INS.hold;ub.classList.toggle('hidden',!hh);if(hh)ub.textContent=(hh.kind=='drink'?'🥤 Drink':'🍟 Eat')+' (Q)'}$('wkAct').textContent=o?'E  '+o.label.split(' ').slice(0,3).join(' '):'E  Interact';
  if(INS.x>84&&!INS.sec&&!INS.scan&&0){}
 }
 function cl2(a,b,c){return Math.max(b,Math.min(c,a))}
@@ -1966,7 +1966,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#cabpad button{width:74px;height:60px;border-radius:16px;border:1px solid #fff6;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:700;touch-action:none}'+
 '#cabpad button.act{width:auto;min-width:150px;padding:0 14px;font-size:15px;background:#ffb703;color:#111}#cabpad button.act.hidden{display:none}#cabpad button.act.off{background:#78909c;color:#eee}'+
 'body.cabs #panel,body.cabs #ts,body.cabs #tq,body.cabs #pitch,body.cabs #sys,body.cabs #help,body.cabs #kb,body.cabs #wkpad{display:none!important}'+
-'body.mpg #bReset,body.mpg #bAir,body.mpg #bEdit,body.mpg #bInf,body.mpg #bEm,body.mpg #bEvac,body.mpg #bBoat,body.mpg #bEj,body.mpg #bExit,body.mpg #bFlip,body.mpg #bMp,body.mpg #wkEj{display:none!important}'+
+'body.mpg #bReset,body.mpg #bAir,body.mpg #bEdit,body.mpg #bInf,body.mpg #bEm,body.mpg #bEvac,body.mpg #bBoat,body.mpg #bEj,body.mpg #bExit,body.mpg #bFlip,body.mpg #bMp,body.mpg #statsBtn,body.mpg #wkEj{display:none!important}'+
 '</style>');
 document.body.insertAdjacentHTML('beforeend',
 '<div id="mpPill" class="hidden"></div><div id="apBadge" class="hidden">🤖 AUTOPILOT ON · nobody is in the cockpit</div><div id="mpToast" class="hidden"></div>'+
@@ -2131,21 +2131,24 @@ function guestData(m){if(!m||!m.t)return;
   for(const id of[...PL.keys()])if(!seen.has(id))PL.delete(id);MPX.crew.p=m.cp;MPX.crew.f=m.cf;mpRender()}
  else if(m.t=='snap'){MPX.snap={o:m.o,t:performance.now(),fresh:1}}
  else if(m.t=='end'){if(sim&&sim.mpG){mode='menu';sim=null;$('hud').classList.add('hidden');$('res').classList.add('hidden');document.body.classList.remove('cabs');$('cabpad').classList.add('hidden')}mpOpen();mpRender();toast('The host went back to the menu')}
- else if(m.t=='toast'){toast(m.x)}}
+ else if(m.t=='toast'){toast(m.x)}
+ else if(m.t=='lose'){if(sim&&sim.mpG&&!(sim.crash>0)){const a=m.i.map(i=>sim.live[i]).filter(Boolean);if(a.length)lose(a,m.k)}}
+ else if(m.t=='crash'){if(sim&&sim.mpG&&!(sim.crash>0)){Object.assign(sim,m.s);crashNow(m.v,m.why)}}
+ else if(m.t=='pf'){if(sim&&sim.mpG&&!(sim.crash>0)){const f={};for(const r of m.l)f[r[0]]=r;sim.live.forEach((q,i)=>{const r=f[i];q.fire=r?r[1]:0;q.dead=r?r[2]:0;q.jam=r?r[3]:0})}}}
 function mpGuestStart(o){if(!MPX.myMap)MPX.myMap=JSON.stringify({h:MAP.h,rw:MAP.rw});MAP.h=o.map.h;MAP.rw=o.map.rw;RW=0;
  const p={name:o.plane.name,c:o.plane.c,parts:o.plane.parts};startFlight(p,true);sim.mpG=1;MPX.snap=null;MPX.cv={};MPX.hold={};MPX.pend={};MPX.hostCrash=0;cabResetFlight();$('mpScr').classList.add('hidden');mpRender()}
 function snapObj(){const o={};for(const k in sim){const v=sim[k];if(typeof v=='number'){if(isFinite(v))o[k]=Math.round(v*1000)/1000}else if(typeof v=='boolean')o[k]=v}const e=sim.em;o.em={fire:e.fire?1:0,dead:e.dead|0,turb:e.turb?1:0};return o}
 const CTRL=['thr','sp','on','gu','fl','dg','al'];
-function mpGuestStep(dt){const now=performance.now(),crew=roleOf(ME.id);
+function mpGuestStep(dt){if(sim.crash>0){step0(dt);return}const now=performance.now(),crew=roleOf(ME.id);
  for(const k of CTRL){if(MPX.cv[k]!==undefined&&sim[k]!==MPX.cv[k]){if(crew){MPX.pend[k]=sim[k];MPX.hold[k]=now+600;MPX.cv[k]=sim[k]}else sim[k]=MPX.cv[k]}}
  const sn=MPX.snap;if(!sn)return;
- if(sn.fresh){sn.fresh=0;for(const k in sn.o){if(k=='em'){Object.assign(sim.em,sn.o.em);continue}if(k=='crash'){MPX.hostCrash=sn.o.crash>0;continue}if(k=='x'||k=='y'||k=='th')continue;if(CTRL.includes(k)&&MPX.hold[k]>now)continue;sim[k]=sn.o[k];if(CTRL.includes(k))MPX.cv[k]=sn.o[k]}
-  sim.crash=0;for(const q of sim.live){if(q.t=='gear')q.gp=sim.gp;if(q.t=='door'){q.dp=sim.dop;q.dg=sim.dg}}}
+ if(sn.fresh){sn.fresh=0;for(const k in sn.o){if(k=='em'){Object.assign(sim.em,sn.o.em);continue}if(k=='crash')continue;if(k=='x'||k=='y'||k=='th')continue;if(CTRL.includes(k)&&MPX.hold[k]>now)continue;sim[k]=sn.o[k];if(CTRL.includes(k))MPX.cv[k]=sn.o[k]}
+  for(const q of sim.live){if(q.t=='gear')q.gp=sim.gp;if(q.t=='door'){q.dp=sim.dop;q.dg=sim.dg}}}
  const age=Math.min(.25,(now-sn.t)/1000),o=sn.o,first=!MPX.sm;MPX.sm=1;
  const tx=o.x+o.vx*age,ty=o.y+o.vy*age,tt=o.th+o.om*age,f=first?1:Math.min(1,dt*10);sim.x+=(tx-sim.x)*f;sim.y+=(ty-sim.y)*f;sim.th+=(tt-sim.th)*f;sim.t+=dt;
  sim.gnd=o.gnd}
 function mpTick(){if(!MPX.on)return;MPX.tk++;
- if(MPX.role=='host'){if(mode=='fly'&&sim&&!sim.mpG&&MPX.conns.size)mpAll({t:'snap',o:snapObj()});if(MPX.tk%2==0)mpRoster()}
+ if(MPX.role=='host'){if(mode=='fly'&&sim&&!sim.mpG&&MPX.conns.size)mpAll({t:'snap',o:snapObj()});if(MPX.tk%2==0)mpRoster();if(MPX.tk%10==0&&mode=='fly'&&sim&&!sim.mpG&&MPX.conns.size&&!(sim.crash>0)){const l=[];sim.live.forEach((q,i)=>{if(q.fire||q.dead||q.jam)l.push([i,q.fire?1:0,q.dead?1:0,q.jam?1:0])});mpAll({t:'pf',l})}}
  else if(MPX.role=='guest'){const pend=MPX.pend;if(Object.keys(pend).length){mpSend({t:'set',o:pend});MPX.pend={}}
   if(MPX.tk%2==0&&sim&&sim.mpG){const cr=roleOf(ME.id);mpSend({t:'st',x:Math.round(ME.x*100)/100,dir:ME.dir,ph:Math.round(ME.ph*100)/100,walk:ME.walk,seat:ME.seat=='pilot'||ME.seat=='fo'?'stand':ME.seat,si:ME.si,K:cr?{up:K.up|0,down:K.down|0,tu:K.tu|0,td:K.td|0,br:K.br|0}:null})}}}
 setInterval(mpTick,50);
@@ -2184,11 +2187,13 @@ setInterval(()=>{const fly=mode=='fly'&&!!sim;$('apBadge').classList.toggle('hid
  $('bStand').classList.toggle('hidden',!(fly&&(ME.seat=='pilot'||ME.seat=='fo')));
  if(!fly){document.body.classList.remove('cabs');$('cabpad').classList.add('hidden')}
  if(MPX.on)mpRender();
- if(fly&&sim.mpG&&MPX.hostCrash)$('msg').textContent='THE PLANE CRASHED · WAITING FOR THE HOST'},250);
+ if(fly&&sim.mpG&&sim.crash>0)$('msg').textContent='THE PLANE CRASHED · WAITING FOR THE HOST'},250);
 
 /* ---------- hooks into the game ---------- */
 {const _sf=startFlight;window.startFlight=startFlight=function(){const r=_sf.apply(this,arguments);if(!sim||sim.mpG)return r;sim._cg=null;cabResetFlight();CAB.cam=ME.x;
   if(MPX.role=='host'&&MPX.conns.size){const m=flightMsg();for(const c of MPX.conns.values())if(c.open)bigSend(c,'flight',m);mpRoster()}return r}}
+{const _ls=lose;lose=function(a,k){if(MPX.role=='host'&&MPX.conns.size&&sim&&!(sim.crash>0)){const i=a.map(q=>sim.live.indexOf(q)).filter(x=>x>=0);if(i.length)mpAll({t:'lose',i,k})}return _ls.apply(this,arguments)}}
+{const _cn=crashNow;crashNow=function(v,why){const r=_cn.apply(this,arguments);if(MPX.role=='host'&&MPX.conns.size)mpAll({t:'crash',v,why,s:{x:sim.x,y:sim.y,vx:sim.vx,vy:sim.vy,th:sim.th,om:sim.om}});return r}}
 window.mpDbg={MPX,PL,ME,CAB,cabG,seatReq,cabStand,roleOf,crewSet,apEl};
 
 buildMenu();
