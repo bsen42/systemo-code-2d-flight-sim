@@ -107,3 +107,5 @@
 63. v1.0.54 — The upcoming Christmas quests are hidden: only today and earlier days are shown, and a quest plane appears only after it unlocks (no more locked cards).
 
 64. v1.0.55 — Quest fix: the quest list in the menu now updates right after a flight (it used to keep showing the old numbers, for example "Land and stop" stayed at 0 / 5), and your quest progress is saved when you press MENU.
+
+65. v1.0.56 — Online play: create a room and share the 5-letter code; friends join and fly one plane together. The first person in the cockpit is the pilot, the second is the first officer. You can stand up and walk in the plane, sit in a passenger seat, and see friends. If nobody is in the cockpit in the air, the autopilot flies. Crashes and broken parts are shown to everyone. Boarding start now needs check-in and security. (Online play loads a free helper library only when you press the online button.)
