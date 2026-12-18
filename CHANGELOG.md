@@ -113,3 +113,5 @@
 66. v1.0.57 — Day 1 quest "Fly for 15 minutes in total" is now "Fly for 5 minutes in total" (the day 1 time estimate is now about 15 min).
 
 67. Fixed quests that were already full but not ticked: when the progress reaches the target, the quest is now marked done automatically (for example the 5-minute flight quest after its target was lowered).
+
+68. Fixed SWITCH: the plane is no longer drawn nose-down while climbing after a switch. Tapping, parts breaking off and debris now match the switched side. SWITCH only works in the air, and the plane turns back by itself below 30 m so you can land.

@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.58 · 2026-12-18 20:47 UTC</span>
+<span id="ver">v1.0.59 · 2026-12-18 20:51 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -636,14 +636,14 @@ function drawWorld(){const alt=Math.max(0,camy);const[c1,c2]=skyCol(alt);const g
 function splashFx(hd,v){const x=sim.x;for(let i=0;i<20+hd*8;i++)P_('spray',x+(rnd()-.5)*6,0,(rnd()-.4)*Math.min(18,v*.5)+sim.vx*.2,3+rnd()*(4+hd*2),.8+rnd()*.7,.16,.05,-9.8,.15);P_('ring',x,0,0,0,1,.5,7+hd,0,0);noise(.5,.3)}
 function drawWaterFront(){const sx=x=>W/2+(x-camx)*Z,sy=y=>(H-130)*.58-(y-camy)*Z,a=Math.floor((camx-W/2/Z)/25)-1,b=Math.ceil((camx+W/2/Z)/25)+1;for(const [x0,x1] of waterSpans(a,b)){ctx.fillStyle='rgba(40,140,230,.3)';waterPath(sx,sy,x0-12.5,x1+12.5,true);ctx.fill()}}
 function crashNow(v,why){sim.why=why;sim.cv=v;sim.chd=Math.max(sim.chd||0,Math.abs(sim.vy));const s=sim.s,sn=Math.sin(sim.th),cs=Math.cos(sim.th),k=.25+Math.min(v,80)*.03;sim.crash=4.5;sim.shake=1;
- sim.deb.push(...sim.live.map(q=>{const dx=q.x-s.cx,dy=q.y-s.cy,rx=dx*cs-dy*sn,ry=dx*sn+dy*cs;return{t:q.t,v:q.v,txt:q.txt,x:sim.x+rx,y:sim.y+ry,vx:sim.vx*.6-sim.om*ry+(Math.random()-.5)*k*6,vy:Math.abs(sim.vy)*.3+Math.random()*k*5,a:sim.th,w:(Math.random()-.5)*k*5,fire:Math.random()<.5}}));
+ sim.deb.push(...sim.live.map(q=>{const dx=q.x-s.cx,dy=q.y-s.cy,rx=(MIR?-1:1)*(dx*cs-dy*sn),ry=dx*sn+dy*cs;return{t:q.t,v:q.v,txt:q.txt,x:sim.x+rx,y:sim.y+ry,vx:sim.vx*.6-sim.om*ry+(Math.random()-.5)*k*6,vy:Math.abs(sim.vy)*.3+Math.random()*k*5,a:sim.th,w:(Math.random()-.5)*k*5,fire:Math.random()<.5}}));
  sim.pt=[];boom(sim.x,sim.y,.7+Math.min(v,80)/60);
  $('msg').textContent='CRASHED'}
 /* ---- effects ---- */
 const rnd=()=>Math.random();
 function P_(k,x,y,vx,vy,l,r,r1,g,d){sim.pt.push({k,x,y,vx,vy,l,l0:l,r,r1,g,d,a:rnd()*6.28})}
 function emitN(rate,dt,f){let n=rate*dt;while(n>0){if(n>=1||rnd()<n)f();n-=1}}
-function wp(q,sn,cs){const s=sim.s,dx=q.x-s.cx,dy=q.y-s.cy;return{x:sim.x+dx*cs-dy*sn,y:sim.y+dx*sn+dy*cs}}
+function wp(q,sn,cs){const s=sim.s,dx=q.x-s.cx,dy=q.y-s.cy;return{x:sim.x+(MIR?-1:1)*(dx*cs-dy*sn),y:sim.y+dx*sn+dy*cs}}
 function nosePt(){const s=sim.s;let m=0;for(const q of sim.live)m=Math.max(m,q.x-s.cx+.5);return{x:sim.x+m*Math.cos(sim.th),y:sim.y+m*Math.sin(sim.th)}}
 function puff(x,y,k){for(let i=0;i<4+Math.min(10,k);i++)P_('spark',x,y,(rnd()-.5)*14,rnd()*10,.4+rnd()*.5,.06,.06,-9.8,.2);for(let i=0;i<5;i++)P_('smoke',x,y,(rnd()-.5)*4,rnd()*3,1.6+rnd(),.25,1.2,1,.6);P_('flash',x,y,0,0,.18,.6,2.4,0,0)}
 function boom(x,y,sc){noise(1.6,.7);P_('flash',x,y,0,0,.4,3*sc,10*sc,0,0);P_('ring',x,y,0,0,.75,1,13*sc,0,0);
@@ -707,7 +707,7 @@ function drawDebris(){const X=x=>W/2+(x-camx)*Z,Y=y=>(H-130)*.58-(y-camy)*Z;
  drawPt(X,Y)}
 function drawSim(){window.RAN=sim.rot||0;window.RSP=Math.min(1,(sim.rw||0)/30);LV=lvOf(sim.p.c);GS.p=sim.gp;GS.c=Math.max(-.3,Math.min(1.4,(sim.sus||0)/.5));GD=sim.dop;GS.r=sim.wr||0;GS.f=sim.fa||0;GS.s=sim.sa||0;GS.a=sim.gb||0;GS.t=sim.gnd?Math.max(-.3,Math.min(.3,sim.th)):0;if(sim.deb.length||sim.pt.length||sim.birds.length||sim.boats.length||sim.run.length||sim.ej)drawDebris();if(sim.crash>0)return;const s=sim.s;ctx.save();ctx.translate(W/2+(sim.x-camx)*Z,(H-130)*.58-(sim.y-camy)*Z+(sim.sus||0)*Z);ctx.rotate(-sim.th);
  if(sim.flip){const m=ctx.getTransform().transformPoint(new DOMPoint(0,0));ctx.restore();flipPlane(m);drawPick();return}
- if(MIR){ctx.scale(-1,1);WS=-1}
+ if(MIR){ctx.rotate(2*sim.th);ctx.scale(-1,1);WS=-1}
  if(sim.crash>0){ctx.globalAlpha=.6}
  DR(ctx,sim.live,s.cx,s.cy,Z,sim.fuel>0&&sim.on?sim.ep:0,sim.t*40);GS.f=GS.s=GS.a=0;
  if((sim.sbI||0)>.03||(sim.sbC||0)>.03){const I=sim.sbI||0,C=sim.sbC||0,T=sim.t;ctx.save();ctx.globalCompositeOperation='source-over';
@@ -745,7 +745,7 @@ $('zp').onclick=()=>Z=Math.min(40,Z*1.25);$('zm').onclick=()=>Z=Math.max(3,Z*.8)
 const GS={p:0,c:0,r:0,t:0,f:0,s:0,d:1,bay:-.5,n:0,a:0,ctop:0,pyl:0,wf:0,wb:0,eoff:0,sl:0,sh:1,ev:0};let GD=0;
 function btm(q){const s=sim.s,dx=q.x-s.cx,dy=q.y-s.cy,sn=Math.sin(sim.th),cs=Math.cos(sim.th);return sim.y+dx*sn+dy*cs-(q.t=='gear'?1:q.t=='wheel'?.8:.5)-gh(sim.x+dx*cs-dy*sn)}
 function lose(a,k){if(!a.length)return;const s=sim.s,sn=Math.sin(sim.th),cs=Math.cos(sim.th);
- for(const q of a){const i=sim.live.indexOf(q);if(i<0)continue;sim.live.splice(i,1);const dx=q.x-s.cx,dy=q.y-s.cy,rx=dx*cs-dy*sn,ry=dx*sn+dy*cs;puff(sim.x+rx,sim.y+ry,k);if(isWing(q.t))sayOnce('wing','Wing damage',4);sim.deb.push({t:q.t,v:q.v,txt:q.txt,c:q.c,x:sim.x+rx,y:sim.y+ry,vx:sim.vx*.7-sim.om*ry+(Math.random()-.5)*k,vy:sim.vy*.3+Math.random()*k*.6,a:sim.th,w:(Math.random()-.5)*k,fire:isEng(q.t)})}
+ for(const q of a){const i=sim.live.indexOf(q);if(i<0)continue;sim.live.splice(i,1);const dx=q.x-s.cx,dy=q.y-s.cy,rx=(MIR?-1:1)*(dx*cs-dy*sn),ry=dx*sn+dy*cs;puff(sim.x+rx,sim.y+ry,k);if(isWing(q.t))sayOnce('wing','Wing damage',4);sim.deb.push({t:q.t,v:q.v,txt:q.txt,c:q.c,x:sim.x+rx,y:sim.y+ry,vx:sim.vx*.7-sim.om*ry+(Math.random()-.5)*k,vy:sim.vy*.3+Math.random()*k*.6,a:sim.th,w:(Math.random()-.5)*k,fire:isEng(q.t)})}
  const n=stats(sim.live);n.cx=s.cx;n.cy=s.cy;n.fuel=s.fuel;sim.s=n;sim.shake=Math.max(sim.shake,.5);
  if(sim.live.length<sim.p.parts.length*.4)crashNow(Math.hypot(sim.vx,sim.vy),'The plane fell apart')}
 function dial(c,x,lab,val,max,txt){c.save();c.translate(x,50);c.fillStyle='#111';c.beginPath();c.arc(0,0,46,0,7);c.fill();c.strokeStyle='#6fa8c0';c.lineWidth=3;c.beginPath();c.arc(0,0,42,.75*Math.PI,2.25*Math.PI);c.stroke();c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(lab,0,-14);c.font='10px sans-serif';c.fillText(txt,0,32);const a=.75*Math.PI+Math.min(1,Math.max(0,val/max))*1.5*Math.PI;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*38,Math.sin(a)*38);c.stroke();c.restore()}
@@ -870,7 +870,7 @@ function doEject(){if(!sim||sim.crash>0||sim.ej)return;$('ejc').classList.add('h
 function ejAsk(){if(!sim||sim.crash>0||sim.ej)return;sim.ejq=1;$('ejc').classList.remove('hidden')}
 let tap0=null;cv.addEventListener('pointerdown',e=>{tap0={x:e.clientX,y:e.clientY,t:Date.now()}});
 cv.addEventListener('pointerup',e=>{const d=tap0;tap0=null;if(!d||mode!='fly'||!sim||sim.crash>0)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||Date.now()-d.t>450)return;
- const wx=camx+(e.clientX-W/2)/Z,wy=camy-(e.clientY-(H-130)*.58)/Z,dx=wx-sim.x,dy=wy-sim.y,sn=Math.sin(sim.th),cs=Math.cos(sim.th),qx=dx*cs+dy*sn+sim.s.cx,qy=-dx*sn+dy*cs+sim.s.cy;let best=null,bd=1e9;
+ const wx=camx+(e.clientX-W/2)/Z,wy=camy-(e.clientY-(H-130)*.58)/Z,dx=(MIR?-1:1)*(wx-sim.x),dy=wy-sim.y,sn=Math.sin(sim.th),cs=Math.cos(sim.th),qx=dx*cs+dy*sn+sim.s.cx,qy=-dx*sn+dy*cs+sim.s.cy;let best=null,bd=1e9;
  for(const q of sim.live){if(q.t!='gear'&&q.t!='wheel'&&q.t!='door')continue;const ex=q.t=='door'?.9:1.1,d=Math.hypot((qx-q.x)/ex,(qy-(q.y-(q.t=='door'?0:.5)))/(q.t=='door'?.9:1.4));if(d<1&&d<bd){bd=d;best=q}}
  if(sim.pick){let pb=null,pd=1e9;for(const q of pickable()){const d=Math.hypot(qx-q.x,qy-q.y-(q.t=='gear'?.8:0));if(d<1.7&&d<pd){pd=d;pb=q}}if(pb)applyPick(sim.pick,pb);else sim.pick=null;return}
  if(best){if(best.t=='door')toggleOneDoor(best);else toggleGear()}});
@@ -1112,9 +1112,9 @@ function render(g,B,cam,grid){const cy_=Math.cos(cam.yaw),sy_=Math.sin(cam.yaw),
   else{g.save();g.transform(...p.m);g.drawImage(p.sp.c,0,0);g.restore()}}
  return {prims,rotv,PJ}}
 return {build,render,hexc}})();
-function flipStep(dt){if(sim.flip){const f=sim.flip;f.t+=dt/1.3;if(f.t>=1){MIR=!MIR;sim.flip=null}}}
+function flipStep(dt){if(MIR&&!sim.flip&&sim.y-sim.hg-gh(sim.x)<30){sim.flip={t:0,B:null};note('TURNING BACK FOR LANDING')}if(sim.flip){const f=sim.flip;f.t+=dt/1.3;if(f.t>=1){MIR=!MIR;sim.flip=null}}}
 /* ===================== SWITCH SIDE (turn 180 degrees in 3D) ===================== */
-function startFlip(){if(!sim||sim.flip||sim.crash>0||sim.ej)return;sim.flip={t:0,B:null};note('SWITCH SIDE')}
+function startFlip(){if(!sim||sim.flip||sim.crash>0||sim.ej)return;if(sim.y-sim.hg-gh(sim.x)<12){note('SWITCH SIDE WORKS IN THE AIR');return}sim.flip={t:0,B:null};note('SWITCH SIDE')}
 const flipYaw=()=>{const t=Math.min(1,sim.flip.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;return (MIR?Math.PI:0)+e*Math.PI};
 function worldMirror(on){if(on){let sx=1;WS=1;ctx.save();if(Math.abs(sx)<.99){const[c1,c2]=skyCol(Math.max(0,camy)),gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}ctx.translate(W/2,0);ctx.scale(sx,1);ctx.translate(-W/2,0)}else ctx.restore()}
 function flipPlane(m){const f=sim.flip;if(!f.B)f.B=E3.build(sim.live,sim.s,true,lvOf(sim.p.c)[1]);const yaw=flipYaw(),t=Math.min(1,f.t),q=BASE0.inverse().transformPoint(m);
