@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">TEST-MP v1.0.51 · 2026-12-18 12:08 UTC</span>
+<span id="ver">TEST-MP v1.0.52 · 2026-12-18 12:26 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -707,13 +707,14 @@ function drawDebris(){const X=x=>W/2+(x-camx)*Z,Y=y=>(H-130)*.58-(y-camy)*Z;
  drawPt(X,Y)}
 function drawSim(){window.RAN=sim.rot||0;window.RSP=Math.min(1,(sim.rw||0)/30);LV=lvOf(sim.p.c);GS.p=sim.gp;GS.c=Math.max(-.3,Math.min(1.4,(sim.sus||0)/.5));GD=sim.dop;GS.r=sim.wr||0;GS.f=sim.fa||0;GS.s=sim.sa||0;GS.a=sim.gb||0;GS.t=sim.gnd?Math.max(-.3,Math.min(.3,sim.th)):0;if(sim.deb.length||sim.pt.length||sim.birds.length||sim.boats.length||sim.run.length||sim.ej)drawDebris();if(sim.crash>0)return;const s=sim.s;ctx.save();ctx.translate(W/2+(sim.x-camx)*Z,(H-130)*.58-(sim.y-camy)*Z+(sim.sus||0)*Z);ctx.rotate(-sim.th);
  if(sim.flip){const m=ctx.getTransform().transformPoint(new DOMPoint(0,0));ctx.restore();flipPlane(m);drawPick();return}
+ if(MIR){ctx.scale(-1,1);WS=-1}
  if(sim.crash>0){ctx.globalAlpha=.6}
  DR(ctx,sim.live,s.cx,s.cy,Z,sim.fuel>0&&sim.on?sim.ep:0,sim.t*40);GS.f=GS.s=GS.a=0;
  if((sim.sbI||0)>.03||(sim.sbC||0)>.03){const I=sim.sbI||0,C=sim.sbC||0,T=sim.t;ctx.save();ctx.globalCompositeOperation='source-over';
   if(I>.03){const g=ctx.createRadialGradient(-Z*1.5,0,Z*.5,-Z*1.5,0,Z*8);g.addColorStop(0,`rgba(255,255,255,${.75*I})`);g.addColorStop(.55,`rgba(235,245,255,${.4*I})`);g.addColorStop(1,'rgba(235,245,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(-Z*1.5,0,Z*8,Z*3.2,0,0,7);ctx.fill();ctx.strokeStyle=`rgba(255,255,255,${.7*I})`;ctx.lineWidth=Math.max(1.5,Z*.12);for(let k=0;k<3;k++){const x=-Z*(1+k*2.2)-((T*3)%1)*Z*.6;ctx.beginPath();ctx.ellipse(x,0,Z*.7,Z*(1.4+k*.5),0,0,7);ctx.stroke()}}
   if(C>.03){ctx.strokeStyle=`rgba(255,255,255,${.8*C})`;ctx.lineWidth=Math.max(1.5,Z*.1);ctx.beginPath();ctx.moveTo(Z*4,0);ctx.lineTo(-Z*(14+(1-C)*10),-Z*(5+(1-C)*4));ctx.moveTo(Z*4,0);ctx.lineTo(-Z*(14+(1-C)*10),Z*(5+(1-C)*4));ctx.stroke()}
   ctx.restore()}
- ctx.restore();drawPick();
+ WS=1;ctx.restore();drawPick();
  if(sim.crash>0){ctx.fillStyle='rgba(255,120,0,.8)';const X=W/2+(sim.x-camx)*Z,Y=(H-130)*.58-(sim.y-camy)*Z;ctx.beginPath();ctx.arc(X,Y,(1.8-sim.crash)*30*Z/6,0,7);ctx.fill()}}
 const VT=$('ver').textContent.replace(' UTC','').split(' · ');
 function hud(){const s=sim.s,v=Math.hypot(sim.vx,sim.vy);
@@ -1114,7 +1115,7 @@ return {build,render,hexc}})();
 function flipStep(dt){if(sim.flip){const f=sim.flip;f.t+=dt/1.3;if(f.t>=1){MIR=!MIR;sim.flip=null}}}
 /* ===================== SWITCH SIDE (turn 180 degrees in 3D) ===================== */
 function startFlip(){if(!sim||sim.flip||sim.crash>0||sim.ej)return;sim.flip={t:0,B:null};note('SWITCH SIDE')}
-const flipYaw=()=>{const t=Math.min(1,sim.flip.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;return e*2*Math.PI};
+const flipYaw=()=>{const t=Math.min(1,sim.flip.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;return (MIR?Math.PI:0)+e*Math.PI};
 function worldMirror(on){if(on){let sx=1;WS=1;ctx.save();if(Math.abs(sx)<.99){const[c1,c2]=skyCol(Math.max(0,camy)),gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}ctx.translate(W/2,0);ctx.scale(sx,1);ctx.translate(-W/2,0)}else ctx.restore()}
 function flipPlane(m){const f=sim.flip;if(!f.B)f.B=E3.build(sim.live,sim.s,true,lvOf(sim.p.c)[1]);const yaw=flipYaw(),t=Math.min(1,f.t),q=BASE0.inverse().transformPoint(m);
  ctx.save();ctx.setTransform(BASE0);ctx.translate(q.x,q.y);ctx.rotate(-sim.th*Math.cos(yaw));

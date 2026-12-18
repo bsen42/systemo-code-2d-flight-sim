@@ -99,3 +99,5 @@
 59. v1.0.50 — Big update: start modes (Air, Runway, Takeoff, Landing); replay with Save video (gallery); helicopters and helipads; get out of the plane and walk around outside (fuel truck, boarding, cargo); airports in the map editor (wide as the runway, up to 8 entrances, runway length shown); walk into airports with shops, café (order number), toilets, vending machine and free shopping cart; sensible NPC talk; check-in and security are optional; per-part rotation in the plane editor; switch button spins the plane without flipping the map; animated day/night cycle; sound effects. SOUND button still mutes all.
 
 60. v1.0.51 — Phone fix: holding the walk arrows (◀ ▶) no longer selects the arrow like text or opens the long-press menu.
+
+61. v1.0.52 — SWITCH is now a half turn (180 degrees) instead of a full 360 spin. The plane turns to face the other way and stops; the map and sky do not move or flip. Press SWITCH again to turn back.
