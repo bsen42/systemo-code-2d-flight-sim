@@ -115,3 +115,5 @@
 67. Fixed quests that were already full but not ticked: when the progress reaches the target, the quest is now marked done automatically (for example the 5-minute flight quest after its target was lowered).
 
 68. Fixed SWITCH: the plane is no longer drawn nose-down while climbing after a switch. Tapping, parts breaking off and debris now match the switched side. SWITCH only works in the air, and the plane turns back by itself below 30 m so you can land.
+
+69. Fixed the SKY start mode: planes now really start in the air (450 m, safe speed) instead of on the runway.
