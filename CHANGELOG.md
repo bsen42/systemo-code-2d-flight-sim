@@ -117,3 +117,5 @@
 68. Fixed SWITCH: the plane is no longer drawn nose-down while climbing after a switch. Tapping, parts breaking off and debris now match the switched side. SWITCH only works in the air, and the plane turns back by itself below 30 m so you can land.
 
 69. Fixed the SKY start mode: planes now really start in the air (450 m, safe speed) instead of on the runway.
+
+70. Boarding start now begins inside the airport (check-in, security, then your gate). The RUNWAY button is now called RESTART. The day/night clock only shows in the flying screen, as part of the button group, so it no longer covers other buttons.
