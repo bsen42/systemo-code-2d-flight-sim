@@ -119,3 +119,10 @@
 69. Fixed the SKY start mode: planes now really start in the air (450 m, safe speed) instead of on the runway.
 
 70. Boarding start now begins inside the airport (check-in, security, then your gate). The RUNWAY button is now called RESTART. The day/night clock only shows in the flying screen, as part of the button group, so it no longer covers other buttons.
+
+71. Menu plane pictures now always show the landing gear.
+72. New mini map at the bottom right (tap to zoom).
+73. Cabin windows no longer show grass when you are high up.
+74. Planes with an upper deck (like the 747) or very tall bodies now have floors with stairs you can walk up and down (also works online).
+75. Boarding start: a step-by-step guide with arrows (check-in, security, gate). The airport exit stays locked every time until you have boarded. Planes with no engine (gliders) skip the checklist after boarding.
+76. New sounds: different engine types sound different (piston, radial, turboprop, jet, afterburner, fan), plus more realistic flap, spoiler and landing gear sounds.
