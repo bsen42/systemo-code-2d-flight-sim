@@ -142,3 +142,5 @@
 85. Automatic updates: in the menu the game checks for a newer version by itself and reloads once to update (no button press needed).
 
 86. The Show stats button was moved up so it does not cover the walking arrows.
+
+87. More realistic crashes: parts break one by one (cockpit to tail), parts can be damaged to half and quarter, hard tail strikes snap the tail off, bigger explosions and smoke, burnt ground marks that reset next flight. Mini map plane now rotates fully (was limited to a few degrees).
