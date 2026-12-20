@@ -130,3 +130,9 @@
 77. Added an Updates log to the main menu (latest updates in detail, older ones short).
 
 78. The mini map and the clock cannot be selected or long-pressed on phones any more.
+
+79. Passengers who board, sit, can be talked to (seatbelt, window, chat, announcements), unboard calmly after landing and run to the nearest exit with bags left behind during an evacuation.
+80. "Check for latest update" button in the main menu.
+81. The plane editor has the Christmas look too.
+82. All Christmas quests made easier.
+83. "Teleport to gate" button in the airport after check-in and security.

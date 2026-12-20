@@ -124,7 +124,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <meta name="theme-color" content="#0f4d24">
 </head><body>
 <canvas id="c"></canvas>
-<div id="menu" class="scr"><h1>✈️ Sky Sandbox 2D</h1><p>Free flight. No coins.</p><p style="font-size:13px;opacity:.75;margin:-4px 0 10px">Made for PC, and it works on mobile too.</p><details id="upd"><summary>📰 Updates log</summary><div id="updL"></div></details><details id="kbd"><summary>⌨ Keyboard shortcuts</summary><div class="kl"><div><b>W / S</b><span>throttle up / down</span></div><div><b>A / D  ← / →</b><span>pitch</span></div><div><b>Z / X</b><span>full throttle / idle</span></div><div><b>F / V</b><span>flaps more / less</span></div><div><b>T</b><span>spoilers</span></div><div><b>B / Space</b><span>brakes</span></div><div><b>G</b><span>landing gear</span></div><div><b>O</b><span>doors</span></div><div><b>E</b><span>engine on / off</span></div><div><b>C</b><span>mouse mode</span></div><div><b>R</b><span>restart on runway</span></div><div><b>Y</b><span>start in the air</span></div><div><b>M</b><span>mute</span></div><div><b>K</b><span>evacuate: open doors, slides out</span></div><div><b>N</b><span>launch boats (on water)</span></div><div><b>J</b><span>eject (asks first)</span></div><div><b>H</b><span>show / hide keys in flight</span></div></div></details>
+<div id="menu" class="scr"><button id="updChk" class="btn">🔄 Check for latest update</button><h1>✈️ Sky Sandbox 2D</h1><p>Free flight. No coins.</p><p style="font-size:13px;opacity:.75;margin:-4px 0 10px">Made for PC, and it works on mobile too.</p><details id="upd"><summary>📰 Updates log</summary><div id="updL"></div></details><details id="kbd"><summary>⌨ Keyboard shortcuts</summary><div class="kl"><div><b>W / S</b><span>throttle up / down</span></div><div><b>A / D  ← / →</b><span>pitch</span></div><div><b>Z / X</b><span>full throttle / idle</span></div><div><b>F / V</b><span>flaps more / less</span></div><div><b>T</b><span>spoilers</span></div><div><b>B / Space</b><span>brakes</span></div><div><b>G</b><span>landing gear</span></div><div><b>O</b><span>doors</span></div><div><b>E</b><span>engine on / off</span></div><div><b>C</b><span>mouse mode</span></div><div><b>R</b><span>restart on runway</span></div><div><b>Y</b><span>start in the air</span></div><div><b>M</b><span>mute</span></div><div><b>K</b><span>evacuate: open doors, slides out</span></div><div><b>N</b><span>launch boats (on water)</span></div><div><b>J</b><span>eject (asks first)</span></div><div><b>H</b><span>show / hide keys in flight</span></div></div></details>
 <div id="rws" style="margin-bottom:10px"></div><div class="grid" id="cards"></div><button id="newBtn" class="btn big">+ Build new plane</button><button id="mapBtn" class="btn big">Map editor</button></div>
 <div id="hud" class="hidden">
 <div id="info"></div>
@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.64 · 2026-12-20 15:36 UTC</span>
+<span id="ver">v1.0.65 · 2026-12-20 16:26 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -845,7 +845,7 @@ function note(t){if(sim){sim.nt=1.6;sim.ntx=t}}
 function toggleGear(){if(!sim||sim.crash>0)return;const gs=sim.live.filter(q=>q.t=='gear'),jm=gs.filter(q=>q.jam).length;if(gs.length&&jm==gs.length){note('GEAR JAMMED');return}sim.gu^=1;note((sim.gu?'GEAR UP':'GEAR DOWN')+(jm?' ('+jm+' STUCK)':''))}
 function toggleDoor(){if(!sim||sim.crash>0)return;if(sim.em.dj){note('DOOR JAMMED');return}sim.dg^=1;sim.live.forEach(q=>{if(q.t=='door')q.dg=sim.dg});note(sim.dg?'DOORS OPEN':'DOORS CLOSED')}
 function toggleOneDoor(q){if(!sim||sim.crash>0)return;if(sim.em.dj){note('DOOR JAMMED');return}q.dg=q.dg?0:1;note(q.dg?'DOOR OPEN':'DOOR CLOSED')}
-function evacAll(){if(!sim||sim.crash>0)return;if(!sim.live.some(q=>q.t=='door')){note('NO DOORS ON THIS PLANE');return}sim.dg=1;sim.live.forEach(q=>{if(q.t=='door')q.dg=1});note(Math.hypot(sim.vx,sim.vy)<4?'EVACUATION: DOORS OPEN, SLIDES OUT':'DOORS OPEN. SLIDES NEED THE PLANE STOPPED')}
+function evacAll(){if(!sim||sim.crash>0)return;if(!sim.live.some(q=>q.t=='door')){note('NO DOORS ON THIS PLANE');return}sim.dg=1;sim._evac=1;sim.live.forEach(q=>{if(q.t=='door')q.dg=1});note(Math.hypot(sim.vx,sim.vy)<4?'EVACUATION: DOORS OPEN, SLIDES OUT':'DOORS OPEN. SLIDES NEED THE PLANE STOPPED')}
 function launchBoats(){if(!sim||sim.crash>0)return;if(!sim.af){note('BOATS NEED WATER');return}if(!sim.live.some(q=>q.t=='door'&&(q.dp||0)>.5)){note('OPEN A DOOR FIRST');return}if(sim.boats.length){note('BOATS ARE ALREADY OUT');return}const n=Math.max(1,Math.min(10,Math.ceil(sim.ev.pax/24)));for(let i=0;i<n;i++)sim.boats.push({x:sim.x+(i%2?1:-1)*(7+Math.floor(i/2)*5),vx:(rnd()-.5)*.5,ph:rnd()*6,cap:24});note('BOATS LAUNCHED')}
 function evacStep(dt){const ev=sim.ev;if(!ev||sim.crash>0)return;const still=Math.hypot(sim.vx,sim.vy)<4&&(sim.gnd||sim.af||sim.gl>0);let rate=0;
  for(const r of sim.run){if(r.t<r.life){r.x+=r.v*r.d*dt;r.w+=dt*r.v*4}r.t+=dt}
@@ -922,14 +922,14 @@ const XM_START=Date.UTC(2026,11,17,23,0,0);        // 18.12.2026 00:00 Czechia (
 const XM_END=XM_START+7*864e5;                     // 25.12.2026 00:00 Czechia
 const XM_LV=['#c62828','#ffffff'];
 const lvOf=c=>WR_ON?XM_LV:(c||DEF);
-const QL=[[1,'a1','Fly for 5 minutes in total','air',300,'s'],[1,'a2','Climb to 1000 m','maxalt',1000,'m'],[1,'a3','Land and stop on the ground 5 times','land',5,''],
- [2,'b1','Fly 50 km in total','dist',50,'km'],[2,'b2','Use the flaps in the air for 3 minutes','flaps',180,'s'],[2,'b3','Land gently (softer than 2 m/s) 4 times','gland',4,''],
- [3,'c1','Climb to 2000 m','maxalt',2000,'m'],[3,'c2','Fly 40 km in the Candy Cane Glider','dist',40,'km','glider'],[3,'c3','Glide with the throttle at zero for 5 minutes','glide',300,'s'],
- [4,'d1','Fly over water for 5 minutes','water',300,'s'],[4,'d2','Fly 45 km in the Reindeer Hauler','dist',45,'km','hauler'],[4,'d3','Land the Reindeer Hauler 3 times','land',3,'','hauler'],
- [5,'e1',"Reach 900 km/h in Santa's Jet",'speed',900,'km/h','jet'],[5,'e2','Fly upside down for 2 minutes in total','inv',120,'s'],[5,'e3',"Do 15 full loops in Santa's Jet",'loop',15,'','jet'],
- [6,'f1','Fly 120 km in total','dist',120,'km'],[6,'f2','Fly 3 different planes (2 minutes each)','planes',3,''],[6,'f3','Make 4 perfect landings (softer than 1.5 m/s)','pland',4,''],
- [7,'g1','Climb to 4000 m','maxalt',4000,'m'],[7,'g2','Fly 100 km in the Star Express','dist',100,'km','star'],[7,'g3','Make 3 perfect landings in the Star Express','pland',3,'','star']];
-const QMIN=[15,30,30,35,20,30,45]; // rough minutes of flying per day
+const QL=[[1,'a1','Fly for 3 minutes in total','air',180,'s'],[1,'a2','Climb to 500 m','maxalt',500,'m'],[1,'a3','Land and stop on the ground 3 times','land',3,''],
+ [2,'b1','Fly 20 km in total','dist',20,'km'],[2,'b2','Use the flaps in the air for 90 seconds','flaps',90,'s'],[2,'b3','Land gently (softer than 3 m/s) 2 times','gland',2,''],
+ [3,'c1','Climb to 1000 m','maxalt',1000,'m'],[3,'c2','Fly 5 km in the Candy Cane Glider','dist',5,'km','glider'],[3,'c3','Glide with less than 10% throttle for 1 minute','glide',60,'s'],
+ [4,'d1','Fly over water for 2 minutes','water',120,'s'],[4,'d2','Fly 15 km in the Reindeer Hauler','dist',15,'km','hauler'],[4,'d3','Land the Reindeer Hauler 2 times','land',2,'','hauler'],
+ [5,'e1',"Reach 600 km/h in Santa's Jet",'speed',600,'km/h','jet'],[5,'e2','Fly upside down for 1 minute in total','inv',60,'s'],[5,'e3',"Do 5 full loops in Santa's Jet",'loop',5,'','jet'],
+ [6,'f1','Fly 60 km in total','dist',60,'km'],[6,'f2','Fly 2 different planes (1 minute each)','planes',2,''],[6,'f3','Make 2 perfect landings (softer than 2 m/s)','pland',2,''],
+ [7,'g1','Climb to 3000 m','maxalt',3000,'m'],[7,'g2','Fly 40 km in the Star Express','dist',40,'km','star'],[7,'g3','Make 2 perfect landings in the Star Express','pland',2,'','star']];
+const QMIN=[8,15,15,15,12,15,20]; // rough minutes of flying per day
 const GIFTS=[{qid:'glider',name:'Candy Cane Glider',day:3},{qid:'hauler',name:'Reindeer Hauler',day:4},{qid:'jet',name:"Santa's Jet",day:5},{qid:'star',name:'Star Express',day:7}];
 let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[],gifts:{}};
 try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas3')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq3')||'{}'))}catch(e){}
@@ -943,11 +943,11 @@ function qAdd(kind,v,mx){let hit=0;const pid=sim&&sim.p?sim.p.qid:null;for(const
  if(hit){xSave();qRefresh();window.__xm&&window.__xm.render()}}
 function qTick(dt){if(!QA||!sim||sim.crash>0||sim.ej)return;const T=sim.qt||(sim.qt={air:0,at:0,pvy:0,pgu:sim.gu,acc:0,pth:sim.th,sink:0,landed:1,pt:0,qs:0});
  const alt=sim.y-sim.hg-gh(sim.x),air=alt>3,v=Math.hypot(sim.vx,sim.vy),kmh=v*3.6;
- if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.03||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
+ if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.1||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
   if(sim.gu==1&&T.pgu==0)qAdd('gear',1);let dth=sim.th-T.pth;dth=Math.atan2(Math.sin(dth),Math.cos(dth));T.acc+=dth;if(Math.abs(T.acc)>=6.0){T.acc=0;qAdd('loop',1)}
-  T.pt+=dt;if(T.pt>=120&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
+  T.pt+=dt;if(T.pt>=60&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
   T.pvy=sim.vy;if(T.air>8)T.landed=0;if(alt>8)T.sink=0}
- else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<2.5)qAdd('gland',1);if(T.sink<1.5)qAdd('pland',1)}}}
+ else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<3)qAdd('gland',1);if(T.sink<2)qAdd('pland',1)}}}
  T.pgu=sim.gu;T.pth=sim.th;T.qs+=dt;if(T.qs>5){T.qs=0;xSave()}if(speedOK(kmh))qAdd('speed',kmh,1)}
 const speedOK=k=>k>50;
 function xDeco(c,q,st){const T=performance.now()/1000;
@@ -1039,6 +1039,13 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
 #menu.xmas .btn.on,#menu.xmas .btn.big{background:linear-gradient(180deg,#e53935,#a31515);color:#fff;border-color:#ffd740;box-shadow:0 0 14px #e5393566}
 #menu.xmas .btn{border-color:#4f7a5a}
 #menu.xmas>*:not(#snow){position:relative;z-index:1}
+#editor.xmas{background:linear-gradient(180deg,rgba(9,40,26,.95),rgba(34,14,20,.93))}
+#editor.xmas h1::after{content:' 🎄'}
+#editor.xmas .btn{border-color:#4f7a5a}
+#editor.xmas .btn.on,#editor.xmas .btn.big,#editor.xmas .tab.on,#editor.xmas button.on{background:linear-gradient(180deg,#e53935,#a31515)!important;color:#fff!important;border-color:#ffd740!important;box-shadow:0 0 12px #e5393566}
+#editor.xmas canvas{border:2px solid #2e7d32;box-shadow:0 0 14px #b71c1c55}
+#editor.xmas input{border-color:#4f7a5a}
+body.edxm #xlights{display:block;z-index:61}
 #xlights{position:fixed;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:2;display:none;overflow:hidden}
 #menu.xmas~#xlights{display:block}
 #xlights svg{position:absolute;left:0;top:0;width:100%;height:22px}
@@ -1060,7 +1067,7 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
  function frame(t){requestAnimationFrame(frame);if(!FS.snow||reduced||document.hidden||menu.classList.contains('hidden'))return;const dt=Math.min(.05,(t-last)/1000);last=t;g.clearRect(0,0,W2,H2);g.fillStyle='#fff';
   for(const f of fl){f.y+=f.v*dt;f.p+=dt*.8;f.x+=Math.sin(f.p)*8*dt;if(f.y>H2+4){f.y=-4;f.x=Math.random()*W2}g.globalAlpha=f.a;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}g.globalAlpha=1}
  requestAnimationFrame(frame);
- const apply=()=>{menu.classList.toggle('xmas',!!FS.look);menu.classList.toggle('snow',!!FS.snow&&!reduced)};apply();
+ const apply=()=>{const ed=$('editor');ed.classList.toggle('xmas',!!FS.look);window.__edxm||(window.__edxm=setInterval(()=>document.body.classList.toggle('edxm',!!FS.look&&!ed.classList.contains('hidden')),400));menu.classList.toggle('xmas',!!FS.look);menu.classList.toggle('snow',!!FS.snow&&!reduced)};apply();
  /* two switches in Settings */
  const c=document.querySelector('#setd .c'),close=c.lastElementChild,row=(id,t,sub)=>{const d=document.createElement('div');d.className='r2';d.innerHTML='<div><b>'+t+'</b><small>'+sub+'</small></div><button class="btn" id="'+id+'"></button>';c.insertBefore(d,close);return d.querySelector('button')};
  const bl=row('sfl','🎄 Christmas menu look','Green and red menu with twinkling lights'),bs=row('sfs','❄ Falling snow','A few small, slow snowflakes in the menu');
@@ -1512,6 +1519,10 @@ const gdE=document.createElement('div');gdE.id='insGuide';gdE.className='hidden'
   let tx=null,lab='';if(cur==0){const c=ints.filter(o=>o.id=='ci').sort((m,n)=>Math.abs(m.x-INS.x)-Math.abs(n.x-INS.x))[0];tx=c&&c.x;lab='Step 1: Check in at a desk and get your boarding pass'}else if(cur==1){const c=ints.find(o=>o.id=='sec');tx=c&&c.x;lab='Step 2: Go through security'}else{const c=ints.find(o=>o.id=='gate');tx=c&&c.x;lab='Step 3: Walk to your gate and board'}
   const d=tx==null?0:tx-INS.x,here=Math.abs(d)<2.5,ar=here?'⬇ Press E here':(d>0?'▶ ▶ ▶':'◀ ◀ ◀');
   gdE.innerHTML='<div class="st">'+steps.map((s2,i)=>'<b class="'+(i<cur?'d':i==cur?'n':'')+'">'+(i<cur?'✅':(i+1)+'.')+' '+s2[0]+'</b>').join('')+'</div><div>'+lab+'</div><div class="ar'+(here?' go':'')+'">'+ar+(here?'':' <small style="font-size:12px">'+Math.round(Math.abs(d))+' m</small>')+'</div>'},200)}
+
+{const tb=document.createElement('button');tb.id='insTp';tb.className='btn hidden';tb.textContent='🚪 Teleport to gate';document.body.appendChild(tb);const st4=document.createElement('style');st4.textContent='#insTp{position:fixed;left:10px;top:160px;z-index:44}#insTp.hidden{display:none}';document.head.appendChild(st4);
+ tb.onclick=()=>{if(!(INS.on&&INS.pass&&INS.sec))return;INS.x=235;INS.vx=0;cam=INS.x;fade=1;say2('Teleported to your gate!',235,2.5);tb.classList.add('hidden')};
+ setInterval(()=>{const show=!!(INS.on&&INS.pass&&INS.sec&&!INS.room&&Math.abs(INS.x-235)>10);tb.classList.toggle('hidden',!show)},250)}
 function beepSafe(){try{beep(660,.12)}catch(e){}}
 function showCard(h,ms){insCard.innerHTML=h;insCard.classList.remove('hidden');clearTimeout(card);card=setTimeout(()=>insCard.classList.add('hidden'),ms)}
 
@@ -2067,9 +2078,10 @@ function cabGeom(){let a=1e9,b=-1e9;for(const q of sim.p.parts){if(q.x<a)a=q.x;i
   if(best&&xs[best[1]]-xs[best[0]]>=3){const r0=Math.max(1,xs[best[0]]-a),r1=Math.min(L-1,xs[best[1]]-a+1);F=2;fr.push([r0,r1]);stairs.push(+(r0+1.3).toFixed(1))}}
  const p0=[];for(let x=3.2;x<=L-7.4;x+=1.25){if(stairs.some(sx=>Math.abs(x-sx)<1.6))continue;p0.push(+x.toFixed(2))}
  const pax=[],pf=[];for(let f=0;f<F;f++)for(const x of p0){if(x<fr[f][0]+.8||x>fr[f][1]-.8)continue;pax.push(x);pf.push(f)}
- return{L,xP:L-2.1,xF:L-3.6,pax,pf,F,fr,stairs,door:L-5.6}}
+ const dr=sim.p.parts.filter(q=>q.t=='door').map(q=>Math.max(1,Math.min(L-1,+(q.x-a+.5).toFixed(2))));
+ return{L,a,xP:L-2.1,xF:L-3.6,pax,pf,F,fr,stairs,door:L-5.6,doors:dr,entry:dr.length?Math.max(...dr.filter(x=>x<L-6.5).concat(dr.length?[Math.min(...dr)]:[])):1.5,exits:dr.length?dr:[1.5]}}
 const cabG=()=>sim?(sim._cg||(sim._cg=cabGeom())):null;
-function paxTaken(i){for(const p of PL.values())if(p!==ME&&p.seat=='pax'&&p.si==i)return true;return false}
+function paxTaken(i){if(sim&&sim._px&&sim._px.res[i])return true;for(const p of PL.values())if(p!==ME&&p.seat=='pax'&&p.si==i)return true;return false}
 const cabShown=()=>mode=='fly'&&!!sim&&!(window.INS&&INS.on)&&!(window.WKS&&WKS())&&(ME.seat=='stand'||ME.seat=='pax')&&!(sim.crash>0);
 function toast(t){const e=$('mpToast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),3500)}
 function seatX(p,G){return p.seat=='pilot'?G.xP:p.seat=='fo'?G.xF:p.seat=='pax'&&G.pax[p.si]!=null?G.pax[p.si]:p.sx}
@@ -2084,6 +2096,7 @@ function cabStand(){for(const k of['up','down','tu','td','br'])K[k]=0;const G=ca
 function cabCtx(){const G=cabG();if(ME.seat=='pax')return{t:'Stand up (E)',f:cabStand};
  const fl=ME.fl|0;
  for(let i=0;i<G.stairs.length;i++){const sx=G.stairs[i];if(Math.abs(ME.x-sx)<1.1){if(i==fl)return{t:'Go upstairs ▲ (E)',f:()=>{ME.fl=fl+1;ME.x=ME.sx=sx}};if(i==fl-1)return{t:'Go downstairs ▼ (E)',f:()=>{ME.fl=fl-1;ME.x=ME.sx=sx}}}}
+ {const np=pxNear();if(np)return{t:'Talk to passenger (E)',f:()=>pxMenu(np)}}
  if(fl==0&&ME.x>G.door-.3){const C=MPX.crew;if(C.p&&C.f)return{t:'Cockpit is full',f:null};return{t:C.p?'Sit as first officer (E)':'Sit as pilot (E)',f:()=>seatReq('cockpit')}}
  let bi=-1,bd=.9;G.pax.forEach((x,i)=>{if(G.pf[i]!=fl)return;const d=Math.abs(ME.x-x);if(d<bd&&!paxTaken(i)){bd=d;bi=i}});
  if(bi>=0)return{t:'Sit down (E)',f:()=>{ME.seat='pax';ME.si=bi;ME.fl=G.pf[bi];ME.x=ME.sx=G.pax[bi]}};
@@ -2102,6 +2115,62 @@ function cabKey(e){if(e.target&&e.target.tagName=='INPUT')return;if(mode!='fly'|
  if(sim.mpG&&dn&&['r','y','j','k','n','u'].includes(k)){stop();toast('Only the host can do that');return}
  if((ME.seat=='pilot'||ME.seat=='fo')&&k=='p'&&dn&&!e.repeat){stop();cabStand()}}
 addEventListener('keydown',cabKey,true);addEventListener('keyup',cabKey,true);
+
+/* ---------- passengers: they board, sit, answer you and run to the exits ---------- */
+function pxRng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+const PX_COL=['#e53935','#8e24aa','#3949ab','#00897b','#f9a825','#6d4c41','#546e7a','#ef6c00','#43a047','#d81b60'],PX_SKIN=['#f1c9a5','#e0b48e','#c68642','#8d5524','#ffdbb4'],PX_HAIR=['#3e2723','#212121','#6d4c41','#bf8f00','#9e9e9e','#b71c1c'];
+function pxInit(){const G=cabG();if(!G||!sim||sim.s.heli)return null;let h=0;for(const ch of sim.p.name||'x')h=(h*31+ch.charCodeAt(0))|0;const rng=pxRng(h+7);
+ const idx=[...Array(G.pax.length).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const n=Math.min(sim.ev?sim.ev.pax|0:0,Math.floor(G.pax.length*.7)),px={n,list:[],res:{},sh:{},spawned:0,evac:0,rng,said:0};
+ for(let i=0;i<G.pax.length;i++)px.sh[i]=rng()<.45?1:0;
+ for(let j=0;j<n;j++){const seat=idx[j];px.res[seat]=1;const bg=rng()<.8;px.list.push({j,seat,sx:G.pax[seat],sf:G.pf[seat],x:0,fl:0,st:'off',col:PX_COL[Math.floor(rng()*PX_COL.length)],skin:PX_SKIN[Math.floor(rng()*PX_SKIN.length)],hair:PX_HAIR[Math.floor(rng()*PX_HAIR.length)],hl:rng()<.3,belt:0,bag:bg,bagc:PX_COL[Math.floor(rng()*PX_COL.length)],bagX:null,say:null,ph:0,dir:1,walk:0,wait:0,ex:null})}
+ return px}
+function pxSay(p,t,d){p.say={t:d||2.6,txt:t}}
+function pxSeatNow(p){p.st='seat';p.x=p.sx;p.fl=p.sf;p.walk=0;p.dir=1;if(p.bag)p.bagX=p.sx-.55}
+function pxGo(p,G,tx,tf,sp,dt){let wx=tx,stair=false;if(p.fl<tf){wx=G.stairs[p.fl];stair=true}else if(p.fl>tf){wx=G.stairs[p.fl-1];stair=true}
+ if(wx==null){p.fl=tf;return false}const d=wx-p.x;if(Math.abs(d)<.15){if(stair){p.fl+=p.fl<tf?1:-1;return false}return true}
+ const st=Math.min(Math.abs(d),sp*dt);p.x+=Math.sign(d)*st;p.dir=d>0?1:-1;p.ph+=st*3.4;p.walk=1;return false}
+function pxTick(dt){if(!sim||mode!='fly'||sim.mpG||MPX.role=='guest')return;const G=cabG();if(!G)return;let px=sim._px;if(px===undefined)px=sim._px=pxInit();if(!px)return;
+ const c=window.CKS&&CKS(),boarding=!!(c&&c.pax&&c.board<1),want=boarding?Math.floor(c.board*px.n+1e-6):px.n;
+ while(px.spawned<want){const p=px.list[px.spawned++];if(boarding&&want-px.spawned<2){p.st='enter';p.x=G.entry;p.fl=0;p.dir=-1}else pxSeatNow(p)}
+ const still=Math.hypot(sim.vx,sim.vy)<4&&(sim.gnd||sim.af||sim.gl>0);
+ if(sim._evac&&still&&!px.evac){px.evac=1;for(const p of px.list)if(p.st=='seat')p.wait=px.rng()*1.6;const o=px.list.find(p=>p.st=='seat');if(o)pxSay(o,'Evacuate! Leave your bags!',3)}
+ if(sim._evac&&!still&&!px.said&&px.list.some(p=>p.st=='seat')){px.said=1;pxSay(px.list.find(p=>p.st=='seat'),'Is it safe to get out?',3)}
+ if(!sim._evac)px.said=0;
+ for(const p of px.list){if(p.say){p.say.t-=dt;if(p.say.t<=0)p.say=null}
+  if(p.st=='enter'){if(pxGo(p,G,p.sx,p.sf,2.3,dt)){pxSeatNow(p);if(p.bag)p.bagX=p.sx-.55}else if(p.dir==-1&&p.x<G.entry-.01)p.dir=1}
+  else if(p.st=='seat'){p.walk=0;if(px.unb&&((sim.dop||0)>.8||!sim.live.some(q=>q.t=='door'))){p.wait-=dt;if(p.wait<=0){p.st='leave';p.belt=0;p.bagX=null;p.ex=null;if(px.rng()<.25)pxSay(p,'Thank you for flying!',2.4)}}if(px.evac){p.wait-=dt;if(p.wait<=0){p.st='run';p.belt=0;p.ex=null}}}
+  else if(p.st=='leave'){if(p.fl==0&&p.ex==null){let b=null;for(const e of G.exits)if(b==null||Math.abs(e-p.x)<Math.abs(b-p.x))b=e;p.ex=b}
+   if(pxGo(p,G,p.ex==null?G.stairs[0]:p.ex,0,2.4,dt)&&p.fl==0&&p.ex!=null){p.st='gone';p.walk=0}}
+  else if(p.st=='run'){if(p.fl==0&&p.ex==null){let b=null;for(const e of G.exits)if(b==null||Math.abs(e-p.x)<Math.abs(b-p.x))b=e;p.ex=b}
+   if(pxGo(p,G,p.ex==null?G.stairs[0]:p.ex,0,5.6,dt)&&p.fl==0&&p.ex!=null){p.st='gone';p.walk=0;if(window.sfx)try{sfx.step(true,.8)}catch(e){}}}}
+ }
+function pxUnboard(){const px=sim&&sim._px;if(!px||px.unb||px.evac)return;if(!sim.live.some(q=>q.t=='door')){note('NO DOORS ON THIS PLANE');return}const G=cabG();px.unb=1;if(!sim.dg)toggleDoor();note('UNBOARDING: DOOR OPEN');let k=0;for(const p of px.list)if(p.st=='seat'){let b=9e9;for(const e of G.exits)b=Math.min(b,Math.abs(e-p.sx));p.wait=b*.14+(p.sf*3)+px.rng()*.5;k++}}
+function pxNear(){const px=sim&&sim._px;if(!px||px.evac)return null;let b=null,bd=.95;for(const p of px.list)if(p.st=='seat'&&p.fl==(ME.fl|0)){const d=Math.abs(p.x-ME.x);if(d<bd){bd=d;b=p}}return b}
+function pxDraw(g,X,Y,fy,sc,vf){const px=sim._px;if(!px)return;
+ for(const p of px.list){if(p.st=='off'||p.bagX==null)continue;const bf=p.st=='run'||p.st=='gone'||p.st=='seat'?p.sf:p.sf;if((p.st=='enter'?0:bf)!=vf)continue;const bx=X(p.bagX);if(bx<-30||bx>g.canvas.width+30)continue;
+  g.fillStyle=p.bagc;g.fillRect(bx-.2*sc,fy-.34*sc,.4*sc,.3*sc);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(bx-.2*sc,fy-.2*sc,.4*sc,.04*sc);g.fillStyle='#222';g.fillRect(bx-.06*sc,fy-.4*sc,.12*sc,.06*sc)}
+ for(const p of px.list){if(p.st=='off'||p.st=='gone'||p.fl!=vf)continue;const sit=p.st=='seat',xx=X(sit?p.sx-.05:p.x);if(xx<-60||xx>g.canvas.width+60)continue;
+  drawPpl(g,xx,fy,sc,{dir:sit?1:p.dir,walk:p.walk,ph:p.ph,sit,col:p.col,skin:p.skin,hair:p.hair,hairL:p.hl,pants:'#37474f',bag:(p.st=='enter'||p.st=='leave')&&p.bag?'hand':null,bagc:p.bagc});
+  if(sit&&p.belt){g.fillStyle='#43a047';g.fillRect(xx-.2*sc,Y(.78),.45*sc,.07*sc)}
+  if(p.say){const t=p.say.txt,fs=Math.max(10,Math.round(sc*.26));g.font='bold '+fs+'px system-ui';g.textAlign='center';const w=g.measureText(t).width+12,bx=Math.max(w/2+4,Math.min(g.canvas.width-w/2-4,xx)),by=Y(sit?1.95:2.4);g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect?g.roundRect(bx-w/2,by-fs-6,w,fs+8,8):g.rect(bx-w/2,by-fs-6,w,fs+8);g.fill();g.fillStyle='#222';g.fillText(t,bx,by-4)}}}
+const PX_CHAT=['Nice plane! Is it a long flight?','I love the view from up here.','Can I have a snack later?','This is my first flight!','Are we going to be on time?','Wow, the clouds look like cotton!'];
+function pxClose(){const e=$('pxm');if(e)e.classList.add('hidden');window.__pxOpen=null}
+function pxMenu(p){const e=$('pxm');if(window.__pxOpen===p){pxClose();return}window.__pxOpen=p;const px=sim._px;
+ const sd=sim._px.sh[p.seat];
+ e.innerHTML='<b>Passenger</b><div class="g"><button data-a="belt">'+(p.belt?'🔓 Seatbelt off':'🔒 Seatbelt on')+'</button><button data-a="win">'+(px.sh[p.seat]?'🪟 Open the window':'🪟 Close the window')+'</button><button data-a="chat">💬 Chat</button><button data-a="take">📢 Everyone: seatbelts on, we are taking off!</button><button data-a="land">📢 Everyone: seatbelts on, we are landing!</button><button data-a="x">✕ Close</button></div>';
+ e.classList.remove('hidden');
+ e.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a,beep=()=>{try{sfx.click()}catch(_){}};
+  if(a=='belt'){p.belt^=1;pxSay(p,p.belt?'Click! Belt is on.':'Belt is off.');beep();pxClose()}
+  else if(a=='win'){px.sh[p.seat]^=1;pxSay(p,px.sh[p.seat]?'Closed. Less sun!':'Wow, what a view!');beep();pxClose()}
+  else if(a=='chat'){pxSay(p,PX_CHAT[Math.floor(Math.random()*PX_CHAT.length)],3.4);pxClose()}
+  else if(a=='take'||a=='land'){const on=true;let k=0;for(const q of px.list)if(q.st=='seat'){const d=(k++)*90;setTimeout(()=>{if(sim&&sim._px===px&&q.st=='seat'){q.belt=on?1:0;pxSay(q,on?(a=='take'?'Ready for takeoff!':'Belt on!'):'Belt off.',2)}},d)}beep();pxClose()}
+  else pxClose()})}
+function pxPanel(on){const ub=$('bUnb');if(ub){const px=sim&&sim._px,still=sim&&Math.hypot(sim.vx,sim.vy)<4&&(sim.gnd||sim.af||sim.gl>0);ub.classList.toggle('hidden',!(px&&still&&!px.unb&&!px.evac&&px.list.some(p=>p.st=='seat')))}const e=$('pxm');if(!e)return;if(!on||(sim&&sim._px&&sim._px.evac))pxClose();e.style.bottom=(cabH()+8)+'px'}
+$('top').insertAdjacentHTML('beforeend','<button class="ib hidden" id="bUnb" data-l="UNBOARD">🧳</button>');$('bUnb').onclick=pxUnboard;
+{const e=document.createElement('div');e.id='pxm';e.className='hidden';document.body.appendChild(e);const st=document.createElement('style');
+ st.textContent='#pxm{position:fixed;left:50%;transform:translateX(-50%);z-index:46;background:rgba(15,25,45,.92);color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 10px;width:min(92vw,460px);font:600 13px system-ui,sans-serif;-webkit-user-select:none;user-select:none}#pxm.hidden{display:none}#pxm .g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#pxm button{background:#263a5e;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 6px;font:600 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#pxm button:active{background:#3b5a94}';document.head.appendChild(st);
+ addEventListener('keydown',ev=>{if(ev.key=='Escape')pxClose()},true)}
 function cabCf(o){if(!cabShown())return o;return{x:o.x,y:o.y-cabH()*.3/Z}}
 
 /* ---------- autopilot (when both cockpit seats are empty) ---------- */
@@ -2151,6 +2220,7 @@ function cabDraw(dt){const G=cabG(),L=G.L,Hp=cabH(),top=H-Hp,g=ctx,sc=Math.min(4
  const sp=Math.hypot(sim.vx,sim.vy);
  for(let wi=0;wi<G.pax.length;wi++){if(G.pf[wi]!=vf)continue;const x=G.pax[wi];const sx=X(x);if(sx<-40||sx>W+40)continue;g.save();g.beginPath();g.roundRect?g.roundRect(sx-.3*sc,Y(2.15),.6*sc,.8*sc,.2*sc):g.rect(sx-.3*sc,Y(2.15),.6*sc,.8*sc);g.clip();
   g.fillStyle=wg;g.fillRect(sx-.4*sc,Y(2.2),.8*sc,1*sc);{const ft=Math.max(0,Math.min(1,(agl-40)/450));if(ft<.98){g.globalAlpha=1-ft;g.fillStyle=agl<300?'#5c8a3f':'#6f9a55';g.fillRect(sx-.4*sc,hz+ft*.5*sc,.8*sc,2*sc);g.globalAlpha=1}}
+  if(sim._px&&sim._px.sh[wi]){g.fillStyle='#cfd8dc';g.fillRect(sx-.4*sc,Y(2.2),.8*sc,.62*sc);g.fillStyle='#b0bec5';g.fillRect(sx-.4*sc,Y(2.2)+.58*sc,.8*sc,.05*sc)}
   g.fillStyle='rgba(255,255,255,.75)';const cx=((x*3.7-sim.x*.05)%1+1)%1;g.fillRect(sx-.3*sc+cx*.6*sc,Y(1.95)+ (x*13%5)*.05*sc,.22*sc,.07*sc);
   g.restore();g.strokeStyle='#90a4ae';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(sx-.3*sc,Y(2.15),.6*sc,.8*sc,.2*sc):g.rect(sx-.3*sc,Y(2.15),.6*sc,.8*sc);g.stroke()}
  // seats
@@ -2169,6 +2239,8 @@ function cabDraw(dt){const G=cabG(),L=G.L,Hp=cabH(),top=H-Hp,g=ctx,sc=Math.min(4
  g.fillStyle='#37474f';g.fillRect(X(L-1.2),Y(1.45),1.2*sc,1.45*sc);for(let k=0;k<3;k++){g.fillStyle=k==1?'#ffb74d':'#26c6da';g.fillRect(X(L-1.05+k*.33),Y(1.25),.26*sc,.2*sc)}
  g.fillStyle='#546e7a';g.fillRect(X(G.xP+.45),Y(1.1),.07*sc,.75*sc);g.fillRect(X(G.xP+.25),Y(1.12),.32*sc,.07*sc);g.fillRect(X(G.xF+.45),Y(1.1),.07*sc,.75*sc);g.fillRect(X(G.xF+.25),Y(1.12),.32*sc,.07*sc);
  cabSeatDraw(g,X,Y,sc,G.xP,'#263238',1);cabSeatDraw(g,X,Y,sc,G.xF,'#263238',1)}
+ // passengers
+ pxDraw(g,X,Y,fy,sc,vf);
  // people
  const list=[...PL.values()].sort((a,b)=>(a===ME)-(b===ME));
   for(const p of list){if((p.seat=='pilot'||p.seat=='fo'?0:(p.fl|0))!=vf)continue;const sit=p.seat!='stand',cr=p.seat=='pilot'||p.seat=='fo',px=X(sit?seatX(p,G)-.05:(p===ME?p.x:p.sx));if(px<-60||px>W+60)continue;
@@ -2184,7 +2256,7 @@ let cabLastT=0;
 function cabOutCheck(){const out=!!(window.WKS&&WKS());if(MPX.role!='guest'&&sim&&!sim.mpG){if(out&&!MPX.wasOut){crewSet('host','stand');ME.seat='stand';if(MPX.role=='host')mpRoster()}
   if(!out&&MPX.wasOut){crewSet('host','cockpit');ME.seat=roleOf('host')||'stand';if(cabG())ME.x=ME.sx=seatX(ME,cabG());if(MPX.role=='host')mpRoster()}}MPX.wasOut=out}
 function cabFrame(dt){if(sim&&mode=='fly')cabOutCheck();if(!sim||mode!='fly'){document.body.classList.remove('cabs');$('cabpad').classList.add('hidden');return}
- cabTick(dt);const on=cabShown();document.body.classList.toggle('cabs',on);$('cabpad').classList.toggle('hidden',!on);if(!on)return;
+ cabTick(dt);pxTick(dt);const on=cabShown();pxPanel(on);document.body.classList.toggle('cabs',on);$('cabpad').classList.toggle('hidden',!on);if(!on)return;
  cabDraw(dt);const a=$('cbAct'),c=cabCtx();if(c){a.classList.remove('hidden');a.textContent=c.t;a.classList.toggle('off',!c.f)}else a.classList.add('hidden')}
 
 /* ---------- network (PeerJS cloud: free public matchmaker, loaded only when you press Play online) ---------- */
@@ -2292,6 +2364,14 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.65',d:'20 Dec 2026',t:'Passengers, easier quests and more',b:[
+  'Passengers: they walk into the plane while boarding, carrying bags, and sit in the seats. Stand next to one and press E to talk: seatbelt on/off, open or close the window, chat, or tell everyone to fasten seatbelts.',
+  'New UNBOARD button after you land: the door opens and passengers take their bags and walk calmly to the nearest door.',
+  'Evacuation: passengers leave their bags and run to the nearest exit (they use the stairs on upper floors). They wait if the plane is still moving.',
+  'New "Check for latest update" button at the top right of the main menu.',
+  'The plane editor now has the Christmas look too (when the Christmas look is on).',
+  'All Christmas quests are easier, for example 5 km in the Candy Cane Glider and 1 minute of gliding with less than 10% throttle.',
+  'New "Teleport to gate" button in the airport after check-in and security.']},
  {v:'v1.0.64',d:'20 Dec 2026',t:'Mini map fix',b:['The mini map and the clock can no longer be selected on phones. A tap only zooms the map.']},
  {v:'v1.0.63',d:'20 Dec 2026',t:'Updates log',b:['New Updates log in the main menu. It shows what changed in every update, with the latest ones in detail.']},
  {v:'v1.0.62',d:'20 Dec 2026',t:'Big update: stairs, mini map, boarding guide and new sounds',b:[
@@ -2318,4 +2398,11 @@ window.UPDATES=[
 ];
 window.UPDATES_OLD=['v1.0.56: Play online with a room code, walk inside your plane, pilot and first officer seats, autopilot when nobody flies, strict check-in and security.','v1.0.55: Quest list refreshes after a flight and progress is saved when you press MENU.','v1.0.54: Upcoming Christmas quests are hidden, locked quest planes are marked.','v1.0.53: Controls are dimmed and keys blocked after you eject.','v1.0.52: SWITCH became a half turn and the map stays still.','v1.0.51: Walk arrows cannot be selected on phones.','Before: Christmas quests, helicopters, walking, airport, replay, video, sounds and the plane and map editors.'];
 {const e=document.getElementById('updL');if(e){const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));e.innerHTML=UPDATES.map(u=>'<div class="u"><h4>'+esc(u.v)+' · '+esc(u.t)+'<small>'+esc(u.d)+'</small></h4><ul>'+u.b.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'<div class="u o"><h4>Older updates</h4><ul>'+UPDATES_OLD.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'}}
+
+{const b=document.getElementById('updChk'),st=document.createElement('style');st.textContent='#updChk{position:absolute!important;top:6px!important;right:10px!important;left:auto!important;bottom:auto;z-index:5;font-size:12px;padding:5px 10px;border-radius:12px;max-width:62vw;width:auto;margin:0}#menu h1{margin-top:34px}#updChk.new{background:#ffb703;color:#111}';document.head.appendChild(st);
+ const cur=()=>{const m=/id="ver">(?:TEST-[A-Z]+ )?(v\d+\.\d+\.\d+)/.exec(document.documentElement.innerHTML);return m?m[1]:'?'},num=v=>v.slice(1).split('.').map(Number),newer=(a,c)=>{const x=num(a),y=num(c);for(let i=0;i<3;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false}return false};
+ b.onclick=async()=>{if(b.classList.contains('new')){location.href=location.pathname+'?v='+Date.now();return}b.textContent='Checking...';
+  try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});const t=await r.text(),m=/id="ver">(?:TEST-[A-Z]+ )?(v\d+\.\d+\.\d+)/.exec(t);if(!m)throw 0;
+   if(newer(m[1],cur())){b.textContent='New '+m[1]+' ready: tap to update';b.classList.add('new')}else{b.textContent='✅ You have the latest ('+cur()+')';setTimeout(()=>{b.textContent='🔄 Check for latest update'},4000)}}
+  catch(e){b.textContent='Could not check. Are you online?';setTimeout(()=>{b.textContent='🔄 Check for latest update'},4000)}}}
 </script></body></html>
