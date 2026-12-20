@@ -922,14 +922,14 @@ const XM_START=Date.UTC(2026,11,17,23,0,0);        // 18.12.2026 00:00 Czechia (
 const XM_END=XM_START+7*864e5;                     // 25.12.2026 00:00 Czechia
 const XM_LV=['#c62828','#ffffff'];
 const lvOf=c=>WR_ON?XM_LV:(c||DEF);
-const QL=[[1,'a1','Fly for 5 minutes in total','air',300,'s'],[1,'a2','Climb to 1000 m','maxalt',1000,'m'],[1,'a3','Land and stop on the ground 5 times','land',5,''],
- [2,'b1','Fly 50 km in total','dist',50,'km'],[2,'b2','Use the flaps in the air for 3 minutes','flaps',180,'s'],[2,'b3','Land gently (softer than 2 m/s) 4 times','gland',4,''],
- [3,'c1','Climb to 2000 m','maxalt',2000,'m'],[3,'c2','Fly 40 km in the Candy Cane Glider','dist',40,'km','glider'],[3,'c3','Glide with the throttle at zero for 5 minutes','glide',300,'s'],
- [4,'d1','Fly over water for 5 minutes','water',300,'s'],[4,'d2','Fly 45 km in the Reindeer Hauler','dist',45,'km','hauler'],[4,'d3','Land the Reindeer Hauler 3 times','land',3,'','hauler'],
- [5,'e1',"Reach 900 km/h in Santa's Jet",'speed',900,'km/h','jet'],[5,'e2','Fly upside down for 2 minutes in total','inv',120,'s'],[5,'e3',"Do 15 full loops in Santa's Jet",'loop',15,'','jet'],
- [6,'f1','Fly 120 km in total','dist',120,'km'],[6,'f2','Fly 3 different planes (2 minutes each)','planes',3,''],[6,'f3','Make 4 perfect landings (softer than 1.5 m/s)','pland',4,''],
- [7,'g1','Climb to 4000 m','maxalt',4000,'m'],[7,'g2','Fly 100 km in the Star Express','dist',100,'km','star'],[7,'g3','Make 3 perfect landings in the Star Express','pland',3,'','star']];
-const QMIN=[15,30,30,35,20,30,45]; // rough minutes of flying per day
+const QL=[[1,'a1','Fly for 3 minutes in total','air',180,'s'],[1,'a2','Climb to 500 m','maxalt',500,'m'],[1,'a3','Land and stop on the ground 3 times','land',3,''],
+ [2,'b1','Fly 20 km in total','dist',20,'km'],[2,'b2','Use the flaps in the air for 90 seconds','flaps',90,'s'],[2,'b3','Land gently (softer than 3 m/s) 2 times','gland',2,''],
+ [3,'c1','Climb to 1000 m','maxalt',1000,'m'],[3,'c2','Fly 5 km in the Candy Cane Glider','dist',5,'km','glider'],[3,'c3','Glide with less than 10% throttle for 1 minute','glide',60,'s'],
+ [4,'d1','Fly over water for 2 minutes','water',120,'s'],[4,'d2','Fly 15 km in the Reindeer Hauler','dist',15,'km','hauler'],[4,'d3','Land the Reindeer Hauler 2 times','land',2,'','hauler'],
+ [5,'e1',"Reach 600 km/h in Santa's Jet",'speed',600,'km/h','jet'],[5,'e2','Fly upside down for 1 minute in total','inv',60,'s'],[5,'e3',"Do 5 full loops in Santa's Jet",'loop',5,'','jet'],
+ [6,'f1','Fly 60 km in total','dist',60,'km'],[6,'f2','Fly 2 different planes (1 minute each)','planes',2,''],[6,'f3','Make 2 perfect landings (softer than 2 m/s)','pland',2,''],
+ [7,'g1','Climb to 3000 m','maxalt',3000,'m'],[7,'g2','Fly 40 km in the Star Express','dist',40,'km','star'],[7,'g3','Make 2 perfect landings in the Star Express','pland',2,'','star']];
+const QMIN=[8,15,15,15,12,15,20]; // rough minutes of flying per day
 const GIFTS=[{qid:'glider',name:'Candy Cane Glider',day:3},{qid:'hauler',name:'Reindeer Hauler',day:4},{qid:'jet',name:"Santa's Jet",day:5},{qid:'star',name:'Star Express',day:7}];
 let XS={claimed:0,on:0},XQ={done:{},prog:{},doneAt:0,planes:[],gifts:{}};
 try{XS=Object.assign(XS,JSON.parse(localStorage.getItem('ss2d_xmas3')||'{}'));XQ=Object.assign(XQ,JSON.parse(localStorage.getItem('ss2d_xq3')||'{}'))}catch(e){}
@@ -943,11 +943,11 @@ function qAdd(kind,v,mx){let hit=0;const pid=sim&&sim.p?sim.p.qid:null;for(const
  if(hit){xSave();qRefresh();window.__xm&&window.__xm.render()}}
 function qTick(dt){if(!QA||!sim||sim.crash>0||sim.ej)return;const T=sim.qt||(sim.qt={air:0,at:0,pvy:0,pgu:sim.gu,acc:0,pth:sim.th,sink:0,landed:1,pt:0,qs:0});
  const alt=sim.y-sim.hg-gh(sim.x),air=alt>3,v=Math.hypot(sim.vx,sim.vy),kmh=v*3.6;
- if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.03||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
+ if(air){T.air+=dt;T.at+=dt;qAdd('air',dt);qAdd('maxalt',alt,1);qAdd('dist',Math.abs(sim.vx)*dt/1000);if(sim.fl>0)qAdd('flaps',dt);if(sim.thr<.1||!sim.on)qAdd('glide',dt);if(isWater(sim.x))qAdd('water',dt);if(sim.sp)qAdd('spoil',dt);if(Math.cos(sim.th)<-.2)qAdd('inv',dt);
   if(sim.gu==1&&T.pgu==0)qAdd('gear',1);let dth=sim.th-T.pth;dth=Math.atan2(Math.sin(dth),Math.cos(dth));T.acc+=dth;if(Math.abs(T.acc)>=6.0){T.acc=0;qAdd('loop',1)}
-  T.pt+=dt;if(T.pt>=120&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
+  T.pt+=dt;if(T.pt>=60&&!XQ.planes.includes(sim.p.name)){XQ.planes.push(sim.p.name);qAdd('planes',1)}
   T.pvy=sim.vy;if(T.air>8)T.landed=0;if(alt>8)T.sink=0}
- else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<2.5)qAdd('gland',1);if(T.sink<1.5)qAdd('pland',1)}}}
+ else{T.acc=0;if(alt<1.5&&T.air>8&&!T.landed){if(!T.sink)T.sink=Math.max(0,-(T.pvy||0));if(v<1.5){T.landed=1;T.air=0;qAdd('land',1);if(T.sink<3)qAdd('gland',1);if(T.sink<2)qAdd('pland',1)}}}
  T.pgu=sim.gu;T.pth=sim.th;T.qs+=dt;if(T.qs>5){T.qs=0;xSave()}if(speedOK(kmh))qAdd('speed',kmh,1)}
 const speedOK=k=>k>50;
 function xDeco(c,q,st){const T=performance.now()/1000;
@@ -1039,6 +1039,13 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
 #menu.xmas .btn.on,#menu.xmas .btn.big{background:linear-gradient(180deg,#e53935,#a31515);color:#fff;border-color:#ffd740;box-shadow:0 0 14px #e5393566}
 #menu.xmas .btn{border-color:#4f7a5a}
 #menu.xmas>*:not(#snow){position:relative;z-index:1}
+#editor.xmas{background:linear-gradient(180deg,rgba(9,40,26,.95),rgba(34,14,20,.93))}
+#editor.xmas h1::after{content:' 🎄'}
+#editor.xmas .btn{border-color:#4f7a5a}
+#editor.xmas .btn.on,#editor.xmas .btn.big,#editor.xmas .tab.on,#editor.xmas button.on{background:linear-gradient(180deg,#e53935,#a31515)!important;color:#fff!important;border-color:#ffd740!important;box-shadow:0 0 12px #e5393566}
+#editor.xmas canvas{border:2px solid #2e7d32;box-shadow:0 0 14px #b71c1c55}
+#editor.xmas input{border-color:#4f7a5a}
+body.edxm #xlights{display:block;z-index:61}
 #xlights{position:fixed;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:2;display:none;overflow:hidden}
 #menu.xmas~#xlights{display:block}
 #xlights svg{position:absolute;left:0;top:0;width:100%;height:22px}
@@ -1060,7 +1067,7 @@ function giftTag(p,d,b1){if(!p.gift)return;const sm=d.querySelector('small');if(
  function frame(t){requestAnimationFrame(frame);if(!FS.snow||reduced||document.hidden||menu.classList.contains('hidden'))return;const dt=Math.min(.05,(t-last)/1000);last=t;g.clearRect(0,0,W2,H2);g.fillStyle='#fff';
   for(const f of fl){f.y+=f.v*dt;f.p+=dt*.8;f.x+=Math.sin(f.p)*8*dt;if(f.y>H2+4){f.y=-4;f.x=Math.random()*W2}g.globalAlpha=f.a;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}g.globalAlpha=1}
  requestAnimationFrame(frame);
- const apply=()=>{menu.classList.toggle('xmas',!!FS.look);menu.classList.toggle('snow',!!FS.snow&&!reduced)};apply();
+ const apply=()=>{const ed=$('editor');ed.classList.toggle('xmas',!!FS.look);window.__edxm||(window.__edxm=setInterval(()=>document.body.classList.toggle('edxm',!!FS.look&&!ed.classList.contains('hidden')),400));menu.classList.toggle('xmas',!!FS.look);menu.classList.toggle('snow',!!FS.snow&&!reduced)};apply();
  /* two switches in Settings */
  const c=document.querySelector('#setd .c'),close=c.lastElementChild,row=(id,t,sub)=>{const d=document.createElement('div');d.className='r2';d.innerHTML='<div><b>'+t+'</b><small>'+sub+'</small></div><button class="btn" id="'+id+'"></button>';c.insertBefore(d,close);return d.querySelector('button')};
  const bl=row('sfl','🎄 Christmas menu look','Green and red menu with twinkling lights'),bs=row('sfs','❄ Falling snow','A few small, slow snowflakes in the menu');
@@ -1512,6 +1519,10 @@ const gdE=document.createElement('div');gdE.id='insGuide';gdE.className='hidden'
   let tx=null,lab='';if(cur==0){const c=ints.filter(o=>o.id=='ci').sort((m,n)=>Math.abs(m.x-INS.x)-Math.abs(n.x-INS.x))[0];tx=c&&c.x;lab='Step 1: Check in at a desk and get your boarding pass'}else if(cur==1){const c=ints.find(o=>o.id=='sec');tx=c&&c.x;lab='Step 2: Go through security'}else{const c=ints.find(o=>o.id=='gate');tx=c&&c.x;lab='Step 3: Walk to your gate and board'}
   const d=tx==null?0:tx-INS.x,here=Math.abs(d)<2.5,ar=here?'⬇ Press E here':(d>0?'▶ ▶ ▶':'◀ ◀ ◀');
   gdE.innerHTML='<div class="st">'+steps.map((s2,i)=>'<b class="'+(i<cur?'d':i==cur?'n':'')+'">'+(i<cur?'✅':(i+1)+'.')+' '+s2[0]+'</b>').join('')+'</div><div>'+lab+'</div><div class="ar'+(here?' go':'')+'">'+ar+(here?'':' <small style="font-size:12px">'+Math.round(Math.abs(d))+' m</small>')+'</div>'},200)}
+
+{const tb=document.createElement('button');tb.id='insTp';tb.className='btn hidden';tb.textContent='🚪 Teleport to gate';document.body.appendChild(tb);const st4=document.createElement('style');st4.textContent='#insTp{position:fixed;left:10px;top:160px;z-index:44}#insTp.hidden{display:none}';document.head.appendChild(st4);
+ tb.onclick=()=>{if(!(INS.on&&INS.pass&&INS.sec))return;INS.x=235;INS.vx=0;cam=INS.x;fade=1;say2('Teleported to your gate!',235,2.5);tb.classList.add('hidden')};
+ setInterval(()=>{const show=!!(INS.on&&INS.pass&&INS.sec&&!INS.room&&Math.abs(INS.x-235)>10);tb.classList.toggle('hidden',!show)},250)}
 function beepSafe(){try{beep(660,.12)}catch(e){}}
 function showCard(h,ms){insCard.innerHTML=h;insCard.classList.remove('hidden');clearTimeout(card);card=setTimeout(()=>insCard.classList.add('hidden'),ms)}
 
