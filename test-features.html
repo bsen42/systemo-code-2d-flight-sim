@@ -329,7 +329,7 @@ function wheelDraw(c,x,y,r,rot,twin){if(twin){c.fillStyle='#0b0b0b';c.beginPath(
 const PR={wingjet:2,winglong:2,wingshort:2,fan:1.5,tprop:1.5,ajet:1.5,radial:1.5,gear:-1,door:.4,tank:1,wheel:-1,body:0,cockpit:1,tail:1,wing:2,engine:1.5,prop:1.5,jet:1.5,label:5,rotor:3,trotor:1.5,shaft:1.5};
 function drawPlane(c,ps,cx,cy,s,fl,pr){const st=new Set(ps.map(q=>q.x+','+q.y)),gp0=GS.p,gdo=GD;
   for(const q of [...ps].sort((a,b)=>(PR[a.t]||0)-(PR[b.t]||0))){if(window.ONLY&&q!==window.ONLY)continue;GD=q.t=='door'&&q.dp!=null?q.dp:gdo;GS.sl=0;GS.ev=0;GS.ds=null;if(q.t=='door'&&(q.sl||0)>0){let low=1e9;for(const o of ps){const g=o.t=='gear',w=g||o.t=='wheel';low=Math.min(low,o.y-cy-(g?1:w?.8:.5))}GS.sl=q.sl;GS.ev=q.ev||0;GS.ds=q.dots||null;GS.sh=Math.max(.8,(q.y-cy-.5)-low)}GS.p=q.t=='gear'&&q.gp!=null?q.gp:gp0;GS.ctop=0;GS.wf=isWing(q.t)&&ps.some(o=>isWing(o.t)&&o.x==q.x+1&&o.y==q.y);GS.wb=isWing(q.t)&&ps.some(o=>isWing(o.t)&&o.x==q.x-1&&o.y==q.y);GS.eoff=0;if(isEng(q.t)){if(ps.some(w=>isWing(w.t)&&w.x==q.x&&w.y==q.y))GS.eoff=.62;else if(ps.some(w=>w.t=='winglong'&&w.x==q.x&&w.y==q.y+1))GS.eoff=.42}GS.pyl=isEng(q.t)&&ps.some(w=>isWing(w.t)&&w.x==q.x&&(w.y==q.y+1||w.y==q.y));const LV0=LV;if(q.c)LV=[q.c[0]||LV0[0],q.c[1]||LV0[1]];c.save();c.translate((q.x-cx)*s,-(q.y-cy)*s);c.scale(s,s);if(q.ra)c.rotate(q.ra*Math.PI/180);if(GS.eoff)c.translate(0,GS.eoff);if(q.t=='gear'){GS.n=q.x-cx>3?1:0;let up=1;while(up<3&&!st.has(q.x+','+(q.y+up)))up++;if(up>=3)up=1;const ry=q.y+up;GS.bay=-(up-.5);GS.d=(st.has((q.x+1)+','+ry)&&st.has((q.x+2)+','+ry))||!st.has((q.x-1)+','+ry)?1:-1}dp(c,q.t,q.dead?0:(fl||0),q.dead?pr*.1:(pr||0),st.has((q.x+1)+','+q.y),st.has((q.x-1)+','+q.y),q);if(WR_ON)xDeco(c,q,st);if(q.xd)gDeco(c,q,st);c.restore();LV=LV0}GS.p=gp0;GD=gdo}
-function thumb(cv,ps){const _gp=GS.p;GS.p=1;try{return thumb0(cv,ps)}finally{GS.p=_gp}}
+function thumb(cv,ps){const _gp=GS.p;GS.p=0;try{return thumb0(cv,ps)}finally{GS.p=_gp}}
 function thumb0(cv,ps){const c=cv.getContext('2d');cv.width=300;cv.height=160;c.clearRect(0,0,300,160);
  if(ps.par){const q=ps.par;c.save();c.translate(150,95);drawPar(c,q,q.len/2-.5,(q.dia-1)/2,Math.min(280/(q.len+2),8),0,0);c.restore();return}if(!ps.length)return;const s=stats(ps);let a=1e9,b=-1e9,d=1e9,e=-1e9;
  for(const q of ps){a=Math.min(a,q.x);b=Math.max(b,q.x);d=Math.min(d,q.y);e=Math.max(e,q.y)}
@@ -1483,17 +1483,17 @@ function init(){seed=11;npcs=[];ints=[];
  for(const n of npcs){n.t0=rnd()*10}
  INS.pass=0;INS.sec=0;INS.hold=null;INS.cart=null;INS.bags=[];INS.room=null;INS.act=null;INS.use=null;INS.ord=null;INS.menu=0;INS.wet=0;INS.hide=0;INS.sit=0;INS.scan=null;INS.x=3.5;INS.dir=1;INS.ph=0;INS.vx=0;INS.msg=''}
 
-window.insEnter=function(r,dx){if(!sim)return;INS.r=r;INS.dx=dx==null?apGeom(r).door:dx;init();INS.strict=!!(sim&&sim.mode=='boarding');const p=cur.name||'Plane';flightNo='SS '+(100+(p.length*37+p.charCodeAt(0))%800);gate=['A','B','C','D'][p.length%4]+String(2+p.length*3%19).padStart(2,'0');seatNo=(10+p.length%20)+'ABCDEF'[p.charCodeAt(0)%6];FL[0][0]=flightNo;FL[0][3]=gate;
+window.insEnter=function(r,dx){if(!sim)return;INS.r=r;INS.dx=dx==null?apGeom(r).door:dx;init();INS.strict=!!(sim&&sim.mode=='boarding'&&!sim.gated);$('insBack').style.display=INS.strict?'none':'';const p=cur.name||'Plane';flightNo='SS '+(100+(p.length*37+p.charCodeAt(0))%800);gate=['A','B','C','D'][p.length%4]+String(2+p.length*3%19).padStart(2,'0');seatNo=(10+p.length%20)+'ABCDEF'[p.charCodeAt(0)%6];FL[0][0]=flightNo;FL[0][3]=gate;
  INS.on=true;document.body.classList.add('insm');fade=1;$('hud').classList.add('hidden');ui.classList.remove('hidden');$('wkpad').classList.remove('hidden');$('wkAct').classList.remove('hidden');$('wkAct').textContent='E  Interact';wkSetAct();cam=Math.max(0,INS.x);t=0;say2('Welcome to '+(r.n||'the airport')+'!',INS.x)};
 function insLeave(toPlane){INS.on=false;INS.room=null;INS.hold=null;INS.cart=null;cartUI();menuEl.classList.add('hidden');$('insUse').classList.add('hidden');document.body.classList.remove('insm');ui.classList.add('hidden');insCard.classList.add('hidden');xr.classList.add('hidden');$('hud').classList.remove('hidden');
  if(toPlane){window.wkEnterPlane&&wkEnterPlane();note('YOU BOARDED YOUR PLANE')}else{window.wkExit(INS.dx,false);note('OUTSIDE')}}
-$('insBack').onclick=()=>insLeave(false);
+$('insBack').onclick=()=>{if(INS.strict)return;insLeave(false)};
 function wkSetAct(){$('wkAct').onclick=insAct;$('wkAct').classList.remove('hidden')}
 function say2(txt,x,sec){talk.push({txt,x,t:sec||3})}
 const near=()=>{let b=null,bd=1e9;for(const o of (INS.room?INS.room.ints:ints)){const d=Math.abs(INS.x-o.x);if(d<=o.w/2+.8&&d<bd){bd=d;b=o}}return b};
 window.insAct=function(){if(!INS.on||INS.scan||INS.act||INS.menu)return;const o=near();if(!o){say2('Nothing to do here.',INS.x,1.5);return}
  switch(o.id){
- case'exit':insLeave(false);break;
+ case'exit':if(INS.strict){say2('The door is closed for now. Check in, pass security and board your plane first!',INS.x,3.5);break}insLeave(false);break;
  case'info':say2('Check-in is straight ahead, then security, shops and your gate.',9,4);break;
  case'ci':if(INS.pass){say2('You already have your boarding pass!',INS.x,2.5)}else{INS.pass=1;INS.bag={x:o.x+1.2,t:0};say2('Here is your boarding pass. Gate '+gate+', seat '+seatNo+'.',o.x+.6,4);showCard('<b>✈ BOARDING PASS</b>Flight '+flightNo+'<br>Gate '+gate+' · Seat '+seatNo+'<br>Passenger: YOU<br>Plane: '+(cur?cur.name:'')+'<br><small>Next: go through SECURITY</small>',3200)}break;
  case'sec':if(!INS.pass){say2('Boarding pass first, please! Go to check-in.',63,3.5)}else if(INS.sec){say2('You are already through security.',INS.x,2.5)}else{INS.scan={t:0,beep:rnd()<.45,items:[...Array(5)].map(()=>({x:rnd()*240+30,y:rnd()*70+25,w:20+rnd()*50,h:12+rnd()*30,c:pick(['#2e7d32','#ff8f00','#1565c0','#c62828'])}))};say2('Please put your bag and jacket on the belt.',63,3)}break;
@@ -1502,8 +1502,16 @@ window.insAct=function(){if(!INS.on||INS.scan||INS.act||INS.menu)return;const o=
  case'enter':roomEnter(o);break;
  case'vend':if(INS.hold){say2('You are already holding something. Finish it first!',INS.x,3)}else{INS.hold={kind:'chips',name:'crisps',left:5,col:'#ffb300'};INS.drop={t:0,x:o.x};beepSafe();say2('Clunk! A bag of crisps falls out. Press Q to eat.',INS.x,3.2)}break;
  case'water':if(INS.hold)say2('Your hands are full!',INS.x,2);else{INS.act={kind:'water',t:0,x:INS.x,d:1.8};}break;
- case'gate':{if(INS.strict&&!(INS.pass&&INS.sec)){say2('You need your boarding pass and security first!',235,3);break}say2('Boarding now! Have a nice flight!',235,2);fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
+ case'gate':{if(INS.strict&&!(INS.pass&&INS.sec)){say2('You need your boarding pass and security first!',235,3);break}say2('Boarding now! Have a nice flight!',235,2);sim.gated=1;fade=-.01;setTimeout(()=>{if(INS.on)insLeave(true)},700)}break;
  default:roomAct(o)}};
+
+const gdE=document.createElement('div');gdE.id='insGuide';gdE.className='hidden';document.body.appendChild(gdE);
+{const st3=document.createElement('style');st3.textContent='#insGuide{position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:44;background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:8px 14px;font:600 14px system-ui,sans-serif;text-align:center;pointer-events:none;min-width:230px;max-width:92vw}#insGuide.hidden{display:none}#insGuide .st{display:flex;gap:10px;justify-content:center;font-size:12px;opacity:.85;margin-bottom:4px}#insGuide .st b{font-weight:600}#insGuide .st .d{color:#7bd88f}#insGuide .st .n{color:#ffd54f;opacity:1}#insGuide .ar{font-size:26px;color:#ffd54f;line-height:1.1}#insGuide .ar.go{color:#7bd88f}';document.head.appendChild(st3);
+ setInterval(()=>{const on=!!(INS.on&&INS.strict&&!INS.room);gdE.classList.toggle('hidden',!on);if(!on)return;
+  const steps=[['Check in',INS.pass],['Security',INS.sec],['Gate',false]];let cur=INS.pass?(INS.sec?2:1):0;
+  let tx=null,lab='';if(cur==0){const c=ints.filter(o=>o.id=='ci').sort((m,n)=>Math.abs(m.x-INS.x)-Math.abs(n.x-INS.x))[0];tx=c&&c.x;lab='Step 1: Check in at a desk and get your boarding pass'}else if(cur==1){const c=ints.find(o=>o.id=='sec');tx=c&&c.x;lab='Step 2: Go through security'}else{const c=ints.find(o=>o.id=='gate');tx=c&&c.x;lab='Step 3: Walk to your gate and board'}
+  const d=tx==null?0:tx-INS.x,here=Math.abs(d)<2.5,ar=here?'⬇ Press E here':(d>0?'▶ ▶ ▶':'◀ ◀ ◀');
+  gdE.innerHTML='<div class="st">'+steps.map((s2,i)=>'<b class="'+(i<cur?'d':i==cur?'n':'')+'">'+(i<cur?'✅':(i+1)+'.')+' '+s2[0]+'</b>').join('')+'</div><div>'+lab+'</div><div class="ar'+(here?' go':'')+'">'+ar+(here?'':' <small style="font-size:12px">'+Math.round(Math.abs(d))+' m</small>')+'</div>'},200)}
 function beepSafe(){try{beep(660,.12)}catch(e){}}
 function showCard(h,ms){insCard.innerHTML=h;insCard.classList.remove('hidden');clearTimeout(card);card=setTimeout(()=>insCard.classList.add('hidden'),ms)}
 
@@ -1846,11 +1854,11 @@ window.drawNight=function(){if(typeof ctx=='undefined'||!BASE0)return;const s=sa
 function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(.35,'rgba('+c+','+a*.35+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-r*3,y-r*3,r*6,r*6)}
 
 /* ---------- mini map ---------- */
-{const cv2=document.createElement('canvas');cv2.id='mmap';cv2.width=240;cv2.height=120;$('top').appendChild(cv2);
- const st2=document.createElement('style');st2.textContent='#mmap{width:120px;height:60px;background:rgba(10,20,40,.55);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;align-self:center;cursor:pointer}#mmap.big{width:180px;height:90px}body.insm #mmap{display:none}';document.head.appendChild(st2);
+{const cv2=document.createElement('canvas');cv2.id='mmap';cv2.width=240;cv2.height=120;document.body.appendChild(cv2);
+ const st2=document.createElement('style');st2.textContent='#mmap{position:fixed;right:8px;bottom:152px;z-index:40;width:120px;height:60px;background:rgba(10,20,40,.55);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;align-self:center;cursor:pointer}#mmap.big{width:180px;height:90px}body.insm #mmap{display:none}body.cabs #mmap{bottom:236px}';document.head.appendChild(st2);
  let zi=0;const ZS=[3000,9000,MAPLEN/2];cv2.onclick=()=>{zi=(zi+1)%3;cv2.classList.toggle('big',zi>0)};
  const g=cv2.getContext('2d');
- setInterval(()=>{if(typeof sim=='undefined'||!sim||mode!='fly'||cv2.offsetParent===null)return;const W2=240,H2=120,half=ZS[zi],cx=zi==2?MAPLEN/2:sim.x;g.clearRect(0,0,W2,H2);
+ setInterval(()=>{if(typeof sim=='undefined'||!sim||mode!='fly'){cv2.style.display='none';return}if(false)return;cv2.style.display=(mode=='fly'&&sim&&!(window.INS&&INS.on)&&!$('hud').classList.contains('hidden'))?'':'none';if(cv2.style.display)return;const W2=240,H2=120,half=ZS[zi],cx=zi==2?MAPLEN/2:sim.x;g.clearRect(0,0,W2,H2);
   const X=x=>W2/2+(x-cx)/half*(W2/2);let mx=60;for(let x=cx-half;x<=cx+half;x+=half/60)mx=Math.max(mx,gh(x));mx=Math.max(mx,sim.y-sim.hg+20);const Y=h=>H2-6-h/mx*(H2-16);
   g.beginPath();g.moveTo(0,H2);for(let i=0;i<=120;i++){const x=cx-half+i/120*2*half;g.lineTo(X(x),isWater(x)?Y(0):Y(gh(x)))}g.lineTo(W2,H2);g.closePath();g.fillStyle='#4f7a3a';g.fill();
   g.fillStyle='#2f6fb0';for(let i=0;i<120;i++){const x=cx-half+i/120*2*half;if(isWater(x))g.fillRect(X(x),Y(0),2.2,6)}
@@ -2019,11 +2027,14 @@ function crewSet(id,want){const C=MPX.crew;if(C.p==id)C.p=null;if(C.f==id)C.f=nu
 function cabGeom(){let a=1e9,b=-1e9;for(const q of sim.p.parts){if(q.x<a)a=q.x;if(q.x>b)b=q.x}const L=Math.max(15,Math.min(90,Math.round(b-a+1)));
  const col={};for(const q of sim.p.parts)if(q.t=='body'||q.t=='cockpit'||q.t=='door'){(col[q.x]=col[q.x]||[]).push(q.y)}
  const cnt=[];for(const x in col){const ys=col[x].sort((m,n)=>m-n);let run=1,best=1;for(let i=1;i<ys.length;i++){run=ys[i]==ys[i-1]+1?run+1:1;if(run>best)best=run}cnt.push(best)}
- cnt.sort((m,n)=>n-m);const typ=cnt.length?cnt[Math.floor(cnt.length*.3)]:3;
- const F=Math.max(1,Math.min(4,Math.floor(typ/3)));const stairs=[];for(let i=0;i<F-1;i++)stairs.push(+(6+i*4).toFixed(1));
+ const srt=cnt.slice().sort((m,n)=>n-m);const typ=srt.length?srt[Math.floor(srt.length*.3)]:3;
+ let F=Math.max(1,Math.min(4,Math.floor(typ/3)));const fr=[];for(let i=0;i<F;i++)fr.push([0,L]);const stairs=[];for(let i=0;i<F-1;i++)stairs.push(+(6+i*4).toFixed(1));
+ if(F==1){const xs=Object.keys(col).map(Number).sort((m,n)=>m-n),hs=xs.map(x=>{const ys=[...new Set(col[x])].sort((m,n)=>m-n);let run=1,bst=1;for(let i=1;i<ys.length;i++){run=ys[i]==ys[i-1]+1?run+1:1;if(run>bst)bst=run}return bst}),cc={};hs.forEach(h=>cc[h]=(cc[h]||0)+1);const main=+Object.keys(cc).sort((m,n)=>cc[n]-cc[m])[0];
+  let best=null,st=-1;for(let i=0;i<=xs.length;i++){const hi=i<xs.length&&hs[i]>main&&(st<0||xs[i]==xs[i-1]+1);if(hi&&st<0)st=i;if(!hi&&st>=0){if(!best||i-st>best[1]-best[0])best=[st,i-1];st=hi?i:-1}}
+  if(best&&xs[best[1]]-xs[best[0]]>=3){const r0=Math.max(1,xs[best[0]]-a),r1=Math.min(L-1,xs[best[1]]-a+1);F=2;fr.push([r0,r1]);stairs.push(+(r0+1.3).toFixed(1))}}
  const p0=[];for(let x=3.2;x<=L-7.4;x+=1.25){if(stairs.some(sx=>Math.abs(x-sx)<1.6))continue;p0.push(+x.toFixed(2))}
- const pax=[],pf=[];for(let f=0;f<F;f++)for(const x of p0){pax.push(x);pf.push(f)}
- return{L,xP:L-2.1,xF:L-3.6,pax,pf,F,stairs,door:L-5.6}}
+ const pax=[],pf=[];for(let f=0;f<F;f++)for(const x of p0){if(x<fr[f][0]+.8||x>fr[f][1]-.8)continue;pax.push(x);pf.push(f)}
+ return{L,xP:L-2.1,xF:L-3.6,pax,pf,F,fr,stairs,door:L-5.6}}
 const cabG=()=>sim?(sim._cg||(sim._cg=cabGeom())):null;
 function paxTaken(i){for(const p of PL.values())if(p!==ME&&p.seat=='pax'&&p.si==i)return true;return false}
 const cabShown=()=>mode=='fly'&&!!sim&&!(window.INS&&INS.on)&&!(window.WKS&&WKS())&&(ME.seat=='stand'||ME.seat=='pax')&&!(sim.crash>0);
@@ -2111,6 +2122,8 @@ function cabDraw(dt){const G=cabG(),L=G.L,Hp=cabH(),top=H-Hp,g=ctx,sc=Math.min(4
   g.restore();g.strokeStyle='#90a4ae';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(sx-.3*sc,Y(2.15),.6*sc,.8*sc,.2*sc):g.rect(sx-.3*sc,Y(2.15),.6*sc,.8*sc);g.stroke()}
  // seats
  G.pax.forEach((x,i)=>{if(G.pf[i]!=vf)return;const sx=X(x);if(sx<-60||sx>W+60)return;cabSeatDraw(g,X,Y,sc,x,i%2?'#3b6ea5':'#2f5d8c',0)});
+ // upper deck walls
+ if(vf>0){const r=G.fr[vf];g.fillStyle='#10161e';g.fillRect(x0-2,Y(3.2),Math.max(0,X(r[0])-x0+2),3.6*sc);g.fillRect(X(r[1]),Y(3.2),Math.max(0,x1-X(r[1])+2),3.6*sc);g.fillStyle='#455a64';g.fillRect(X(r[0])-3,Y(3.1),4,3.1*sc);g.fillRect(X(r[1]),Y(3.1),4,3.1*sc)}
  // stairs
  G.stairs.forEach((sx0,i)=>{if(vf!=i&&vf!=i+1)return;const a=X(sx0-.9),w=1.8*sc;g.fillStyle='#8d6e63';
   if(vf==i){for(let k=0;k<7;k++){g.fillRect(a+k*w/7,Y(.1+k*.42),w/7+1,(.1+k*.42)*sc)}g.fillStyle='#ffd54f';g.font='bold '+Math.max(10,sc*.3)+'px system-ui';g.textAlign='center';g.fillText('▲ FLOOR '+(i+2),X(sx0),Y(3.25))}
@@ -2130,7 +2143,7 @@ function cabDraw(dt){const G=cabG(),L=G.L,Hp=cabH(),top=H-Hp,g=ctx,sc=Math.min(4
   g.font='bold '+Math.max(10,Math.round(sc*.27))+'px system-ui';g.textAlign='center';const lab=p.n+(p.seat=='pilot'?' · PILOT':p.seat=='fo'?' · F/O':'')+(p===ME?' (you)':''),ty=Y(p.seat=='fo'?2.45:sit?1.95:2.35);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(lab,px,ty);g.fillStyle=p===ME?'#ffd54f':'#fff';g.fillText(lab,px,ty)}
  g.restore();g.restore()}
 function cabTick(dt){const G=cabG();if(!G)return;
- if(ME.seat=='stand'){const v=(CAB.r-CAB.l)*(CAB.run?5.8:2.5);ME.vx+=(v-ME.vx)*Math.min(1,dt*10);ME.x=Math.max(1,Math.min((ME.fl|0)>0?G.door-.6:G.L-.9,ME.x+ME.vx*dt));if(Math.abs(ME.vx)>.15){ME.dir=ME.vx>0?1:-1;ME.ph+=Math.abs(ME.vx)*dt*3.4;ME.walk=1}else{ME.walk=0;ME.ph*=.9}}
+ if(ME.seat=='stand'){const v=(CAB.r-CAB.l)*(CAB.run?5.8:2.5);ME.vx+=(v-ME.vx)*Math.min(1,dt*10);{const fr=G.fr[ME.fl|0]||[0,G.L];ME.x=Math.max(Math.max(1,fr[0]+.5),Math.min((ME.fl|0)>0?fr[1]-.4:G.L-.9,ME.x+ME.vx*dt))}if(Math.abs(ME.vx)>.15){ME.dir=ME.vx>0?1:-1;ME.ph+=Math.abs(ME.vx)*dt*3.4;ME.walk=1}else{ME.walk=0;ME.ph*=.9}}
  else{ME.vx=0;ME.walk=0;if(ME.seat=='pax'&&(CAB.l||CAB.r)){ME.seat='stand'}
   if(ME.seat=='pilot'||ME.seat=='fo')ME.x=seatX(ME,G)}
  ME.sx=ME.x;for(const p of PL.values())if(p!==ME)p.sx+=(p.x-p.sx)*Math.min(1,dt*10)}
