@@ -140,3 +140,5 @@
 84. Updates log text: changed the example quest in the v1.0.65 entry (text only, no game change).
 
 85. Automatic updates: in the menu the game checks for a newer version by itself and reloads once to update (no button press needed).
+
+86. The Show stats button was moved up so it does not cover the walking arrows.
