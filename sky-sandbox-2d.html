@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.69 · 2026-12-20 19:10 UTC</span>
+<span id="ver">v1.0.70 · 2026-12-20 20:15 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -652,8 +652,10 @@ function dmgPart(q,amt,side){q.dm=(q.dm||0)+amt;if(q.dm<1)return false;q.dm=0;co
  if(fr>.5){q.fr=.5;q.ds=side;spawnFrag(q,.5,side)}else if(fr>.25){q.fr=.25;spawnFrag(q,.25,q.ds==null?side:q.ds)}else{lose([q],6);return true}
  restat();sim.shake=Math.max(sim.shake,.4);return true}
 function snapTail(){const xs=sim.live.map(q=>q.x),mn=Math.min(...xs),mx=Math.max(...xs),cut=mn+Math.max(2,(mx-mn)*.22),ch=sim.live.filter(q=>q.x<=cut&&q.t!='wheel'&&q.t!='gear');if(ch.length<2||ch.length>sim.live.length*.5)return;note('THE TAIL BROKE OFF!');sim.shake=1;for(let i=0;i<40;i++){const px=sim.x-(sim.s.cx-mn)*Math.cos(sim.th);P_('spark',px,gh(px)+.1,(rnd()-.5)*20,2+rnd()*12,.5+rnd()*.8,.07,.07,-9.8,.2)}lose(ch,10)}
-function brkStart(v){const tailFirst=sim.th>.35,list=[...sim.live].sort((a,b)=>tailFirst?a.x-b.x:b.x-a.x),f=sim.fuel/Math.max(1,sim.s.fuel),hd=Math.abs(sim.vy);
- sim.brk={list,i:0,n:list.length,acc:0,dur:Math.min(.9,.25+list.length*.02),big:(f>.08||sim.live.some(q=>q.fire))&&(v>26||hd>10),f,t:0};const q0=list[0],w=wp(q0,Math.sin(sim.th),Math.cos(sim.th));boom(w.x,w.y,.5);note(tailFirst?'TAIL FIRST!':'NOSE FIRST!')}
+function brkStart(v){const sn=Math.sin(sim.th),cs=Math.cos(sim.th),all=sim.live;let q0=all[0],lo=1e9;for(const q of all){const w=wp(q,sn,cs);if(w.y<lo){lo=w.y;q0=q}}
+ const hd=Math.abs(sim.vy),R=2+v*.18+Math.max(0,hd-10)*.2,dist=q=>Math.hypot(q.x-q0.x,(q.y-q0.y)*.6),list=all.filter(q=>dist(q)<=R).sort((a,b)=>dist(a)-dist(b)),f=sim.fuel/Math.max(1,sim.s.fuel);
+ for(const q of all)if(!list.includes(q)){const d=dist(q);if(d<R*1.5)q.dm=Math.min(.9,(q.dm||0)+.5+rnd()*.4)}
+ sim.wk=list.length<all.length;sim.brk={list,i:0,n:list.length,acc:0,dur:Math.min(.9,.25+list.length*.02),big:(f>.08||all.some(q=>q.fire))&&(v>26||hd>10),f,t:0};const w=wp(q0,sn,cs);boom(w.x,w.y,.5);note(q0.x<sim.s.cx-1?'TAIL FIRST!':q0.x>sim.s.cx+1?'NOSE FIRST!':'BELLY FIRST!')}
 function breakOne(q){q.gone=1;const sn=Math.sin(sim.th),cs=Math.cos(sim.th),w=wp(q,sn,cs);w.y=Math.max(w.y,gh(w.x)+.7);const B=sim.brk,k=2+Math.min(Math.hypot(sim.vx,sim.vy),70)*.12,r=rnd(),mk=(fq,side,dvx,dvy)=>sim.deb.push({t:q.t,v:q.v,txt:q.txt,c:q.c,x:w.x+Math.cos(side*1.57)*.2,y:w.y+Math.sin(side*1.57)*.2,vx:sim.vx*.8+(rnd()-.5)*k+dvx,vy:2+rnd()*k+dvy,a:sim.th,w:(rnd()-.5)*k*1.4,fire:rnd()<.2+.5*(B?B.f:0),fq,ds:side});
  if(r<.35){mk(.5,0,3,0);mk(.5,2,-3,1)}else if(r<.55){for(let s2=0;s2<4;s2++)mk(.25,s2,Math.cos(s2*1.57)*3,Math.abs(Math.sin(s2*1.57))*2)}else mk(0,0,0,0);
  puff(w.x,w.y,6);if(q.t=='tank'&&B&&B.big){addScorch(w.x,3+B.f*5,1.5);boom(w.x,w.y,.5+B.f*.8);sim.shake=1;try{sfx.thunk()}catch(e){}}else if(isEng(q.t)){for(let i=0;i<12;i++)P_('fire',w.x,w.y,(rnd()-.5)*8,rnd()*8,.7+rnd()*.8,1,.3,3,1.2)}}
@@ -741,17 +743,17 @@ function drawDebris(){const X=x=>W/2+(x-camx)*Z,Y=y=>(H-130)*.58-(y-camy)*Z;
  GS.p=0;GS.c=0;GS.bay=-.5;GS.d=1;GS.wf=GS.wb=GS.pyl=0;GS.f=GS.s=GS.a=0;
  for(const d of sim.deb){ctx.save();ctx.translate(X(d.x),Y(d.y));ctx.rotate(-d.a);ctx.scale(Z,Z);{const L0=LV;if(d.c)LV=[d.c[0]||L0[0],d.c[1]||L0[1]];if(d.fq)keepClip(ctx,d.fq,d.ds||0);dp(ctx,d.t,0,0,1,1,{v:d.v,txt:d.txt});LV=L0}ctx.restore()}
  drawPt(X,Y)}
-function drawSim(){window.RAN=sim.rot||0;window.RSP=Math.min(1,(sim.rw||0)/30);LV=lvOf(sim.p.c);GS.p=sim.gp;GS.c=Math.max(-.3,Math.min(1.4,(sim.sus||0)/.5));GD=sim.dop;GS.r=sim.wr||0;GS.f=sim.fa||0;GS.s=sim.sa||0;GS.a=sim.gb||0;GS.t=sim.gnd?Math.max(-.3,Math.min(.3,sim.th)):0;if((sim.scorch&&sim.scorch.length)||sim.deb.length||sim.pt.length||sim.birds.length||sim.boats.length||sim.run.length||sim.ej)drawDebris();if(sim.crash>0&&!sim.brk)return;const s=sim.s;ctx.save();ctx.translate(W/2+(sim.x-camx)*Z,(H-130)*.58-(sim.y-camy)*Z+(sim.sus||0)*Z);ctx.rotate(-sim.th);
+function drawSim(){window.RAN=sim.rot||0;window.RSP=Math.min(1,(sim.rw||0)/30);LV=lvOf(sim.p.c);GS.p=sim.gp;GS.c=Math.max(-.3,Math.min(1.4,(sim.sus||0)/.5));GD=sim.dop;GS.r=sim.wr||0;GS.f=sim.fa||0;GS.s=sim.sa||0;GS.a=sim.gb||0;GS.t=sim.gnd?Math.max(-.3,Math.min(.3,sim.th)):0;if((sim.scorch&&sim.scorch.length)||sim.deb.length||sim.pt.length||sim.birds.length||sim.boats.length||sim.run.length||sim.ej)drawDebris();if(sim.crash>0&&!sim.brk&&!sim.wk)return;const s=sim.s;ctx.save();ctx.translate(W/2+(sim.x-camx)*Z,(H-130)*.58-(sim.y-camy)*Z+(sim.sus||0)*Z);ctx.rotate(-sim.th);
  if(sim.flip){const m=ctx.getTransform().transformPoint(new DOMPoint(0,0));ctx.restore();flipPlane(m);drawPick();return}
  if(MIR){ctx.rotate(2*sim.th);ctx.scale(-1,1);WS=-1}
- if(sim.crash>0&&!sim.brk){ctx.globalAlpha=.6}
- DR(ctx,sim.brk?sim.live.filter(q=>!q.gone):sim.live,s.cx,s.cy,Z,sim.fuel>0&&sim.on?sim.ep:0,sim.t*40);GS.f=GS.s=GS.a=0;
+ if(sim.crash>0&&!sim.brk&&!sim.wk){ctx.globalAlpha=.6}
+ DR(ctx,(sim.brk||sim.wk)?sim.live.filter(q=>!q.gone):sim.live,s.cx,s.cy,Z,sim.fuel>0&&sim.on?sim.ep:0,sim.t*40);GS.f=GS.s=GS.a=0;
  if((sim.sbI||0)>.03||(sim.sbC||0)>.03){const I=sim.sbI||0,C=sim.sbC||0,T=sim.t;ctx.save();ctx.globalCompositeOperation='source-over';
   if(I>.03){const g=ctx.createRadialGradient(-Z*1.5,0,Z*.5,-Z*1.5,0,Z*8);g.addColorStop(0,`rgba(255,255,255,${.75*I})`);g.addColorStop(.55,`rgba(235,245,255,${.4*I})`);g.addColorStop(1,'rgba(235,245,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(-Z*1.5,0,Z*8,Z*3.2,0,0,7);ctx.fill();ctx.strokeStyle=`rgba(255,255,255,${.7*I})`;ctx.lineWidth=Math.max(1.5,Z*.12);for(let k=0;k<3;k++){const x=-Z*(1+k*2.2)-((T*3)%1)*Z*.6;ctx.beginPath();ctx.ellipse(x,0,Z*.7,Z*(1.4+k*.5),0,0,7);ctx.stroke()}}
   if(C>.03){ctx.strokeStyle=`rgba(255,255,255,${.8*C})`;ctx.lineWidth=Math.max(1.5,Z*.1);ctx.beginPath();ctx.moveTo(Z*4,0);ctx.lineTo(-Z*(14+(1-C)*10),-Z*(5+(1-C)*4));ctx.moveTo(Z*4,0);ctx.lineTo(-Z*(14+(1-C)*10),Z*(5+(1-C)*4));ctx.stroke()}
   ctx.restore()}
  WS=1;ctx.restore();drawPick();
- if(sim.crash>0&&!sim.brk){ctx.fillStyle='rgba(255,120,0,.8)';const X=W/2+(sim.x-camx)*Z,Y=(H-130)*.58-(sim.y-camy)*Z;ctx.beginPath();ctx.arc(X,Y,(1.8-sim.crash)*30*Z/6,0,7);ctx.fill()}}
+ if(sim.crash>0&&!sim.brk&&!sim.wk){ctx.fillStyle='rgba(255,120,0,.8)';const X=W/2+(sim.x-camx)*Z,Y=(H-130)*.58-(sim.y-camy)*Z;ctx.beginPath();ctx.arc(X,Y,(1.8-sim.crash)*30*Z/6,0,7);ctx.fill()}}
 const VT=$('ver').textContent.replace(' UTC','').split(' · ');
 function hud(){const s=sim.s,v=Math.hypot(sim.vx,sim.vy);
  $('info').innerHTML=`${sim.p.name.replace(/</g,'')}<br>SPD ${(v*3.6).toFixed(0)} km/h<br>ALT ${Math.max(0,sim.y-sim.hg-gh(sim.x)).toFixed(0)} m<br>PITCH ${(sim.th*57.3).toFixed(0)}°<br>THR ${(sim.thr*100).toFixed(0)}%<br>FUEL ${(sim.fuel/s.fuel*100|0)}%<br>FLAPS ${sim.fl}${sim.sp?' · SPOILERS':''}${K.br?' · BRAKES':''}`+(sim.ev&&(sim.ev.started||sim.ev.dang)?'<br>PEOPLE OUT '+sim.ev.saved+'/'+sim.ev.pax:'')+`<br><span style="font-size:11px;opacity:.9">${VT[0]}<br>${VT[1].slice(5)}</span>`+(sim.stall?'<br><span style="color:#ff5252">STALL</span>':'');
@@ -2399,6 +2401,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.70',d:'20 Dec 2026',t:'Only the hit parts break',b:['In a crash, only the parts near the point of impact break. If you hit the ground with the tail, the tail breaks and the front can survive.','The faster you hit, the more of the plane breaks. A very fast nose dive can still destroy everything.','Parts next to the broken area turn dark and cracked.']},
  {v:'v1.0.69',d:'20 Dec 2026',t:'Realistic crashes',b:['Planes now break apart one part at a time, from the cockpit to the tail, and it happens fast when you hit the ground hard.','Parts can get damaged: they turn dark and cracked, then break to half and then a quarter. A very hard tail strike can snap the whole tail off.','Hard landings and falls with no throttle now really hurt. There are bigger explosions, flying pieces and thick black smoke.','Crashes leave a burnt black patch on the ground. It goes away on your next flight.','The mini map plane now turns all the way round, so it points down when you dive straight down.']},
  {v:'v1.0.68',d:'20 Dec 2026',t:'Show stats button moved',b:['The Show stats button now sits higher, so it no longer covers the walking arrows after a landing or crash.']},
  {v:'v1.0.67',d:'20 Dec 2026',t:'Automatic updates',b:['The game now checks for a newer version by itself and updates itself. No button press needed.','It checks when the page opens, when you come back to the page, and every 3 minutes while you are in the menu. It never checks during a flight.','The "Check for latest update" button is still there if you want to use it.']},
