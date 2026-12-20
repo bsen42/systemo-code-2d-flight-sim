@@ -8,3 +8,4 @@
 - Yeni `const/let` eklerken yükleme sırasına (TDZ) dikkat et.
 - Ölü kod (`gen/parO/drawPar/openDesigner/...`) kullanıcı isteğiyle silinmiş özellik; yeniden bağlama.
 - **Sürüm:** sürüm `v1.x.Y` (`#ver` etiketi). Her yayında `bash tools/bump.sh` çalıştır (Y artar, tarih/saat güncellenir). **x'i asla kendin artırma**, sadece kullanıcı isterse.
+- **Güncelleme günlüğü:** her yayında `window.UPDATES` dizisinin başına (sky-sandbox-2d.html sonu) yeni sürüm bloğu ekle (İngilizce, sade).
