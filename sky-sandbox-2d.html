@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.63 · 2026-12-20 15:30 UTC</span>
+<span id="ver">v1.0.64 · 2026-12-20 15:36 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -1855,8 +1855,8 @@ function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r*3);g.addCo
 
 /* ---------- mini map ---------- */
 {const cv2=document.createElement('canvas');cv2.id='mmap';cv2.width=240;cv2.height=120;document.body.appendChild(cv2);
- const st2=document.createElement('style');st2.textContent='#mmap{position:fixed;right:8px;bottom:152px;z-index:40;width:120px;height:60px;background:rgba(10,20,40,.55);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;align-self:center;cursor:pointer}#mmap.big{width:180px;height:90px}body.insm #mmap{display:none}body.cabs #mmap{bottom:236px}';document.head.appendChild(st2);
- let zi=0;const ZS=[3000,9000,MAPLEN/2];cv2.onclick=()=>{zi=(zi+1)%3;cv2.classList.toggle('big',zi>0)};
+ const st2=document.createElement('style');st2.textContent='#mmap,#dayclk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#mmap{position:fixed;right:8px;bottom:152px;z-index:40;width:120px;height:60px;background:rgba(10,20,40,.55);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;align-self:center;cursor:pointer}#mmap.big{width:180px;height:90px}body.insm #mmap{display:none}body.cabs #mmap{bottom:236px}';document.head.appendChild(st2);
+ let zi=0;const ZS=[3000,9000,MAPLEN/2];cv2.onclick=()=>{zi=(zi+1)%3;cv2.classList.toggle('big',zi>0)};cv2.addEventListener('contextmenu',e=>e.preventDefault());cv2.addEventListener('touchstart',e=>{e.preventDefault();zi=(zi+1)%3;cv2.classList.toggle('big',zi>0)},{passive:false});cv2.onclick=e=>e.preventDefault();
  const g=cv2.getContext('2d');
  setInterval(()=>{if(typeof sim=='undefined'||!sim||mode!='fly'){cv2.style.display='none';return}if(false)return;cv2.style.display=(mode=='fly'&&sim&&!(window.INS&&INS.on)&&!$('hud').classList.contains('hidden'))?'':'none';if(cv2.style.display)return;const W2=240,H2=120,half=ZS[zi],cx=zi==2?MAPLEN/2:sim.x;g.clearRect(0,0,W2,H2);
   const X=x=>W2/2+(x-cx)/half*(W2/2);let mx=60;for(let x=cx-half;x<=cx+half;x+=half/60)mx=Math.max(mx,gh(x));mx=Math.max(mx,sim.y-sim.hg+20);const Y=h=>H2-6-h/mx*(H2-16);
@@ -2292,6 +2292,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.64',d:'20 Dec 2026',t:'Mini map fix',b:['The mini map and the clock can no longer be selected on phones. A tap only zooms the map.']},
  {v:'v1.0.63',d:'20 Dec 2026',t:'Updates log',b:['New Updates log in the main menu. It shows what changed in every update, with the latest ones in detail.']},
  {v:'v1.0.62',d:'20 Dec 2026',t:'Big update: stairs, mini map, boarding guide and new sounds',b:[
   'New mini map at the bottom right. Tap it to zoom in and out. In the cabin it moves up so it never covers the controls.',

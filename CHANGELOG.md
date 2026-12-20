@@ -128,3 +128,5 @@
 76. New sounds: different engine types sound different (piston, radial, turboprop, jet, afterburner, fan), plus more realistic flap, spoiler and landing gear sounds.
 
 77. Added an Updates log to the main menu (latest updates in detail, older ones short).
+
+78. The mini map and the clock cannot be selected or long-pressed on phones any more.
