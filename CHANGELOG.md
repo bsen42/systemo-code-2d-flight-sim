@@ -126,3 +126,5 @@
 74. Planes with an upper deck (like the 747) or very tall bodies now have floors with stairs you can walk up and down (also works online).
 75. Boarding start: a step-by-step guide with arrows (check-in, security, gate). The airport exit stays locked every time until you have boarded. Planes with no engine (gliders) skip the checklist after boarding.
 76. New sounds: different engine types sound different (piston, radial, turboprop, jet, afterburner, fan), plus more realistic flap, spoiler and landing gear sounds.
+
+77. Added an Updates log to the main menu (latest updates in detail, older ones short).
