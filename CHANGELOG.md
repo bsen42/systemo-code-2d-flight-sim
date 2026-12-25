@@ -160,3 +160,5 @@
 94. Fixed the in-flight ADMIN button that stayed hidden.
 
 95. Admin messages must now be signed with the owner key (public key added to the game).
+
+96. Disabled text selection on the whole page (inputs and the ID code can still be selected).
