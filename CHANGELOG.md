@@ -152,3 +152,5 @@
 90. Player ID (UUID) in Settings, plus an admin panel (announcements, player commands, own powers, give admin with chosen powers) reachable from the menu, Settings and in flight.
 
 91. Admin protection key is created automatically on the owner device; simpler wording and a Copy lock text button.
+
+92. Owner admin ID changed to the new one (old one removed).

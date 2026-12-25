@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.73 · 2026-12-25 13:09 UTC</span>
+<span id="ver">v1.0.74 · 2026-12-25 13:12 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.74',d:'25 Dec 2026',t:'Admin owner updated',b:['The game owner ID was changed to a new one.']},
  {v:'v1.0.73',d:'25 Dec 2026',t:'Simpler admin protection',b:['The admin lock is now made for you automatically. In Give admin, just tap Copy lock text.']},
  {v:'v1.0.72',d:'25 Dec 2026',t:'Your ID and admin tools',b:['Settings now shows your own ID code with a Copy button.','Game admins get an Admin panel, in the menu, in Settings and while flying.','Admins can send announcements to everyone playing, use commands on players (invincible, refuel, repair, gravity and more), and give other players limited admin powers.']},
  {v:'v1.0.71',d:'25 Dec 2026',t:'Evacuate and eject after a crash',b:['If a door survives a crash, you can now open doors and press EVACUATE. Passengers get out through the doors that are left.','If the cockpit survives, you can press EJECT. If the cockpit broke off, it tells you.','Passengers sitting in the broken part are lost.']},
@@ -2461,7 +2462,7 @@ window.UPDATES_OLD=['v1.0.56: Play online with a room code, walk inside your pla
 
 /* ===================== ADMIN PANEL ===================== */
 (()=>{
-const OWNER='75b0bd44-197f-451e-ad71-bab83dbad567',PUB=null,HUB='sky2d-hub-v1';
+const OWNER='17e0f2b1-d1ae-4235-88c0-feba30b79ad8',PUB=null,HUB='sky2d-hub-v1';
 const CMDS=[['inv','🛡 Invincible','tog'],['refuel','⛽ Refuel','act'],['repair','🔧 Repair plane','act'],['gravity','🌍 Gravity','num'],['up','⬆ Up 500 m','act'],['boost','🚀 Speed boost','act'],['freeze','🧊 Freeze in air','tog'],['msg','💬 Private message','txt']];
 const POW=[['announce','📢 Global announcement'],['players','👥 Use commands on other players'],...CMDS.map(c=>[c[0],c[1]])];
 const ALL=POW.map(p=>p[0]);
