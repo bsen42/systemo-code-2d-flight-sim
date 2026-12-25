@@ -164,3 +164,5 @@
 96. Disabled text selection on the whole page (inputs and the ID code can still be selected).
 
 97. Space: space map when flying above 8000 m (planets, star systems, galaxies, universes), warp animation, 14 worlds with their own gravity/air/ground/sky colours, plus an admin-only Space teleport section (new power "space").
+
+98. Version label set to v1.0.74 on request; updates log entries above v1.0.73 removed and v1.0.73 now describes the Space update. Every planet has its own map (Map editor world picker), start-planet choice in the menu, real Zero-G, coloured mini map, walking-pad menu bug fixed.

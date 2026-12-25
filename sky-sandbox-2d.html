@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.79 · 2026-12-25 15:20 UTC</span>
+<span id="ver">v1.0.74 · 2026-12-25 15:42 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -533,14 +533,14 @@ function step0(dt){const s=sim.s;sim.t+=dt;flipStep(dt);qTick(dt);ejStep(dt);if(
  if(sim.crash>0){fx(dt);brkStep(dt);if(sim.wk&&!sim.brk)wreckStep(dt);sim.rt=(sim.rt||0)+dt;if(sim.rt>(sim.brk?9:2.6)&&!sim.brk&&!sim.st.shown)offerResults('crash',sim.why);return}
  {const gs=sim.live.filter(q=>q.t=='gear');if(gs.length){for(const q of gs){if(q.gp==null)q.gp=sim.gp;if(!q.jam)q.gp+=Math.sign(sim.gu-q.gp)*Math.min(Math.abs(sim.gu-q.gp),dt*.5)}sim.gp=gs.reduce((a,q)=>a+q.gp,0)/gs.length}else sim.gp+=Math.sign(sim.gu-sim.gp)*Math.min(Math.abs(sim.gu-sim.gp),dt*.5)}{const ds=sim.live.filter(q=>q.t=='door');for(const q of ds){if(q.dp==null){q.dp=sim.dop;q.dg=sim.dg;q.sl=0}q.dp+=Math.sign(q.dg-q.dp)*Math.min(Math.abs(q.dg-q.dp),dt*1.5);const ok=q.dp>.9&&Math.hypot(sim.vx,sim.vy)<4&&(sim.gnd||sim.af||sim.gl>0)&&(q.v||0)<2?1:0;q.sl+=Math.sign(ok-q.sl)*Math.min(Math.abs(ok-q.sl),dt*1.2)}sim.dop=ds.length?ds.reduce((a,q)=>a+q.dp,0)/ds.length:0;evacStep(dt)}sim.comp=Math.max(sim.gnd?.3:0,sim.comp-dt*1.2);sim.fa+=Math.sign(sim.fl/3-sim.fa)*Math.min(Math.abs(sim.fl/3-sim.fa),dt*.9);sim.sa+=Math.sign(sim.sp-sim.sa)*Math.min(Math.abs(sim.sp-sim.sa),dt*3);sim.ws=sim.gnd?sim.vx/.3:(sim.ws||0)*Math.max(0,1-dt*.6);sim.wr=(sim.wr||0)+sim.ws*dt;sim.ga=(sim.ga||0)+((sim.y-sim.hg-gh(sim.x)>1.5?1:0)-(sim.ga||0))*Math.min(1,dt*2.5);sim.gl=Math.max(0,(sim.gl||0)-dt);sim.susv=(sim.susv||0)+(-45*(sim.sus||0)-13.5*(sim.susv||0))*dt;sim.sus=Math.max(-.15,Math.min(.7,(sim.sus||0)+sim.susv*dt));sim.gb=(sim.gb||0)+((sim.y-sim.hg-gh(sim.x)>4?1:0)-(sim.gb||0))*Math.min(1,dt*3);sim.gnd=0;fx(dt);const ahd=gh(sim.x+sim.vx*7);sim.ter=sim.vx>8&&sim.y-sim.hg-gh(sim.x)>3&&ahd>gh(sim.x)+8&&sim.y+sim.vy*5-sim.hg-ahd<30;let el=sim.al?autoEl(dt):sim.ap?apEl(dt):(K.up||K.down||!MP)?K.up-K.down:mpEl();sim.thr=Math.max(0,Math.min(1,sim.thr+(K.tu-K.td)*dt*1.2));
  const em=sim.em,eng0=sim.live.filter(q=>isEng(q.t));em.fire=eng0.some(q=>q.fire)?1:0;em.dead=eng0.filter(q=>q.dead).length;sim.ep+=(sim.thr-sim.ep)*Math.min(1,dt*(sim.thr>sim.ep?.9:1.6));for(const q of eng0)if(q.fire){q.ft=(q.ft||0)+dt;if(q.ft>14)lose([q],10)}
- const rho=Math.exp(-sim.y/9000)*(window.WAIR==null?1:window.WAIR),wx=em.turb?Math.sin(sim.t*.9)*6+Math.sin(sim.t*2.3)*4:0,wy=em.turb?Math.sin(sim.t*1.7)*5+Math.sin(sim.t*4.1)*3:0,vx=sim.vx-wx,vy=sim.vy-wy,v2=vx*vx+vy*vy,v=Math.sqrt(v2);
+ const rho=(window.ZG?1:Math.exp(-sim.y/9000))*(window.WAIR==null?1:window.WAIR),wx=em.turb?Math.sin(sim.t*.9)*6+Math.sin(sim.t*2.3)*4:0,wy=em.turb?Math.sin(sim.t*1.7)*5+Math.sin(sim.t*4.1)*3:0,vx=sim.vx-wx,vy=sim.vy-wy,v2=vx*vx+vy*vy,v=Math.sqrt(v2);
  let aoa=0;if(v>1){aoa=sim.th-Math.atan2(vy,vx);while(aoa>Math.PI)aoa-=2*Math.PI;while(aoa<-Math.PI)aoa+=2*Math.PI}
  const aa=Math.abs(aoa),sg=Math.sign(aoa);
  const sE=s.sa+sim.fa*.09,CL=aa<sE?s.a*aoa:sg*Math.max(.4,s.a*sE*(1-(aa-sE)*1.5));
- sim.stall=!s.heli&&aa>sE&&v>8;
+ sim.stall=!s.heli&&aa>sE&&v>8&&!window.ZG;
  {{const t=v<SB?Math.exp(-Math.pow((v-SB)/(.07*SB),2)):Math.exp(-Math.pow((v-SB)/(.025*SB),2));sim.sbI=(sim.sbI||0)+(t-(sim.sbI||0))*Math.min(1,dt*5);sim.sbC=Math.max(0,(sim.sbC||0)-dt*.4)}if(v>SB&&!sim.sb){sim.sb=1;sim.sbC=1;sim.shake=Math.max(sim.shake||0,.7);note('SOUND BARRIER BROKEN! BOOM!');P_('flash',sim.x,sim.y,0,0,.5,4,26,0,0);P_('ring',sim.x,sim.y,0,0,1.4,2,60,0,0);P_('ring',sim.x,sim.y,0,0,1.8,1,90,0,0)}else if(v<SB-8&&sim.sb)sim.sb=0;if(v>SB*.93&&v<SB*1.06){sim.sbT=(sim.sbT||0)-dt;if(sim.sbT<=0){sim.sbT=.12;P_('ring',sim.x+3,sim.y,0,0,.5,1,5,0,0)}}}
  if(sim.stall)sim.shake=Math.max(sim.shake,.15);
- const lift=v2*rho*.05*s.S*(CL+.12+sim.fl*.3)*(em.wing?.55:1)*(1-.65*sim.sp)*(1+Math.max(0,1-(sim.y-sim.hg-gh(sim.x))/6)*.15)*(sim.gl>0&&sim.ep<.35&&el<.05&&sim.vy<=.5?.4:1)*(v<1?0:1),drag=v2*rho*(.003*(s.N+(1-sim.gp)*3+sim.dop*2)+s.S*(sim.fl*.012+sim.sp*.035)+s.ki*s.S*CL*CL+(sim.stall?.01*s.S:0))*(1+Math.pow(Math.max(0,(v-200)/60),2)*.8)*(1+1.1*Math.exp(-Math.pow((v-SB)/22,2)))*(1-SLK*(s.AJ||0)*Math.max(0,Math.min(1,(v-90)/120)));
+ const lift=v2*rho*.05*s.S*(CL+.12+sim.fl*.3)*(em.wing?.55:1)*(1-.65*sim.sp)*(1+Math.max(0,1-(sim.y-sim.hg-gh(sim.x))/6)*.15)*(sim.gl>0&&sim.ep<.35&&el<.05&&sim.vy<=.5?.4:1)*(v<1?0:1)*(window.ZG?0:1),drag=v2*rho*(.003*(s.N+(1-sim.gp)*3+sim.dop*2)+s.S*(sim.fl*.012+sim.sp*.035)+s.ki*s.S*CL*CL+(sim.stall?.01*s.S:0))*(1+Math.pow(Math.max(0,(v-200)/60),2)*.8)*(1+1.1*Math.exp(-Math.pow((v-SB)/22,2)))*(1-SLK*(s.AJ||0)*Math.max(0,Math.min(1,(v-90)/120)))*(window.ZG?0:1);
  const pe=Math.max(.4,1-v/300);let thS=0;for(const q of eng0){const z=ENGT[q.t][0]*[.7,1,1.5][q.v==null?1:q.v];thS+=z*(q.t=='shaft'?0:1)*(q.dead?0:1)*(q.fire?.55:1)*(PROPT.includes(q.t)?pe:1)*(q.t=='ajet'?1+AFT*Math.max(0,Math.min(1,(sim.ep-.8)/.2)):1)}
  const th=(sim.fuel>0&&sim.on?1:0)*sim.ep*thS*(.4+.6*rho);let Fx=th*Math.cos(sim.th),Fy=th*Math.sin(sim.th);
  if(s.heli){const rt=sim.live.filter(q=>q.t=='rotor');if(rt.length){let hp=0;for(const q of eng0)if(q.t=='shaft')hp+=ENGT.shaft[0]*[.7,1,1.5][q.v==null?1:q.v]*(q.dead?0:1)*(q.fire?.55:1);const hk=rt.reduce((a,q)=>a+[.9,1.15,1.4][q.v==null?1:q.v],0)/rt.length,HL=(sim.fuel>0&&sim.on?1:0)*sim.ep*hp*hk*(.4+.6*rho);Fx+=-HL*Math.sin(sim.th);Fy+=HL*Math.cos(sim.th)}}
@@ -1909,7 +1909,7 @@ function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r*3);g.addCo
  const g=cv2.getContext('2d');
  setInterval(()=>{if(typeof sim=='undefined'||!sim||mode!='fly'){cv2.style.display='none';return}if(false)return;cv2.style.display=(mode=='fly'&&sim&&!(window.INS&&INS.on)&&!$('hud').classList.contains('hidden'))?'':'none';if(cv2.style.display)return;const W2=240,H2=120,half=ZS[zi],cx=zi==2?MAPLEN/2:sim.x;g.clearRect(0,0,W2,H2);
   const X=x=>W2/2+(x-cx)/half*(W2/2);let mx=60;for(let x=cx-half;x<=cx+half;x+=half/60)mx=Math.max(mx,gh(x));mx=Math.max(mx,sim.y-sim.hg+20);const Y=h=>H2-6-h/mx*(H2-16);
-  g.beginPath();g.moveTo(0,H2);for(let i=0;i<=120;i++){const x=cx-half+i/120*2*half;g.lineTo(X(x),isWater(x)?Y(0):Y(gh(x)))}g.lineTo(W2,H2);g.closePath();g.fillStyle='#4f7a3a';g.fill();
+  g.beginPath();g.moveTo(0,H2);for(let i=0;i<=120;i++){const x=cx-half+i/120*2*half;g.lineTo(X(x),isWater(x)?Y(0):Y(gh(x)))}g.lineTo(W2,H2);g.closePath();g.fillStyle=window.GCOL||'#4f7a3a';g.fill();
   g.fillStyle='#2f6fb0';for(let i=0;i<120;i++){const x=cx-half+i/120*2*half;if(isWater(x))g.fillRect(X(x),Y(0),2.2,6)}
   for(const r of MAP.rw){const a=X(r.x),b=X(r.x+Math.max(r.len,half/40));if(b<0||a>W2)continue;g.fillStyle=r.hp?'#ffb703':r.ap?'#ffffff':'#d0d0d0';g.fillRect(a,Y(r.e)-3,Math.max(3,b-a),3)}
   const px=X(sim.x),py=Y(Math.max(0,sim.y-sim.hg));g.save();g.translate(px,py);g.rotate(-sim.th);g.fillStyle='#ff5252';g.beginPath();g.moveTo(8,0);g.lineTo(-6,-4.5);g.lineTo(-6,4.5);g.closePath();g.fill();g.restore();
@@ -2402,13 +2402,8 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
- {v:'v1.0.79',d:'25 Dec 2026',t:'Space!',b:['Fly up to 8,000 m and the sky turns to space. A glowing SPACE MAP button appears.','In the Space map you pick where to go: planets of the Solar System, other star systems, galaxies and even other universes. Zoom out to a bigger layer, tap where you want to go, then travel.','Travelling plays a big warp animation and starts a flight on the new world.','Every world has its own gravity, thickness of air, ground colour, sky and clouds. The Moon is light, Jupiter is heavy, the Mirror Universe has inverted colours.','Admins also get a Space teleport section in the Admin panel to jump anywhere from anywhere.']},
- {v:'v1.0.78',d:'25 Dec 2026',t:'No more text selecting',b:['Text on the screen can no longer be selected by accident on phones (the Copy / Translate pop-up).']},
- {v:'v1.0.77',d:'25 Dec 2026',t:'Admin tools are locked',b:['Admin messages are now signed, so only the real owner can send announcements and commands to other players.']},
- {v:'v1.0.76',d:'25 Dec 2026',t:'Admin button in flight',b:['The purple ADMIN button now shows while you fly, if you are an admin.']},
- {v:'v1.0.75',d:'25 Dec 2026',t:'Announcement typing fix',b:['When you write an announcement, the game no longer reacts to the keys you type (letters, space and so on).']},
- {v:'v1.0.74',d:'25 Dec 2026',t:'Admin owner updated',b:['The game owner ID was changed to a new one.']},
- {v:'v1.0.73',d:'25 Dec 2026',t:'Simpler admin protection',b:['The admin lock is now made for you automatically. In Give admin, just tap Copy lock text.']},
+ {v:'v1.0.74',d:'25 Dec 2026',t:'Every planet has its own map',b:['Every world now has its own terrain and runways. The Map editor has a row of worlds, so you can choose which map to edit.','In the menu you can pick: start on Earth, or continue on the planet you were on.','The Zero-G Universe has real zero gravity. With the engine off the plane keeps flying the way it was going.','The mini map now takes the colours of the planet you are on.','Fixed: the walking arrows no longer stay on screen in the menu after you end a flight outside the plane.']},
+ {v:'v1.0.73',d:'25 Dec 2026',t:'Space!',b:['Fly up to 8,000 m and the sky turns to space. A glowing SPACE MAP button appears.','In the Space map you pick where to go: planets of the Solar System, other star systems, galaxies and even other universes. Zoom out to a bigger layer, tap where you want to go, then travel.','Travelling plays a big warp animation and starts a flight on the new world.','Every world has its own gravity, thickness of air, ground colour, sky and clouds. The Moon is light, Jupiter is heavy, the Mirror Universe has inverted colours.','Admins also get a Space teleport section in the Admin panel to jump anywhere from anywhere.']},
  {v:'v1.0.72',d:'25 Dec 2026',t:'Your ID and admin tools',b:['Settings now shows your own ID code with a Copy button.','Game admins get an Admin panel, in the menu, in Settings and while flying.','Admins can send announcements to everyone playing, use commands on players (invincible, refuel, repair, gravity and more), and give other players limited admin powers.']},
  {v:'v1.0.71',d:'25 Dec 2026',t:'Evacuate and eject after a crash',b:['If a door survives a crash, you can now open doors and press EVACUATE. Passengers get out through the doors that are left.','If the cockpit survives, you can press EJECT. If the cockpit broke off, it tells you.','Passengers sitting in the broken part are lost.']},
  {v:'v1.0.70',d:'20 Dec 2026',t:'Only the hit parts break',b:['In a crash, only the parts near the point of impact break. If you hit the ground with the tail, the tail breaks and the front can survive.','The faster you hit, the more of the plane breaks. A very fast nose dive can still destroy everything.','Parts next to the broken area turn dark and cracked.']},
@@ -2588,7 +2583,7 @@ const WD=[
  {id:'candy',name:'Candy Universe',grp:'Universes',sys:'candyS',gal:'candyG',uni:'candy',g:.4,air:.5,col:['#ffb3e6','#3ad1ff'],em:'🍭',kind:'gen',c1:'#ff8fd8',c2:'#8ff0ff',tint:'rgba(255,120,220,.35)',stars:.2,bodies:[{k:'moon',x:.7,y:.2,r:50}],sun:1},
  {id:'heavy',name:'Heavy Universe',grp:'Universes',sys:'heavyS',gal:'heavyG',uni:'heavy',g:3,air:3,col:['#ff6b4a','#4a0a0a'],em:'🏋',kind:'gen',c1:'#2a0505',c2:'#c0391d',tint:'rgba(255,40,20,.45)',stars:.3,bodies:[],sun:1},
  {id:'mirror',name:'Mirror Universe',grp:'Universes',sys:'mirrorS',gal:'mirrorG',uni:'mirror',g:1,air:1,col:['#ffffff','#222222'],em:'🪞',kind:'gen',tint:'invert',stars:0,bodies:[]},
- {id:'zerog',name:'Zero-G Universe',grp:'Universes',sys:'zerogS',gal:'zerogG',uni:'zerog',g:.05,air:.12,col:['#9ff','#046'],em:'🫧',kind:'gen',c1:'#001a2c',c2:'#2fa8d8',tint:'rgba(0,220,255,.3)',stars:.9,bodies:[{k:'moon',x:.4,y:.3,r:28},{k:'moon',x:.8,y:.15,r:12}],sun:1}];
+ {id:'zerog',name:'Zero-G Universe',grp:'Universes',sys:'zerogS',gal:'zerogG',uni:'zerog',g:0,air:1,col:['#9ff','#046'],em:'🫧',kind:'gen',c1:'#001a2c',c2:'#2fa8d8',tint:'rgba(0,220,255,.3)',stars:.9,bodies:[{k:'moon',x:.4,y:.3,r:28},{k:'moon',x:.8,y:.15,r:12}],sun:1}];
 const WM={};WD.forEach(w=>WM[w.id]=w);
 const SYS={solar:{n:'SOLAR SYSTEM',gal:'milky',star:'#ffcf40',pl:['earth','moon','mars','venus','jupiter','saturn','neptune'],gp:[260,.9]},kepler:{n:'KEPLER-22',gal:'milky',star:'#ff9b54',pl:['kepler'],gp:[-300,-1.2]},androS:{n:'ANDRO SYSTEM',gal:'andromeda',star:'#c9a3ff',pl:['andro'],gp:[120,2]},whirlS:{n:'WHIRL SYSTEM',gal:'whirlpool',star:'#ff9fd0',pl:['whirl'],gp:[160,.5]},candyS:{n:'CANDY SYSTEM',gal:'candyG',star:'#ffd0f0',pl:['candy'],gp:[150,1]},heavyS:{n:'HEAVY SYSTEM',gal:'heavyG',star:'#ff8060',pl:['heavy'],gp:[150,1]},mirrorS:{n:'MIRROR SYSTEM',gal:'mirrorG',star:'#fff',pl:['mirror'],gp:[150,1]},zerogS:{n:'ZERO-G SYSTEM',gal:'zerogG',star:'#aff',pl:['zerog'],gp:[150,1]}};
 const GAL={milky:{n:'MILKY WAY',uni:'u0',pos:[0,0]},andromeda:{n:'ANDROMEDA',uni:'u0',pos:[760,-300]},whirlpool:{n:'WHIRLPOOL GALAXY',uni:'u0',pos:[-700,330]},candyG:{n:'CANDY GALAXY',uni:'candy',pos:[0,0]},heavyG:{n:'HEAVY GALAXY',uni:'heavy',pos:[0,0]},mirrorG:{n:'MIRROR GALAXY',uni:'mirror',pos:[0,0]},zerogG:{n:'ZERO-G GALAXY',uni:'zerog',pos:[0,0]}};
@@ -2601,7 +2596,7 @@ const sPos=sid=>pol(SYS[sid].gp[0],SYS[sid].gp[1]);
 let WORLD=null;window.WAIR=1;const cur0=()=>WORLD||WM.earth;
 const tag=document.createElement('div');tag.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:59;font:700 12px system-ui;color:#fff;background:rgba(40,10,80,.6);border:1px solid #fff6;border-radius:12px;padding:2px 10px;pointer-events:none;display:none';document.body.appendChild(tag);
 const GC={moon:['#8d8d96','rgba(0,0,0,0)'],mars:['#c1502e','rgba(255,190,150,.35)'],venus:['#b88a2e','rgba(255,230,140,.7)'],jupiter:['#a8764a','rgba(255,225,190,.7)'],saturn:['#c9b27a','rgba(255,240,200,.65)'],neptune:['#2a56c4','rgba(200,225,255,.6)'],kepler:['#1f9c7a','rgba(190,255,230,.7)'],andro:['#7e4fc4','rgba(230,200,255,.7)'],whirl:['#c2467f','rgba(255,205,230,.7)'],candy:['#ff8fd0','rgba(255,255,255,.95)'],heavy:['#7a1f12','rgba(90,30,20,.8)'],mirror:['#4caf50','rgba(255,255,255,.85)'],zerog:['#1fa0c8','rgba(200,250,255,.7)']};
-function applyWorld(w){WORLD=w.id=='earth'?null:w;G=9.8*w.g;window.WAIR=Math.max(.15,Math.pow(w.g,.6));if(w.id=='earth')window.WAIR=1;if(w.air>1.9)window.WAIR=Math.max(window.WAIR,w.air*.6);const gc=GC[w.id];window.GCOL=gc?gc[0]:null;window.CCOL=gc?gc[1]:null;tag.textContent=w.em+' '+w.name+' · '+w.g+' g';tag.style.display=WORLD?'block':'none'}
+function applyWorld(w){WORLD=w.id=='earth'?null:w;G=9.8*w.g;window.WAIR=Math.max(.15,Math.pow(w.g,.6));if(w.id=='earth')window.WAIR=1;window.ZG=w.id=='zerog';if(window.ZG)window.WAIR=1;if(w.air>1.9)window.WAIR=Math.max(window.WAIR,w.air*.6);const gc=GC[w.id];window.GCOL=gc?gc[0]:null;window.CCOL=gc?gc[1]:null;tag.textContent=w.em+' '+w.name+' · '+w.g+' g';tag.style.display=WORLD?'block':'none';{const m=document.getElementById('mmap');if(m){m.style.background=w.c1?'linear-gradient('+w.c1+','+w.c2+')':'';m.style.filter=w.id=='mirror'?'invert(1)':''}}if(window.__onApplied)__onApplied(w)}
 // ---------- sky + tint in flight ----------
 function sph(c,x,y,r,w,rot){const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,w.col[0]);g.addColorStop(1,w.col[1]);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();
  const k=w.kind;if(k=='jup'||k=='sat'||k=='nep'||k=='venus'){for(let i=-4;i<=4;i++){c.fillStyle=i%2?'rgba(120,70,30,.28)':'rgba(255,240,210,.22)';c.fillRect(x-r,y+i*r*.2-r*.07,2*r,r*.14)}if(k=='jup'){c.fillStyle='rgba(200,60,30,.7)';c.beginPath();c.ellipse(x+r*.25,y+r*.28,r*.2,r*.1,0,0,7);c.fill()}}
@@ -2665,7 +2660,7 @@ function wf(now){if(!GP)return;const c=cx,w=cvw.width,h=cvw.height,G0=GP;let T=(
  if(T>=G0.tot){cvw.style.display='none';GP=null;return}requestAnimationFrame(wf)}
 // ---------- teleport ----------
 function teleport(id,fast){const w=WM[id];if(!w||GP)return;warp(w,()=>{applyWorld(w);const p=(typeof cur!='undefined'&&cur)||presets[0];startFlight(p,!!w.air0||w.grp=='Galaxies'||w.grp=='Universes'?true:(mode=='fly'&&sim&&!sim.gnd));try{note('WELCOME TO '+w.name.toUpperCase())}catch(e){}},fast)}
-window.__space={teleport,WM,WD,warp,applyWorld,scene,SYS,GAL,UNI,sceneId,cur0,ez,lerp,stars,nodeList,nodeP,anc};
+window.__space={tag,teleport,WM,WD,warp,applyWorld,scene,SYS,GAL,UNI,sceneId,cur0,ez,lerp,stars,nodeList,nodeP,anc};
 // ---------- panel ----------
 window.__spaceUI=function(Bd){const w=cur0();Bd.appendChild(document.createRange().createContextualFragment('<div style="margin-bottom:6px">You are on: <b>'+w.em+' '+w.name+'</b> · gravity x'+w.g+' · air x'+w.air+'</div>'));
  const sk=document.createRange().createContextualFragment('<label class="ck"><input type="checkbox" id="spFast"> Skip the animation</label>');Bd.appendChild(sk);
@@ -2719,5 +2714,52 @@ S.travel=id=>S.teleport(id,false);
 // button when high up
 let said=0;setInterval(()=>{const f=typeof sim!='undefined'&&sim&&mode=='fly';const alt=f?sim.y-sim.hg-gh(sim.x):0;const ok=f&&alt>=ENTER_ALT&&!(sim.crash>0);btn.style.display=ok&&M.style.display!='block'?'block':'none';if(ok&&!said){said=1;try{note('YOU ARE IN SPACE! OPEN THE SPACE MAP')}catch(e){}}if(!ok&&f&&alt<ENTER_ALT-500)said=0},400);
 btn.onclick=open;
+})();
+
+/* ===================== WORLD MAPS + CHOICE (test) ===================== */
+(()=>{
+const S=window.__space,WM=S.WM,WD=S.WD;
+const ST={
+ moon:x=>{let h=60;for(const[c,r,d]of[[1500,300,50],[2800,500,60],[4400,250,45],[5600,600,58],[7300,350,52],[8800,450,55],[10400,300,48],[11500,260,40]]){const t=(x-c)/r;if(Math.abs(t)<1.4)h+=-d*Math.max(0,1-t*t)+(Math.abs(t)>.85&&Math.abs(t)<1.2?d*.25:0)}return h},
+ mars:x=>90+750*Math.exp(-Math.pow((x-7600)/1500,2))+60*Math.sin(x/260)-240*Math.exp(-Math.pow((x-3600)/380,2)),
+ venus:x=>180+120*Math.sin(x/430)+90*Math.sin(x/170)+350*Math.exp(-Math.pow((x-5200)/500,2))+300*Math.exp(-Math.pow((x-9300)/420,2)),
+ jupiter:x=>12+10*Math.sin(x/300),
+ saturn:x=>Math.floor((Math.sin(x/900)+1)*3)*35+8,
+ neptune:x=>Math.pow(Math.abs(Math.sin(x/260)),3)*320+Math.abs(Math.sin(x/97))*40,
+ kepler:x=>Math.max(-60,Math.sin(x/600)*260+Math.sin(x/190)*50+120),
+ andro:x=>40+380*Math.exp(-Math.pow(((x%900)-450)/60,2))+20*Math.sin(x/130),
+ whirl:x=>140+120*Math.sin(x/340+Math.sin(x/1500)*4)+60*Math.sin(x/120),
+ candy:x=>40+Math.abs(Math.sin(x/160))*130+Math.max(0,Math.sin(x/950))*120,
+ heavy:x=>60+Math.abs(Math.sin(x/410))*520*Math.abs(Math.sin(x/1330+1))+80*Math.abs(Math.sin(x/63)),
+ zerog:x=>(Math.sin(x/700)>.3?260:20)};
+const NM={moon:'Moon',mars:'Mars',venus:'Venus',jupiter:'Cloud',saturn:'Ring',neptune:'Ice',kepler:'Kepler',andro:'Crystal',whirl:'Whirl',candy:'Candy',heavy:'Titan',zerog:'Float'};
+const RN=['Base','North Strip','Mesa Strip','Ridge Strip','Far Strip','Outpost'];
+function genMap(id){if(id=='earth')return defMap();
+ if(id=='mirror'){const d=defMap(),h=d.h.slice().reverse();const rw=d.rw.map(r=>({...r,x:Math.max(0,Math.round(MAPLEN-r.x-r.len)),n:r.n+' ⇄'}));rw.sort((a,b)=>a.x-b.x);const hp=rw.find(r=>r.n.indexOf('Home Field')==0);if(hp){const i=rw.indexOf(hp);rw.splice(i,1);rw.unshift(hp)}return{h,rw,hv:1,av:1}}
+ const f=ST[id],h=[];for(let i=0;i<NS;i++)h.push(Math.round(f(i*25)));const rw=[];const nm=NM[id]||id;[[0,900],[2400,700],[4700,800],[7000,700],[9400,700],[11000,900]].forEach(([x,len],k)=>{rw.push({x,len,e:Math.max(0,Math.round(f(x+len/2))),n:nm+' '+RN[k]})});
+ rw.push({x:1500,len:40,e:Math.max(0,Math.round(f(1520))),n:nm+' Heliport',hp:1});rw.forEach(r=>{if(r.n.endsWith('Base')||r.n.endsWith('Mesa Strip'))r.ap=1});flat(h,rw);return{h,rw,hv:1,av:1}}
+const key=id=>id=='earth'?'ss2d_map2':'ss2d_map_'+id;
+function loadMap(id){try{const m=JSON.parse(localStorage.getItem(key(id)));if(m&&m.h&&m.h.length==NS&&m.rw)return m}catch(e){}return genMap(id)}
+window.MAPW='earth';
+function useMap(id){window.MAPW=id;MAP=loadMap(id);try{rwsR()}catch(e){}}
+window.__wmap=id=>{useMap(id);chips()};
+// save per world
+const MS=mSave;mSave=function(){try{localStorage.setItem(key(window.MAPW),JSON.stringify(MAP))}catch(e){}};
+// last planet memory
+let last=null;try{last=localStorage.getItem('ss2d_lastw')||null;if(last&&!WM[last])last=null}catch(e){}
+// ---- menu chips: start on Earth or continue on the last planet
+const wsel=document.createElement('div');wsel.id='wsel';wsel.style.cssText='margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center';$('rws').parentNode.insertBefore(wsel,$('rws'));
+const curId=()=>(S.cur0&&S.cur0().id)||'earth';
+function chips(){wsel.innerHTML='<span>Planet: </span>';const mk=(t,id)=>{const b=document.createElement('button');b.className='btn'+(curId()==id?' on':'');b.textContent=t;b.onclick=()=>{S.applyWorld(WM[id]);chips()};wsel.appendChild(b)};mk('🌍 Start on Earth','earth');if(last&&last!='earth')mk(WM[last].em+' Continue on '+WM[last].name,last);else{const s=document.createElement('small');s.textContent='  (Fly above 8,000 m to travel to other planets)';s.style.opacity='.7';wsel.appendChild(s)}}
+window.__onApplied=w=>{if(w.id!='earth'){last=w.id;try{localStorage.setItem('ss2d_lastw',last)}catch(e){}}useMap(w.id);chips()};
+// ---- map editor: choose which world's map to edit
+const mw=document.createElement('div');mw.id='mWs';mw.style.cssText='display:flex;gap:5px;flex-wrap:wrap;padding:4px 8px;background:rgba(0,0,0,.35);z-index:5';$('mTop').parentNode.insertBefore(mw,$('mTop').nextSibling);
+function mChips(){mw.innerHTML='<span style="font:700 12px system-ui;color:#fff;align-self:center">Edit map of:</span>';for(const w of WD){const b=document.createElement('button');b.className='btn'+(window.MAPW==w.id?' on':'');b.style.cssText='padding:3px 8px;font-size:12px';b.textContent=w.em+' '+w.name.replace(/ \(.*/,'');b.onclick=()=>{if(window.MAPW==w.id)return;mSave();useMap(w.id);msnap=JSON.stringify(MAP);mu=[];mr=[];msel=-1;mv={x0:0,z:1};mSync();mResize();mChips()};mw.appendChild(b)}}
+const MB=$('mapBtn').onclick;$('mapBtn').onclick=function(){useMap(curId());MB.apply(this,arguments);mChips()};
+const MC=mClose;mClose=function(){window.__wmap(curId());MC()};
+const MT=$('mTest').onclick;$('mTest').onclick=function(){const id=window.MAPW;mSave();$('mapEd').classList.add('hidden');S.applyWorld(WM[id]);startFlight(cur||presets[0],!!WM[id].air0)};
+setTimeout(chips,300);
+// ---- bug fix: walking pad / world tag must not show outside a flight
+setInterval(()=>{if(mode!='fly'){const p=$('wkpad');if(p)p.classList.add('hidden');const c=$('cabpad');if(c)c.classList.add('hidden');document.body.classList.remove('cabs');if(S.tag)S.tag.style.display='none'}else if(S.tag)S.tag.style.display=S.cur0().id=='earth'?'none':'block'},150);
 })();
 </script></body></html>
