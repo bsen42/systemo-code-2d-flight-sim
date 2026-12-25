@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.76 · 2026-12-25 13:17 UTC</span>
+<span id="ver">v1.0.77 · 2026-12-25 13:37 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.77',d:'25 Dec 2026',t:'Admin tools are locked',b:['Admin messages are now signed, so only the real owner can send announcements and commands to other players.']},
  {v:'v1.0.76',d:'25 Dec 2026',t:'Admin button in flight',b:['The purple ADMIN button now shows while you fly, if you are an admin.']},
  {v:'v1.0.75',d:'25 Dec 2026',t:'Announcement typing fix',b:['When you write an announcement, the game no longer reacts to the keys you type (letters, space and so on).']},
  {v:'v1.0.74',d:'25 Dec 2026',t:'Admin owner updated',b:['The game owner ID was changed to a new one.']},
@@ -2464,7 +2465,7 @@ window.UPDATES_OLD=['v1.0.56: Play online with a room code, walk inside your pla
 
 /* ===================== ADMIN PANEL ===================== */
 (()=>{
-const OWNER='17e0f2b1-d1ae-4235-88c0-feba30b79ad8',PUB=null,HUB='sky2d-hub-v1';
+const OWNER='17e0f2b1-d1ae-4235-88c0-feba30b79ad8',PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"awf85c8cPBAnnljUoDMSHmajoB2V7WYOwynr27oX9mA","y":"L7GEjAjMXnSllMzqkH3bvRahn7q3gVwOoLnYEzbmvlM"},HUB='sky2d-hub-v1';
 const CMDS=[['inv','🛡 Invincible','tog'],['refuel','⛽ Refuel','act'],['repair','🔧 Repair plane','act'],['gravity','🌍 Gravity','num'],['up','⬆ Up 500 m','act'],['boost','🚀 Speed boost','act'],['freeze','🧊 Freeze in air','tog'],['msg','💬 Private message','txt']];
 const POW=[['announce','📢 Global announcement'],['players','👥 Use commands on other players'],...CMDS.map(c=>[c[0],c[1]])];
 const ALL=POW.map(p=>p[0]);
@@ -2502,7 +2503,7 @@ async function sign(m){if(!KEY||!sub)return null;try{const k=await sub.importKey
 async function verify(m,sg){if(!PUB)return true;if(!sg||!sub)return false;try{const k=await sub.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await sub.verify({name:'ECDSA',hash:'SHA-256'},k,unb(sg),enc(JSON.stringify(m)))}catch(e){return false}}
 async function makeKey(){if(!sub)return;const kp=await sub.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);KEY={priv:await sub.exportKey('jwk',kp.privateKey),pub:await sub.exportKey('jwk',kp.publicKey)};try{localStorage.setItem('ss2d_admkey',JSON.stringify(KEY))}catch(e){}}
 /* ---- handle a message from the hub (on every device) ---- */
-async function onHub(d){if(!d||!d.m||!(await verify(d.m,d.sg)))return;const m=d.m;
+async function onHub(d){if(!d||!d.m||!(d.local||await verify(d.m,d.sg)))return;const m=d.m;
  if(m.k=='grant'){if(m.u==id&&!isOwner){myP=(m.p||[]).filter(p=>ALL.includes(p));sync()}}
  else if(m.k=='announce'){showAnn(String(m.text||'').slice(0,300))}
  else if(m.k=='do'){if(m.to=='*'||m.to==id)applyCmd(m.n,m.v,String(m.text||'').slice(0,200))}}

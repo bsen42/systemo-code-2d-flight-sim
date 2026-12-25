@@ -158,3 +158,5 @@
 93. Announcement box is now a normal input so game keys do not react while typing.
 
 94. Fixed the in-flight ADMIN button that stayed hidden.
+
+95. Admin messages must now be signed with the owner key (public key added to the game).
