@@ -146,3 +146,5 @@
 87. More realistic crashes: parts break one by one (cockpit to tail), parts can be damaged to half and quarter, hard tail strikes snap the tail off, bigger explosions and smoke, burnt ground marks that reset next flight. Mini map plane now rotates fully (was limited to a few degrees).
 
 88. Crashes now only break the parts near the impact point (more speed = bigger damaged area); the rest of the plane stays as a wreck with dark damage marks.
+
+89. After a crash, if doors survive you can open them and evacuate, and if the cockpit survives you can eject. Passengers in the broken part are lost.
