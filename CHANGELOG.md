@@ -148,3 +148,5 @@
 88. Crashes now only break the parts near the impact point (more speed = bigger damaged area); the rest of the plane stays as a wreck with dark damage marks.
 
 89. After a crash, if doors survive you can open them and evacuate, and if the cockpit survives you can eject. Passengers in the broken part are lost.
+
+90. Player ID (UUID) in Settings, plus an admin panel (announcements, player commands, own powers, give admin with chosen powers) reachable from the menu, Settings and in flight.

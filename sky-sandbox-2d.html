@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.71 · 2026-12-25 12:49 UTC</span>
+<span id="ver">v1.0.72 · 2026-12-25 13:05 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -165,7 +165,7 @@ const _old=[
 let customs=[];try{customs=JSON.parse(localStorage.getItem('ss2d_planes')||'[]')}catch(e){}
 customs.forEach(p=>p.parts=fixGearY((p.parts||[]).filter(q=>T[q.t]).map(q=>q.t=='gear'&&(q.v==null||q.v==0)?{...q,v:4}:q.t=='gear'&&q.v==3?{...q,v:2}:q)));
 const saveC=()=>{try{localStorage.setItem('ss2d_planes',JSON.stringify(customs))}catch(e){}};
-const G=9.8;
+let G=9.8;
 function stats(ps){let M=0,sx=0,sy=0,S=0,E=0,AJ=0,TL=0,W=0,TK=0,TH=0,THP=0,B=0,TY=0,AB=0,LW=0,FW=0,SW=0,NR=0,RKS=0,HP=0;
  let NM=0;for(const q of ps){if(!T[q.t])continue;if(q.nm){NM++;continue}const vv=q.v==null?1:q.v,m=T[q.t].m*(q.t=='body'||(q.t=='wheel'&&vv==3)?1:q.t=='gear'||q.t=='door'||q.t=='cockpit'?1+Math.min(vv,3)*.2:.7+vv*.3);if(q.t=='body'&&vv>1)AB++;M+=m;sx+=m*q.x;sy+=m*q.y;if(isWing(q.t)){const z=[.7,1,1.4][vv];S+=z*(q.fr||1)*(q.t=='winglong'?1.5:q.t=='wingshort'?.6:q.t=='wingjet'?.85:1);if(q.t=='winglong')LW+=z;if(q.t=='wingjet')FW+=z;if(q.t=='wingshort')SW+=z}if(isEng(q.t)){E++;const th=ENGT[q.t][0]*[.7,1,1.5][vv];TH+=th;if(q.t=='ajet')AJ+=th;if(q.t=='shaft')HP+=th;if(PROPT.includes(q.t))THP+=th;B+=ENGT[q.t][1]*[.7,1,1.5][vv];TY+=th*q.y}if(q.t=='tail'||q.t=='trotor')TL++;if(q.t=='rotor'){NR++;RKS+=[.9,1.15,1.4][vv]}if(q.t=='wheel'||q.t=='gear')W++;if(q.t=='tank')TK+=[.6,1,1.8][vv]}
  M=M||1;const r={M,cx:sx/M,cy:sy/M,S,E,TL,W,N:Math.max(1,ps.length-NM-AB*.5-Math.min(ps.length*.3,SW*.3)),thrust:TH,THP,AJ:TH?AJ/TH:0,B:B||E,ty:TH?TY/TH-sy/M:0,fuel:40+TK*45,a:2*Math.PI,sa:.3+Math.min(.12,FW*.03),ki:.012*(1-Math.min(.35,LW*.05)),sm:1,heli:NR,hk:NR?RKS/NR:1,hp:HP};if(ps.par)parO(r,ps.par);return r}
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.72',d:'25 Dec 2026',t:'Your ID and admin tools',b:['Settings now shows your own ID code with a Copy button.','Game admins get an Admin panel, in the menu, in Settings and while flying.','Admins can send announcements to everyone playing, use commands on players (invincible, refuel, repair, gravity and more), and give other players limited admin powers.']},
  {v:'v1.0.71',d:'25 Dec 2026',t:'Evacuate and eject after a crash',b:['If a door survives a crash, you can now open doors and press EVACUATE. Passengers get out through the doors that are left.','If the cockpit survives, you can press EJECT. If the cockpit broke off, it tells you.','Passengers sitting in the broken part are lost.']},
  {v:'v1.0.70',d:'20 Dec 2026',t:'Only the hit parts break',b:['In a crash, only the parts near the point of impact break. If you hit the ground with the tail, the tail breaks and the front can survive.','The faster you hit, the more of the plane breaks. A very fast nose dive can still destroy everything.','Parts next to the broken area turn dark and cracked.']},
  {v:'v1.0.69',d:'20 Dec 2026',t:'Realistic crashes',b:['Planes now break apart one part at a time, from the cockpit to the tail, and it happens fast when you hit the ground hard.','Parts can get damaged: they turn dark and cracked, then break to half and then a quarter. A very hard tail strike can snap the whole tail off.','Hard landings and falls with no throttle now really hurt. There are bigger explosions, flying pieces and thick black smoke.','Crashes leave a burnt black patch on the ground. It goes away on your next flight.','The mini map plane now turns all the way round, so it points down when you dive straight down.']},
@@ -2456,4 +2457,111 @@ window.UPDATES_OLD=['v1.0.56: Play online with a room code, walk inside your pla
    try{sessionStorage.setItem('ss2d_ar',m[1])}catch(e){}b.textContent='Updating to '+m[1]+'...';setTimeout(()=>{location.replace(location.pathname+'?v='+Date.now())},600)}catch(e){}};
  setTimeout(autoUpd,1500);setInterval(autoUpd,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoUpd,800)});
 }
+
+/* ===================== ADMIN PANEL ===================== */
+(()=>{
+const OWNER='75b0bd44-197f-451e-ad71-bab83dbad567',PUB=null,HUB='sky2d-hub-v1';
+const CMDS=[['inv','🛡 Invincible','tog'],['refuel','⛽ Refuel','act'],['repair','🔧 Repair plane','act'],['gravity','🌍 Gravity','num'],['up','⬆ Up 500 m','act'],['boost','🚀 Speed boost','act'],['freeze','🧊 Freeze in air','tog'],['msg','💬 Private message','txt']];
+const POW=[['announce','📢 Global announcement'],['players','👥 Use commands on other players'],...CMDS.map(c=>[c[0],c[1]])];
+const ALL=POW.map(p=>p[0]);
+let id='';try{id=localStorage.getItem('ss2d_uuid')||''}catch(e){}
+if(!/^[0-9a-f-]{36}$/.test(id)){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)});try{localStorage.setItem('ss2d_uuid',id)}catch(e){}}
+const isOwner=id==OWNER;let myP=isOwner?ALL.slice():[];const has=p=>myP.includes(p);const isAdmin=()=>myP.length>0;
+const ADM={inv:0,frz:0};
+const $$=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const sayMsg=t=>{try{toast(t)}catch(e){}try{note(t)}catch(e){}};
+/* ---- announcement banner (menu + flight) ---- */
+const css=document.createElement('style');css.textContent='#annB{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100001;max-width:92vw;background:linear-gradient(135deg,#7b2cbf,#c1121f);color:#fff;border:2px solid #fff;border-radius:14px;padding:10px 38px 10px 14px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 24px #0008;display:none;user-select:none;-webkit-user-select:none}#annB small{display:block;font:600 10px system-ui;opacity:.8;letter-spacing:1px;margin-bottom:2px}#annB b{position:absolute;right:10px;top:6px;font-size:20px}'+
+'#admF{position:fixed;inset:6px;z-index:100000;background:rgba(18,10,36,.97);border:2px solid #c77dff;border-radius:16px;display:none;flex-direction:column;color:#fff;font:600 13px system-ui,sans-serif;overflow:hidden}#admF .hd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #c77dff55}#admF .hd h3{margin:0;font-size:16px;flex:1}#admF .st{font-size:11px;opacity:.8}#admF .tb{display:flex;gap:4px;padding:6px 8px;flex-wrap:wrap}#admF .tb button{flex:1 1 auto}#admF button{background:#3c1a6e;color:#fff;border:1px solid #c77dff;border-radius:9px;padding:7px 10px;font:700 12px system-ui;touch-action:manipulation}#admF button.on{background:#9d4edd}#admF button:disabled{opacity:.35}#admF .bd{flex:1;overflow:auto;padding:8px 10px;-webkit-overflow-scrolling:touch}#admF input[type=text],#admF textarea{width:100%;box-sizing:border-box;background:#0008;color:#fff;border:1px solid #c77dff;border-radius:8px;padding:7px;font:600 13px monospace}#admF textarea{min-height:90px}#admF .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #fff2}#admF .row>span{flex:1 1 140px}#admF .pl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#admF .pl button{font:600 11px monospace}#admF label.ck{display:flex;gap:6px;align-items:center;padding:3px 0}#admF h4{margin:10px 0 4px}#admB2{position:fixed;right:8px;bottom:300px;z-index:60;background:#7b2cbf;color:#fff;border:1.5px solid #fff8;border-radius:10px;padding:5px 9px;font:700 12px system-ui;user-select:none;-webkit-user-select:none;touch-action:manipulation;display:none}';document.head.appendChild(css);
+const ann=$$('<div id="annB"><small>ANNOUNCEMENT</small><span></span><b>×</b></div>');document.body.appendChild(ann);let annT=0;
+ann.onclick=()=>{ann.style.display='none'};
+const showAnn=t=>{ann.querySelector('span').textContent=t;ann.style.display='block';clearTimeout(annT);annT=setTimeout(()=>ann.style.display='none',15000)};
+/* ---- apply a command on this device ---- */
+function repairNow(){if(!sim)return;sim.live=sim.p.parts.map(q=>({...q}));const n=stats(sim.live);n.cx=sim.s.cx;n.cy=sim.s.cy;sim.s=n;sim.deb=[];sim.pt=[];sim.brk=null;sim.wk=0;sim.scorch=[];sim.live.forEach(q=>{if(q.t=='door'){q.dp=0;q.dg=0;q.sl=0}});if(sim.crash>0){sim.crash=0;sim.vx=0;sim.vy=0;sim.om=0;sim.th=0;sim.y=Math.max(sim.y,gh(sim.x)+sim.hg+3);sim.rt=0;if(sim.st)sim.st.shown=0;try{$('statsBtn').classList.add('hidden');$('msg').textContent=''}catch(e){}}}
+function applyCmd(n,v,text){const f=typeof sim!='undefined'&&sim&&mode=='fly';
+ if(n=='msg'){sayMsg('ADMIN: '+text);return}
+ if(n=='inv'){ADM.inv=v?1:0;sayMsg('ADMIN: INVINCIBLE '+(v?'ON':'OFF'));return}
+ if(n=='gravity'){G=Math.max(0,Math.min(3,+v||1))*9.8;sayMsg('ADMIN: GRAVITY x'+(G/9.8).toFixed(1));return}
+ if(n=='freeze'){ADM.frz=v?1:0;sayMsg('ADMIN: FREEZE '+(v?'ON':'OFF'));return}
+ if(!f)return;
+ if(n=='refuel'){sim.fuel=sim.s.fuel;sayMsg('ADMIN: FUEL FULL')}
+ else if(n=='repair'){repairNow();sayMsg('ADMIN: PLANE REPAIRED')}
+ else if(n=='up'&&!(sim.crash>0)){sim.y+=500;sayMsg('ADMIN: UP 500 M')}
+ else if(n=='boost'&&!(sim.crash>0)){sim.vx+=50*Math.cos(sim.th);sim.vy+=50*Math.sin(sim.th);sayMsg('ADMIN: SPEED BOOST')}}
+{const LS=lose,CN=crashNow,DP=dmgPart,ST=step;lose=function(a,k){if(ADM.inv&&sim&&!sim.crash)return;return LS.apply(this,arguments)};crashNow=function(){if(ADM.inv&&sim)return;return CN.apply(this,arguments)};dmgPart=function(){if(ADM.inv&&sim)return false;return DP.apply(this,arguments)};
+ step=function(dt){ST.apply(this,arguments);if(ADM.frz&&sim&&!(sim.crash>0)){sim.vx=0;sim.vy=0;sim.om=0}}}
+/* ---- signing ---- */
+let KEY=null;try{KEY=JSON.parse(localStorage.getItem('ss2d_admkey')||'null')}catch(e){}
+const sub=window.crypto&&crypto.subtle;
+const enc=s=>new TextEncoder().encode(s),b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function sign(m){if(!KEY||!sub)return null;try{const k=await sub.importKey('jwk',KEY.priv,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);return b64(await sub.sign({name:'ECDSA',hash:'SHA-256'},k,enc(JSON.stringify(m))))}catch(e){return null}}
+async function verify(m,sg){if(!PUB)return true;if(!sg||!sub)return false;try{const k=await sub.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await sub.verify({name:'ECDSA',hash:'SHA-256'},k,unb(sg),enc(JSON.stringify(m)))}catch(e){return false}}
+async function makeKey(){if(!sub)return;const kp=await sub.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);KEY={priv:await sub.exportKey('jwk',kp.privateKey),pub:await sub.exportKey('jwk',kp.publicKey)};try{localStorage.setItem('ss2d_admkey',JSON.stringify(KEY))}catch(e){}}
+/* ---- handle a message from the hub (on every device) ---- */
+async function onHub(d){if(!d||!d.m||!(await verify(d.m,d.sg)))return;const m=d.m;
+ if(m.k=='grant'){if(m.u==id&&!isOwner){myP=(m.p||[]).filter(p=>ALL.includes(p));sync()}}
+ else if(m.k=='announce'){showAnn(String(m.text||'').slice(0,300))}
+ else if(m.k=='do'){if(m.to=='*'||m.to==id)applyCmd(m.n,m.v,String(m.text||'').slice(0,200))}}
+/* ---- hub (owner device) ---- */
+let grants={};try{grants=JSON.parse(localStorage.getItem('ss2d_grants')||'{}')}catch(e){}
+const saveG=()=>{try{localStorage.setItem('ss2d_grants',JSON.stringify(grants))}catch(e){}};
+const H={peer:null,conns:new Map(),st:isOwner?'starting...':''};
+async function bcast(m){const sg=await sign(m);for(const r of H.conns.values())if(r.c.open)try{r.c.send({m,sg})}catch(e){}onHub({m,sg:null,local:1})}
+async function sendTo(r,m){const sg=await sign(m);if(r.c.open)try{r.c.send({m,sg})}catch(e){}}
+function hubStart(){mpLoadLib(err=>{if(err){H.st='could not load online part';sync();return}const pr=new Peer(HUB,{config:ICE});H.peer=pr;
+ pr.on('open',()=>{H.st='online';sync()});pr.on('error',e=>{H.st=e.type=='unavailable-id'?'another hub is already running (close other tabs)':'error: '+e.type;sync()});pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
+ pr.on('connection',c=>{const r={c,u:''};H.conns.set(c.peer,r);c.on('data',d=>hubData(r,d));c.on('close',()=>{H.conns.delete(c.peer);sync()});c.on('error',()=>{})})})}
+function hubData(r,d){if(!d)return;if(d.t=='hello'&&/^[0-9a-f-]{36}$/.test(d.u||'')){r.u=d.u;const p=grants[d.u];if(p&&p.length)sendTo(r,{k:'grant',u:d.u,p});sync();return}
+ if(d.t=='cmd'&&r.u&&d.u==r.u){const p=grants[r.u]||[],c=d.c||{};
+  if(c.k=='announce'&&p.includes('announce'))bcast({k:'announce',text:String(c.text||'').slice(0,300)});
+  else if(c.k=='do'&&p.includes('players')&&p.includes(c.n)&&CMDS.some(x=>x[0]==c.n))bcast({k:'do',to:c.to,n:c.n,v:c.v,text:String(c.text||'').slice(0,200)})}}
+function giveAdmin(u,p){grants[u]=p;if(!p.length)delete grants[u];saveG();for(const r of H.conns.values())if(r.u==u)sendTo(r,{k:'grant',u,p})}
+/* ---- client (everyone else) ---- */
+const C={peer:null,conn:null,st:''};
+function tryConn(){if(isOwner||!C.peer||C.peer.destroyed)return;if(C.conn&&C.conn.open)return;try{const c=C.peer.connect(HUB,{reliable:true});C.conn=c;c.on('open',()=>{c.send({t:'hello',u:id});C.st='connected';sync()});c.on('data',onHub);c.on('close',()=>{C.st='';sync()});c.on('error',()=>{})}catch(e){}}
+function clientStart(){setTimeout(()=>mpLoadLib(err=>{if(err)return;const pr=new Peer(undefined,{config:ICE});C.peer=pr;pr.on('open',tryConn);pr.on('error',()=>{});pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});setInterval(tryConn,25000)}),4000)}
+/* ---- sending commands from the panel ---- */
+function sendAnn(text){if(isOwner)bcast({k:'announce',text});else if(C.conn&&C.conn.open)C.conn.send({t:'cmd',u:id,c:{k:'announce',text}})}
+function sendDo(to,n,v,text){if(isOwner)bcast({k:'do',to,n,v,text});else if(C.conn&&C.conn.open)C.conn.send({t:'cmd',u:id,c:{k:'do',to,n,v,text}})}
+/* ---- the panel ---- */
+const F=$$('<div id="admF"><div class="hd"><h3>🛠 ADMIN PANEL</h3><span class="st" id="admS"></span><button id="admX">Close</button></div><div class="tb" id="admT"></div><div class="bd" id="admBd"></div></div>');document.body.appendChild(F);
+const TABS=[['ann','📢 Announcement','announce'],['pl','👥 Players','players'],['pw','⚡ Powers','*'],['ga','🔑 Give admin','#owner']];let tab='ann',tgt='',all=0,gv=1;
+const allowed=t=>t[2]=='#owner'?isOwner:t[2]=='*'?CMDS.some(c=>has(c[0])):has(t[2]);
+const hubInfo=()=>isOwner?('Hub: '+H.st+' · '+H.conns.size+' player(s) online'+(KEY?' · signed':' · NOT signed')):(C.st=='connected'?'Connected to hub':'Hub not reachable');
+function cmdRows(run,tgtMode){const w=document.createElement('div');
+ for(const [n,lab,k] of CMDS){const ok=has(n)&&(!tgtMode||has('players')),r=$$('<div class="row"><span>'+lab+'</span></div>');
+  const B=(t,f,cl)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!ok;if(cl)b.className=cl;b.onclick=f;r.appendChild(b);return b};
+  if(k=='tog'){B('ON',()=>run(n,1));B('OFF',()=>run(n,0))}
+  else if(k=='act')B('Do it',()=>run(n,1));
+  else if(k=='num'){const inp=$$('<input type="range" min="0" max="3" step="0.1" style="flex:1 1 100px">');inp.value=gv;const lb=document.createElement('span');lb.style.flex='0 0 auto';lb.textContent='x'+(+gv).toFixed(1);inp.oninput=()=>{gv=+inp.value;lb.textContent='x'+gv.toFixed(1)};inp.disabled=!ok;r.appendChild(inp);r.appendChild(lb);B('Set',()=>run(n,gv));B('Reset',()=>{gv=1;inp.value=1;lb.textContent='x1.0';run(n,1)})}
+  else if(k=='txt'){const inp=$$('<input type="text" placeholder="Write a message" style="flex:1 1 140px">');inp.disabled=!ok;r.appendChild(inp);B('Send',()=>{if(inp.value.trim())run(n,1,inp.value.trim())})}
+  w.appendChild(r)}return w}
+function render(){if(F.style.display!='flex')return;F.querySelector('#admS').textContent=hubInfo();const T=F.querySelector('#admT'),Bd=F.querySelector('#admBd');T.innerHTML='';
+ const vis=TABS.filter(allowed);if(!vis.some(t=>t[0]==tab))tab=vis[0]?vis[0][0]:'';
+ for(const t of vis){const b=document.createElement('button');b.textContent=t[1];b.className=t[0]==tab?'on':'';b.onclick=()=>{tab=t[0];render()};T.appendChild(b)}
+ Bd.innerHTML='';
+ if(tab=='ann'){Bd.appendChild($$('<div>Everyone playing right now sees this message at the top of their screen, in the menu too.</div>'));const ta=$$('<textarea maxlength="300" placeholder="Write your announcement"></textarea>');Bd.appendChild(ta);const b=document.createElement('button');b.textContent='📢 Send to everyone';b.style.marginTop='8px';b.onclick=()=>{if(ta.value.trim()){sendAnn(ta.value.trim());b.textContent='Sent!';setTimeout(()=>b.textContent='📢 Send to everyone',1500)}};Bd.appendChild(b)}
+ else if(tab=='pl'){const inp=$$('<input type="text" placeholder="Player UUID" spellcheck="false">');inp.value=tgt;inp.oninput=()=>{tgt=inp.value.trim()};Bd.appendChild(inp);
+  if(isOwner){const pl=$$('<div class="pl"></div>');for(const r of H.conns.values()){if(!r.u)continue;const b=document.createElement('button');b.textContent=r.u.slice(0,8)+'…';b.onclick=()=>{tgt=r.u;inp.value=tgt;all=0;render()};pl.appendChild(b)}if(!pl.children.length)pl.textContent='Nobody is online right now. (Players appear here while they have the game open.)';Bd.appendChild(pl)}
+  const ck=$$('<label class="ck"><input type="checkbox"> Send to EVERYONE online</label>');ck.firstChild.checked=!!all;ck.firstChild.onchange=()=>{all=ck.firstChild.checked?1:0};Bd.appendChild(ck);
+  Bd.appendChild(cmdRows((n,v,t)=>{const to=all?'*':tgt;if(!to){sayMsg('TYPE A UUID FIRST');return}if(!all&&!/^[0-9a-f-]{36}$/.test(to)){sayMsg('THAT UUID LOOKS WRONG');return}sendDo(to,n,v,t||'');sayMsg('SENT')},1))}
+ else if(tab=='pw'){Bd.appendChild($$('<div>These work on you only.</div>'));Bd.appendChild(cmdRows((n,v,t)=>applyCmd(n,v,t||'')))}
+ else if(tab=='ga'){const inp=$$('<input type="text" placeholder="UUID of the player" spellcheck="false">');Bd.appendChild(inp);Bd.appendChild($$('<h4>Powers this player gets</h4>'));const cks=[];for(const [p,l] of POW){const c=$$('<label class="ck"><input type="checkbox"> '+l+'</label>');cks.push([p,c.firstChild]);Bd.appendChild(c)}
+  const bt=document.createElement('button');bt.textContent='Give admin with these powers';bt.style.marginTop='8px';bt.onclick=()=>{const u=inp.value.trim().toLowerCase();if(!/^[0-9a-f-]{36}$/.test(u)){sayMsg('THAT UUID LOOKS WRONG');return}const p=cks.filter(x=>x[1].checked).map(x=>x[0]);if(!p.length){sayMsg('PICK AT LEAST ONE POWER');return}if(u==OWNER)return;giveAdmin(u,p);sayMsg('ADMIN GIVEN');render()};Bd.appendChild(bt);
+  Bd.appendChild($$('<h4>Current admins</h4>'));const us=Object.keys(grants);if(!us.length)Bd.appendChild($$('<div>None yet.</div>'));
+  for(const u of us){const r=$$('<div class="row"><span style="font:600 11px monospace;word-break:break-all">'+u+'<br>'+grants[u].join(', ')+'</span></div>');const e=document.createElement('button');e.textContent='Edit';e.onclick=()=>{inp.value=u;cks.forEach(x=>x[1].checked=grants[u].includes(x[0]));window.scrollTo(0,0)};const d=document.createElement('button');d.textContent='Remove';d.onclick=()=>{giveAdmin(u,[]);render()};r.appendChild(e);r.appendChild(d);Bd.appendChild(r)}
+  Bd.appendChild($$('<h4>Security key</h4>'));Bd.appendChild($$('<div>'+(KEY?'This device signs every admin message. Send the public key below to the game maker so the game only trusts you.':sub?'No key yet. Without it, anyone could pretend to be the hub.':'This page cannot make a key (needs https).')+'</div>'));
+  if(!KEY&&sub){const b=document.createElement('button');b.textContent='Create admin key';b.onclick=async()=>{await makeKey();render()};Bd.appendChild(b)}
+  if(KEY){const t=$$('<textarea readonly></textarea>');t.value=JSON.stringify(KEY.pub);t.onclick=()=>t.select();Bd.appendChild(t)}}}
+const sync=()=>{ab.style.display=(isAdmin()&&typeof sim!='undefined'&&sim&&mode=='fly')?'':'none';sb.style.display=isAdmin()?'':'none';if(window.__mb)window.__mb.style.display=isAdmin()?'':'none';render()};
+const open=()=>{F.style.display='flex';render()};F.querySelector('#admX').onclick=()=>{F.style.display='none'};
+const ab=$$('<div id="admB2">ADMIN</div>');document.body.appendChild(ab);ab.onclick=open;
+/* ---- Settings: UUID + admin button ---- */
+const c=document.querySelector('#setd .c'),close=c.lastElementChild,d=$$('<div class="r2" style="flex-wrap:wrap"><div style="flex:1 1 100%"><b>🆔 Your ID</b><small>Send this code to the game owner to get admin powers</small><div id="uuT" style="font:600 12px monospace;word-break:break-all;user-select:all;-webkit-user-select:all;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;margin-top:6px"></div></div><button class="btn" id="uuC">Copy</button><button class="btn" id="uuP" style="margin-left:6px">🛠 Admin panel</button></div>');c.insertBefore(d,close);
+const uuT=d.querySelector('#uuT'),uuC=d.querySelector('#uuC'),sb=d.querySelector('#uuP');uuT.textContent=id;sb.style.display='none';const mb=document.createElement('button');mb.className='btn big';mb.textContent='🛠 Admin';mb.style.display='none';mb.onclick=open;$('newBtn').parentNode.appendChild(mb);window.__mb=mb;sb.onclick=()=>{$('setd').classList.add('hidden');open()};
+uuC.onclick=()=>{let ok=0;try{navigator.clipboard.writeText(id).then(()=>{uuC.textContent='Copied!';setTimeout(()=>uuC.textContent='Copy',1500)});ok=1}catch(e){}if(!ok){const r=document.createRange();r.selectNodeContents(uuT);const se=getSelection();se.removeAllRanges();se.addRange(r);try{document.execCommand('copy');uuC.textContent='Copied!';setTimeout(()=>uuC.textContent='Copy',1500)}catch(e){}}};
+setInterval(()=>{const fly=typeof sim!='undefined'&&sim&&mode=='fly';ab.style.display=(fly&&isAdmin())?'':'none'},400);
+if(isOwner)setTimeout(hubStart,1500);else clientStart();
+window.__adm={open,applyCmd,H,C,grants,ADM,id,has:()=>myP};sync();
+})();
 </script></body></html>
