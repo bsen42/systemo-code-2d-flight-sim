@@ -2664,7 +2664,7 @@ function wf(now){if(!GP)return;const c=cx,w=cvw.width,h=cvw.height,G0=GP;let T=(
  if(T>=G0.tot){cvw.style.display='none';GP=null;return}requestAnimationFrame(wf)}
 // ---------- teleport ----------
 function teleport(id,fast){const w=WM[id];if(!w||GP)return;warp(w,()=>{applyWorld(w);const p=(typeof cur!='undefined'&&cur)||presets[0];startFlight(p,!!w.air0||w.grp=='Galaxies'||w.grp=='Universes'?true:(mode=='fly'&&sim&&!sim.gnd));try{note('WELCOME TO '+w.name.toUpperCase())}catch(e){}},fast)}
-window.__space={teleport,WM,WD,warp,applyWorld};
+window.__space={teleport,WM,WD,warp,applyWorld,scene,SYS,GAL,UNI,sceneId,cur0,ez,lerp,stars,nodeList,nodeP,anc};
 // ---------- panel ----------
 window.__spaceUI=function(Bd){const w=cur0();Bd.appendChild(document.createRange().createContextualFragment('<div style="margin-bottom:6px">You are on: <b>'+w.em+' '+w.name+'</b> · gravity x'+w.g+' · air x'+w.air+'</div>'));
  const sk=document.createRange().createContextualFragment('<label class="ck"><input type="checkbox" id="spFast"> Skip the animation</label>');Bd.appendChild(sk);
@@ -2673,5 +2673,54 @@ window.__spaceUI=function(Bd){const w=cur0();Bd.appendChild(document.createRange
 const st=document.createElement('style');st.textContent='#spB{position:fixed;right:8px;bottom:340px;z-index:60;background:#0b3d91;color:#fff;border:1.5px solid #fff8;border-radius:10px;padding:5px 9px;font:700 12px system-ui;user-select:none;-webkit-user-select:none;touch-action:manipulation}';document.head.appendChild(st);
 const sb=document.createElement('div');sb.id='spB';sb.textContent='🌌 SPACE';sb.onclick=()=>window.__adm.open('sp');document.body.appendChild(sb);
 const mb=document.createElement('button');mb.className='btn big';mb.textContent='🌌 Space';mb.onclick=()=>window.__adm.open('sp');$('newBtn').parentNode.appendChild(mb);
+})();
+
+/* ===================== SPACE MAP (test) ===================== */
+(()=>{
+const S=window.__space,{scene,SYS,GAL,UNI,sceneId,cur0,WM,warp,ez,lerp,stars,nodeList,nodeP,anc}=S;
+const ENTER_ALT=8000;
+const css=document.createElement('style');css.textContent='#smB{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:62;background:linear-gradient(135deg,#0b3d91,#7b2cbf);color:#fff;border:2px solid #fff;border-radius:16px;padding:10px 18px;font:800 15px system-ui;display:none;box-shadow:0 0 24px #6cf;animation:smp 1.4s infinite;user-select:none;-webkit-user-select:none;touch-action:manipulation}@keyframes smp{50%{box-shadow:0 0 40px #9ff}}#smM{position:fixed;inset:0;z-index:100001;background:#000;display:none;touch-action:none}#smM canvas{position:absolute;inset:0;width:100%;height:100%}#smU{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 12px system-ui;color:#fff;pointer-events:none}#smU button,#smD button{pointer-events:auto;background:rgba(20,30,80,.85);color:#fff;border:1.5px solid #8cf;border-radius:10px;padding:7px 12px;font:700 13px system-ui;touch-action:manipulation}#smU .bc{flex:1 1 100%;font-size:13px;opacity:.95}#smD{position:absolute;left:0;right:0;bottom:0;padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;color:#fff;font:700 13px system-ui;text-align:center}#smD .card{background:rgba(10,15,50,.92);border:1.5px solid #8cf;border-radius:14px;padding:10px 14px;max-width:420px}';document.head.appendChild(css);
+const btn=document.createElement('div');btn.id='smB';btn.textContent='🚀 SPACE MAP';document.body.appendChild(btn);
+const M=document.createElement('div');M.id='smM';M.innerHTML='<canvas></canvas><div id="smU"></div><div id="smD"></div>';document.body.appendChild(M);
+const cv=M.querySelector('canvas'),c=cv.getContext('2d'),U=M.querySelector('#smU'),D=M.querySelector('#smD');
+const LN=['Solar System','Galaxy','Universe','Multiverse'];
+const nameOf=(lv,sid)=>lv==0?SYS[sid].n:lv==1?GAL[sid].n:lv==2?UNI[sid].n:'THE MULTIVERSE';
+let st=null,raf=0,sel=null,tr=null,hits=[];
+function open(){const w=cur0();st={lv:0,sid:w.sys};sel=null;tr=null;M.style.display='block';cv.width=innerWidth;cv.height=innerHeight;ui();loop()}
+function close(){M.style.display='none';cancelAnimationFrame(raf)}
+function parent(lv,sid){return lv==0?{lv:1,sid:SYS[sid].gal}:lv==1?{lv:2,sid:GAL[sid].uni}:lv==2?{lv:3,sid:'m'}:null}
+function crumbs(){let a=[],lv=st.lv,sid=st.sid;while(true){a.unshift(nameOf(lv,sid));const p=parent(lv,sid);if(!p)break;lv=p.lv;sid=p.sid}return a.join(' › ')}
+function ui(){U.innerHTML='';const bc=document.createElement('div');bc.className='bc';bc.textContent='📍 '+crumbs();U.appendChild(bc);
+ const x=document.createElement('button');x.textContent='✕ Close';x.onclick=close;U.appendChild(x);
+ const p=parent(st.lv,st.sid);if(p){const b=document.createElement('button');b.textContent='⬆ Zoom out to the '+LN[p.lv];b.onclick=()=>go(p.lv,p.sid,'up');U.appendChild(b)}
+ D.innerHTML='';const t=document.createElement('div');t.className='card';
+ if(sel){const w=WM[sel];t.innerHTML='<div style="font-size:16px;margin-bottom:4px">'+w.em+' '+w.name+'</div><div style="opacity:.8;margin-bottom:8px">Gravity '+w.g+' g</div>';const b=document.createElement('button');b.textContent='🚀 Travel there';b.onclick=()=>{close();S.travel(w.id)};t.appendChild(b)}
+ else t.textContent=st.lv==0?'Tap a planet to choose it':'Tap '+(st.lv==1?'a star system':st.lv==2?'a galaxy':'a universe')+' to go closer';D.appendChild(t)}
+function go(lv,sid,dir){const old=st;tr={t0:performance.now(),old,dir,node:dir=='down'?sid.from:null};st={lv,sid};sel=null;if(dir=='down'){tr.node=old.pickId}else{tr.node=null;tr.oldId=old.sid}ui()}
+function draw(now){const w=cv.width,h=cv.height;c.fillStyle='#000';c.fillRect(0,0,w,h);const here=cur0();
+ const mark=(sc,lv)=>{const id=anc(here,lv==0?0:lv-1);return id};
+ const drawScene=(s,z,alpha,cam)=>{c.globalAlpha=alpha;const r=scene(c,w,h,s.lv,s.sid,cam||[0,0],z*(w<h?1.9:1.15),now);c.globalAlpha=1;return r};
+ let r;
+ if(tr){const e=ez(Math.min(1,(now-tr.t0)/600));
+  if(tr.dir=='down'){const np=tr.pickP||[0,0];drawScene(tr.old,lerp(1,9,e),1-e,np);r=drawScene(st,lerp(.12,1,e),e,[0,0])}
+  else{const np=(tr.oldNode)||[0,0];drawScene(tr.old,lerp(1,.1,e),1-e,[0,0]);r=drawScene(st,lerp(7,1,e),e,np)}
+  if(e>=1)tr=null;stars(c,w,h,now,.15*(1-e),w/2,h/2)}
+ else{r=drawScene(st,1,1,[0,0]);stars(c,w,h,now,0,w/2,h/2);
+  // you are here
+  const here0=st.lv==0?here.id:st.lv==1?here.sys:st.lv==2?here.gal:here.uni;
+  for(const n of r.nodes){if(n.id==here0){const x=r.X(n.p[0]),y=r.Y(n.p[1]);c.strokeStyle='#7fffd4';c.lineWidth=2;c.beginPath();c.arc(x,y,24+4*Math.sin(now/200),0,7);c.stroke();c.fillStyle='#7fffd4';c.font='700 11px system-ui';c.textAlign='center';c.fillText('YOU ARE HERE',x,y-32)}
+   if(sel&&st.lv==0&&n.id==sel){const x=r.X(n.p[0]),y=r.Y(n.p[1]);c.strokeStyle='#ffd54a';c.lineWidth=3;c.beginPath();c.arc(x,y,30,0,7);c.stroke()}}}
+ hits=r?r.nodes.map(n=>({n,x:r.X(n.p[0]),y:r.Y(n.p[1])})):[]}
+function loop(){draw(performance.now());raf=requestAnimationFrame(loop)}
+cv.addEventListener('pointerdown',e=>{if(tr)return;const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*cv.width/rc.width,y=(e.clientY-rc.top)*cv.height/rc.height;let b=null,bd=1e9;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;b=h}}if(!b||bd>Math.max(40,b.n.r*Math.min(cv.width,cv.height)/900*3))return;
+ if(st.lv==0){sel=b.n.id;ui()}else{const lv=st.lv-1,sid=b.n.id,old=st;tr={t0:performance.now(),old,dir:'down',pickP:b.n.p};st={lv,sid};sel=null;ui()}});
+// going up needs the old node position
+const goUp=go;go=function(lv,sid,dir){const old=st,pr=old;goUp(lv,sid,dir);if(dir=='up'&&tr){const hereNode=nodeList(lv,sid).find(n=>n.id==(old.lv==0?SYS[old.sid].gal==sid?old.sid:old.sid:old.lv==1?old.sid:old.sid));tr.oldNode=hereNode?hereNode.p:[0,0]}};
+S.openMap=open;
+// travel through the map (full animation)
+S.travel=id=>S.teleport(id,false);
+// button when high up
+let said=0;setInterval(()=>{const f=typeof sim!='undefined'&&sim&&mode=='fly';const alt=f?sim.y-sim.hg-gh(sim.x):0;const ok=f&&alt>=ENTER_ALT&&!(sim.crash>0);btn.style.display=ok&&M.style.display!='block'?'block':'none';if(ok&&!said){said=1;try{note('YOU ARE IN SPACE! OPEN THE SPACE MAP')}catch(e){}}if(!ok&&f&&alt<ENTER_ALT-500)said=0},400);
+btn.onclick=open;
 })();
 </script></body></html>
