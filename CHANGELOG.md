@@ -162,3 +162,5 @@
 95. Admin messages must now be signed with the owner key (public key added to the game).
 
 96. Disabled text selection on the whole page (inputs and the ID code can still be selected).
+
+97. Space: space map when flying above 8000 m (planets, star systems, galaxies, universes), warp animation, 14 worlds with their own gravity/air/ground/sky colours, plus an admin-only Space teleport section (new power "space").
