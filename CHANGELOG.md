@@ -154,3 +154,5 @@
 91. Admin protection key is created automatically on the owner device; simpler wording and a Copy lock text button.
 
 92. Owner admin ID changed to the new one (old one removed).
+
+93. Announcement box is now a normal input so game keys do not react while typing.
