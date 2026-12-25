@@ -150,3 +150,5 @@
 89. After a crash, if doors survive you can open them and evacuate, and if the cockpit survives you can eject. Passengers in the broken part are lost.
 
 90. Player ID (UUID) in Settings, plus an admin panel (announcements, player commands, own powers, give admin with chosen powers) reachable from the menu, Settings and in flight.
+
+91. Admin protection key is created automatically on the owner device; simpler wording and a Copy lock text button.

@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.72 · 2026-12-25 13:05 UTC</span>
+<span id="ver">v1.0.73 · 2026-12-25 13:09 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.73',d:'25 Dec 2026',t:'Simpler admin protection',b:['The admin lock is now made for you automatically. In Give admin, just tap Copy lock text.']},
  {v:'v1.0.72',d:'25 Dec 2026',t:'Your ID and admin tools',b:['Settings now shows your own ID code with a Copy button.','Game admins get an Admin panel, in the menu, in Settings and while flying.','Admins can send announcements to everyone playing, use commands on players (invincible, refuel, repair, gravity and more), and give other players limited admin powers.']},
  {v:'v1.0.71',d:'25 Dec 2026',t:'Evacuate and eject after a crash',b:['If a door survives a crash, you can now open doors and press EVACUATE. Passengers get out through the doors that are left.','If the cockpit survives, you can press EJECT. If the cockpit broke off, it tells you.','Passengers sitting in the broken part are lost.']},
  {v:'v1.0.70',d:'20 Dec 2026',t:'Only the hit parts break',b:['In a crash, only the parts near the point of impact break. If you hit the ground with the tail, the tail breaks and the front can survive.','The faster you hit, the more of the plane breaks. A very fast nose dive can still destroy everything.','Parts next to the broken area turn dark and cracked.']},
@@ -2508,7 +2509,7 @@ const saveG=()=>{try{localStorage.setItem('ss2d_grants',JSON.stringify(grants))}
 const H={peer:null,conns:new Map(),st:isOwner?'starting...':''};
 async function bcast(m){const sg=await sign(m);for(const r of H.conns.values())if(r.c.open)try{r.c.send({m,sg})}catch(e){}onHub({m,sg:null,local:1})}
 async function sendTo(r,m){const sg=await sign(m);if(r.c.open)try{r.c.send({m,sg})}catch(e){}}
-function hubStart(){mpLoadLib(err=>{if(err){H.st='could not load online part';sync();return}const pr=new Peer(HUB,{config:ICE});H.peer=pr;
+function hubStart(){if(!KEY&&sub)makeKey().then(sync);mpLoadLib(err=>{if(err){H.st='could not load online part';sync();return}const pr=new Peer(HUB,{config:ICE});H.peer=pr;
  pr.on('open',()=>{H.st='online';sync()});pr.on('error',e=>{H.st=e.type=='unavailable-id'?'another hub is already running (close other tabs)':'error: '+e.type;sync()});pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
  pr.on('connection',c=>{const r={c,u:''};H.conns.set(c.peer,r);c.on('data',d=>hubData(r,d));c.on('close',()=>{H.conns.delete(c.peer);sync()});c.on('error',()=>{})})})}
 function hubData(r,d){if(!d)return;if(d.t=='hello'&&/^[0-9a-f-]{36}$/.test(d.u||'')){r.u=d.u;const p=grants[d.u];if(p&&p.length)sendTo(r,{k:'grant',u:d.u,p});sync();return}
@@ -2550,9 +2551,8 @@ function render(){if(F.style.display!='flex')return;F.querySelector('#admS').tex
   const bt=document.createElement('button');bt.textContent='Give admin with these powers';bt.style.marginTop='8px';bt.onclick=()=>{const u=inp.value.trim().toLowerCase();if(!/^[0-9a-f-]{36}$/.test(u)){sayMsg('THAT UUID LOOKS WRONG');return}const p=cks.filter(x=>x[1].checked).map(x=>x[0]);if(!p.length){sayMsg('PICK AT LEAST ONE POWER');return}if(u==OWNER)return;giveAdmin(u,p);sayMsg('ADMIN GIVEN');render()};Bd.appendChild(bt);
   Bd.appendChild($$('<h4>Current admins</h4>'));const us=Object.keys(grants);if(!us.length)Bd.appendChild($$('<div>None yet.</div>'));
   for(const u of us){const r=$$('<div class="row"><span style="font:600 11px monospace;word-break:break-all">'+u+'<br>'+grants[u].join(', ')+'</span></div>');const e=document.createElement('button');e.textContent='Edit';e.onclick=()=>{inp.value=u;cks.forEach(x=>x[1].checked=grants[u].includes(x[0]));window.scrollTo(0,0)};const d=document.createElement('button');d.textContent='Remove';d.onclick=()=>{giveAdmin(u,[]);render()};r.appendChild(e);r.appendChild(d);Bd.appendChild(r)}
-  Bd.appendChild($$('<h4>Security key</h4>'));Bd.appendChild($$('<div>'+(KEY?'This device signs every admin message. Send the public key below to the game maker so the game only trusts you.':sub?'No key yet. Without it, anyone could pretend to be the hub.':'This page cannot make a key (needs https).')+'</div>'));
-  if(!KEY&&sub){const b=document.createElement('button');b.textContent='Create admin key';b.onclick=async()=>{await makeKey();render()};Bd.appendChild(b)}
-  if(KEY){const t=$$('<textarea readonly></textarea>');t.value=JSON.stringify(KEY.pub);t.onclick=()=>t.select();Bd.appendChild(t)}}}
+  Bd.appendChild($$('<h4>Protection</h4>'));Bd.appendChild($$('<div>'+(KEY?'Your phone made a secret lock for the admin tools. Tap Copy and send the text to the game maker one time. After that, only you and the people you give admin can use the tools.':'The lock is being made...')+'</div>'));
+  if(KEY){const b=document.createElement('button');b.textContent='Copy lock text';b.style.marginTop='6px';b.onclick=()=>{const t=JSON.stringify(KEY.pub);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied!'})}catch(e){}const ta=$$('<textarea readonly></textarea>');ta.value=t;Bd.appendChild(ta);ta.select()};Bd.appendChild(b)}}}
 const sync=()=>{ab.style.display=(isAdmin()&&typeof sim!='undefined'&&sim&&mode=='fly')?'':'none';sb.style.display=isAdmin()?'':'none';if(window.__mb)window.__mb.style.display=isAdmin()?'':'none';render()};
 const open=()=>{F.style.display='flex';render()};F.querySelector('#admX').onclick=()=>{F.style.display='none'};
 const ab=$$('<div id="admB2">ADMIN</div>');document.body.appendChild(ab);ab.onclick=open;
