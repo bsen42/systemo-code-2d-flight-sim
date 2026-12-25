@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.75 · 2026-12-25 13:15 UTC</span>
+<span id="ver">v1.0.76 · 2026-12-25 13:17 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.76',d:'25 Dec 2026',t:'Admin button in flight',b:['The purple ADMIN button now shows while you fly, if you are an admin.']},
  {v:'v1.0.75',d:'25 Dec 2026',t:'Announcement typing fix',b:['When you write an announcement, the game no longer reacts to the keys you type (letters, space and so on).']},
  {v:'v1.0.74',d:'25 Dec 2026',t:'Admin owner updated',b:['The game owner ID was changed to a new one.']},
  {v:'v1.0.73',d:'25 Dec 2026',t:'Simpler admin protection',b:['The admin lock is now made for you automatically. In Give admin, just tap Copy lock text.']},
@@ -2555,14 +2556,14 @@ function render(){if(F.style.display!='flex')return;F.querySelector('#admS').tex
   for(const u of us){const r=$$('<div class="row"><span style="font:600 11px monospace;word-break:break-all">'+u+'<br>'+grants[u].join(', ')+'</span></div>');const e=document.createElement('button');e.textContent='Edit';e.onclick=()=>{inp.value=u;cks.forEach(x=>x[1].checked=grants[u].includes(x[0]));window.scrollTo(0,0)};const d=document.createElement('button');d.textContent='Remove';d.onclick=()=>{giveAdmin(u,[]);render()};r.appendChild(e);r.appendChild(d);Bd.appendChild(r)}
   Bd.appendChild($$('<h4>Protection</h4>'));Bd.appendChild($$('<div>'+(KEY?'Your phone made a secret lock for the admin tools. Tap Copy and send the text to the game maker one time. After that, only you and the people you give admin can use the tools.':'The lock is being made...')+'</div>'));
   if(KEY){const b=document.createElement('button');b.textContent='Copy lock text';b.style.marginTop='6px';b.onclick=()=>{const t=JSON.stringify(KEY.pub);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied!'})}catch(e){}const ta=$$('<textarea readonly></textarea>');ta.value=t;Bd.appendChild(ta);ta.select()};Bd.appendChild(b)}}}
-const sync=()=>{ab.style.display=(isAdmin()&&typeof sim!='undefined'&&sim&&mode=='fly')?'':'none';sb.style.display=isAdmin()?'':'none';if(window.__mb)window.__mb.style.display=isAdmin()?'':'none';render()};
+const sync=()=>{ab.style.display=(isAdmin()&&typeof sim!='undefined'&&sim&&mode=='fly')?'block':'none';sb.style.display=isAdmin()?'':'none';if(window.__mb)window.__mb.style.display=isAdmin()?'':'none';render()};
 const open=()=>{F.style.display='flex';render()};F.querySelector('#admX').onclick=()=>{F.style.display='none'};
 const ab=$$('<div id="admB2">ADMIN</div>');document.body.appendChild(ab);ab.onclick=open;
 /* ---- Settings: UUID + admin button ---- */
 const c=document.querySelector('#setd .c'),close=c.lastElementChild,d=$$('<div class="r2" style="flex-wrap:wrap"><div style="flex:1 1 100%"><b>🆔 Your ID</b><small>Send this code to the game owner to get admin powers</small><div id="uuT" style="font:600 12px monospace;word-break:break-all;user-select:all;-webkit-user-select:all;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;margin-top:6px"></div></div><button class="btn" id="uuC">Copy</button><button class="btn" id="uuP" style="margin-left:6px">🛠 Admin panel</button></div>');c.insertBefore(d,close);
 const uuT=d.querySelector('#uuT'),uuC=d.querySelector('#uuC'),sb=d.querySelector('#uuP');uuT.textContent=id;sb.style.display='none';const mb=document.createElement('button');mb.className='btn big';mb.textContent='🛠 Admin';mb.style.display='none';mb.onclick=open;$('newBtn').parentNode.appendChild(mb);window.__mb=mb;sb.onclick=()=>{$('setd').classList.add('hidden');open()};
 uuC.onclick=()=>{let ok=0;try{navigator.clipboard.writeText(id).then(()=>{uuC.textContent='Copied!';setTimeout(()=>uuC.textContent='Copy',1500)});ok=1}catch(e){}if(!ok){const r=document.createRange();r.selectNodeContents(uuT);const se=getSelection();se.removeAllRanges();se.addRange(r);try{document.execCommand('copy');uuC.textContent='Copied!';setTimeout(()=>uuC.textContent='Copy',1500)}catch(e){}}};
-setInterval(()=>{const fly=typeof sim!='undefined'&&sim&&mode=='fly';ab.style.display=(fly&&isAdmin())?'':'none'},400);
+setInterval(()=>{const fly=typeof sim!='undefined'&&sim&&mode=='fly';ab.style.display=(fly&&isAdmin())?'block':'none'},400);
 if(isOwner)setTimeout(hubStart,1500);else clientStart();
 window.__adm={open,applyCmd,H,C,grants,ADM,id,has:()=>myP};sync();
 })();

@@ -156,3 +156,5 @@
 92. Owner admin ID changed to the new one (old one removed).
 
 93. Announcement box is now a normal input so game keys do not react while typing.
+
+94. Fixed the in-flight ADMIN button that stayed hidden.
