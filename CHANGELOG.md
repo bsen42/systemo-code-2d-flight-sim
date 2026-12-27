@@ -174,3 +174,5 @@
 101. Editor tool buttons (zoom, pan, undo, mirror, clear, 3D) moved below the build grid; Show stats button hidden outside flight.
 
 102. Plane editor: the Select outline is only drawn while the Select tool is active.
+
+103. Area select tool in the plane editor; engines thrust in the direction they point (rockets); admin up/down box in meters.

@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.78 · 2026-12-27 17:11 UTC</span>
+<span id="ver">v1.0.79 · 2026-12-27 18:54 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -541,8 +541,8 @@ function step0(dt){const s=sim.s;sim.t+=dt;flipStep(dt);qTick(dt);ejStep(dt);if(
  {{const t=v<SB?Math.exp(-Math.pow((v-SB)/(.07*SB),2)):Math.exp(-Math.pow((v-SB)/(.025*SB),2));sim.sbI=(sim.sbI||0)+(t-(sim.sbI||0))*Math.min(1,dt*5);sim.sbC=Math.max(0,(sim.sbC||0)-dt*.4)}if(v>SB&&!sim.sb){sim.sb=1;sim.sbC=1;sim.shake=Math.max(sim.shake||0,.7);note('SOUND BARRIER BROKEN! BOOM!');P_('flash',sim.x,sim.y,0,0,.5,4,26,0,0);P_('ring',sim.x,sim.y,0,0,1.4,2,60,0,0);P_('ring',sim.x,sim.y,0,0,1.8,1,90,0,0)}else if(v<SB-8&&sim.sb)sim.sb=0;if(v>SB*.93&&v<SB*1.06){sim.sbT=(sim.sbT||0)-dt;if(sim.sbT<=0){sim.sbT=.12;P_('ring',sim.x+3,sim.y,0,0,.5,1,5,0,0)}}}
  if(sim.stall)sim.shake=Math.max(sim.shake,.15);
  const lift=v2*rho*.05*s.S*(CL+.12+sim.fl*.3)*(em.wing?.55:1)*(1-.65*sim.sp)*(1+Math.max(0,1-(sim.y-sim.hg-gh(sim.x))/6)*.15)*(sim.gl>0&&sim.ep<.35&&el<.05&&sim.vy<=.5?.4:1)*(v<1?0:1)*(window.ZG?0:1),drag=v2*rho*(.003*(s.N+(1-sim.gp)*3+sim.dop*2)+s.S*(sim.fl*.012+sim.sp*.035)+s.ki*s.S*CL*CL+(sim.stall?.01*s.S:0))*(1+Math.pow(Math.max(0,(v-200)/60),2)*.8)*(1+1.1*Math.exp(-Math.pow((v-SB)/22,2)))*(1-SLK*(s.AJ||0)*Math.max(0,Math.min(1,(v-90)/120)))*(window.ZG?0:1);
- const pe=Math.max(.4,1-v/300);let thS=0;for(const q of eng0){const z=ENGT[q.t][0]*[.7,1,1.5][q.v==null?1:q.v];thS+=z*(q.t=='shaft'?0:1)*(q.dead?0:1)*(q.fire?.55:1)*(PROPT.includes(q.t)?pe:1)*(q.t=='ajet'?1+AFT*Math.max(0,Math.min(1,(sim.ep-.8)/.2)):1)}
- const th=(sim.fuel>0&&sim.on?1:0)*sim.ep*thS*(.4+.6*rho);let Fx=th*Math.cos(sim.th),Fy=th*Math.sin(sim.th);
+ const pe=Math.max(.4,1-v/300);let thS=0,tX=0,tY=0;for(const q of eng0){const z=ENGT[q.t][0]*[.7,1,1.5][q.v==null?1:q.v];thS+=z*(q.t=='shaft'?0:1)*(q.dead?0:1)*(q.fire?.55:1)*(PROPT.includes(q.t)?pe:1)*(q.t=='ajet'?1+AFT*Math.max(0,Math.min(1,(sim.ep-.8)/.2)):1);const za=(q.t=='shaft'?0:z*(q.dead?0:1)*(q.fire?.55:1)*(PROPT.includes(q.t)?pe:1)*(q.t=='ajet'?1+AFT*Math.max(0,Math.min(1,(sim.ep-.8)/.2)):1)),an=sim.th-(q.ra||0)*Math.PI/180;tX+=za*Math.cos(an);tY+=za*Math.sin(an)}
+ const th=(sim.fuel>0&&sim.on?1:0)*sim.ep*thS*(.4+.6*rho);const thF=th/(thS||1);let Fx=thS?thF*tX:0,Fy=thS?thF*tY:0;
  if(s.heli){const rt=sim.live.filter(q=>q.t=='rotor');if(rt.length){let hp=0;for(const q of eng0)if(q.t=='shaft')hp+=ENGT.shaft[0]*[.7,1,1.5][q.v==null?1:q.v]*(q.dead?0:1)*(q.fire?.55:1);const hk=rt.reduce((a,q)=>a+[.9,1.15,1.4][q.v==null?1:q.v],0)/rt.length,HL=(sim.fuel>0&&sim.on?1:0)*sim.ep*hp*hk*(.4+.6*rho);Fx+=-HL*Math.sin(sim.th);Fy+=HL*Math.cos(sim.th)}}
  if(v>.5){Fx+=-drag*vx/v-lift*vy/v;Fy+=-drag*vy/v+lift*vx/v}
  const M=s.M+sim.fuel*.05;Fy-=M*G;sim.fuel=window.INF?s.fuel:Math.max(0,sim.fuel-(sim.ep*(s.B||s.E)*.35+(em.leak?2.5:0))*dt);sim.shake=Math.max(0,sim.shake-dt);
@@ -554,7 +554,7 @@ function step0(dt){const s=sim.s;sim.t+=dt;flipStep(dt);qTick(dt);ejStep(dt);if(
  const tl=s.TL,ac=Math.max(-.8,Math.min(.8,aoa));
  {const nw0=sim.live.filter(q=>isWing(q.t)).length;if(sim.wc!=null&&nw0<sim.wc)note('WING DAMAGE');sim.wc=nw0}
  const wl=Math.max(0,Math.min(.9,(sim.nw?1-lv.filter(q=>isWing(q.t)).length/sim.nw:0)+(em.wing?.25:0)));
- const kth=0,wash=60*sim.ep*(s.thrust?s.THP/s.thrust:0)*(sim.fuel>0&&sim.on?1:0),qa=(sim.ga>.5?Math.max(v2,60):v2)+wash;
+ const kth=0,wash=60*sim.ep*(s.thrust?s.THP/s.thrust:0)*(sim.fuel>0&&sim.on?1:0),qa=(sim.ga>.5?Math.max(v2,60):v2)+wash+(eng0.some(q=>q.ra)&&sim.fuel>0&&sim.on?150*sim.ep:0);
  const qe=qa<9000?qa:9000+(qa-9000)*.04;let al=(qe/900)*(el*2*(1+tl*.5)/(1+Math.pow(Math.max(0,v-150)/140,2))-(ac-kth)*3*(.5+tl*.5)*s.sm-wl*1.4)*Math.sqrt(12/M)-(3.5+Math.max(0,qe-9000)/450)*sim.om;
  if(s.heli&&!sim.noPilot){sim.om+=(((Math.max(-1,Math.min(1,el))*.7-sim.th)*3)-sim.om)*Math.min(1,dt*6)}else if(!sim.al&&!sim.noPilot){const R=PITCH_RATE*Math.min(1,qa/900)*(tl?1:.4)/(1+Math.pow(Math.max(0,v-110)/120,2));sim.om+=(Math.max(-1,Math.min(1,el))*R-wl*.4-sim.om)*Math.min(1,dt*4)}else sim.om+=al*dt;sim.th+=sim.om*dt;if(s.heli)sim.th=Math.max(-.75,Math.min(.75,sim.th));sim.vx+=Fx/M*dt;sim.vy+=Fy/M*dt;sim.x+=sim.vx*dt;sim.y+=sim.vy*dt;
  engFx(dt,v);
@@ -847,7 +847,7 @@ function autoEl(dt){
  if(!(sim.fuel>0&&sim.on&&sim.s.E))vsT=Math.max(-7,Math.min(1,vsT+(sp-sim.alV*1.15)*.35));
  const aoaA=sim.th-Math.atan2(sim.vy,Math.max(sim.vx,1));if(aoaA>.3&&agl>3)return -Math.min(1,(aoaA-.22)*6);
  let el=(vsT-sim.vy)*(agl<20?.3:.15)-sim.om*.5;if(sim.th>.2&&el>0)el=0;if(sim.th<-.3&&el<0)el=0;return Math.max(-1,Math.min(1,el))}
-(()=>{const CAT={Body:[['body',0,'Plain'],['body',1,'Windows'],['body',2,'Aero'],['body',3,'Aero + windows'],['body',4,'Passenger nose →'],['body',5,'← Passenger tail']],Cockpit:[['cockpit',0,'Airliner'],['cockpit',1,'Fighter'],['cockpit',2,'Prop'],['cockpit',3,'Jumbo'],['cockpit',4,'Heli bubble']],Wings:[['wing',1,'Wing'],['wingjet',1,'Fighter wing'],['winglong',1,'Long wing'],['wingshort',1,'Short wing']],Engines:[['prop',1,'Prop'],['radial',1,'Radial'],['tprop',1,'Turboprop'],['jet',1,'Jet'],['fan',1,'Turbofan'],['ajet',1,'Afterburner']],Fuel:[['tank',1,'Tank']],Gear:[['wheel',1,'Fixed'],['gear',4,'737'],['gear',1,'747'],['gear',2,'A380'],['wheel',3,'Heli skid']],Doors:[['door',0,'Passenger'],['door',1,'Cargo'],['door',2,'Ramp'],['door',3,'Nose visor']],Tail:[['tail',1,'Tail fin']],Heli:[['rotor',1,'Main rotor'],['trotor',1,'Tail rotor'],['shaft',1,'Turboshaft']],Text:[['label',1,'Text']],Tools:[['select',1,'Select'],['paint',1,'Paint'],['erase',1,'Eraser']]},SZC=['Wings','Engines','Fuel','Tail','Heli'];
+(()=>{const CAT={Body:[['body',0,'Plain'],['body',1,'Windows'],['body',2,'Aero'],['body',3,'Aero + windows'],['body',4,'Passenger nose →'],['body',5,'← Passenger tail']],Cockpit:[['cockpit',0,'Airliner'],['cockpit',1,'Fighter'],['cockpit',2,'Prop'],['cockpit',3,'Jumbo'],['cockpit',4,'Heli bubble']],Wings:[['wing',1,'Wing'],['wingjet',1,'Fighter wing'],['winglong',1,'Long wing'],['wingshort',1,'Short wing']],Engines:[['prop',1,'Prop'],['radial',1,'Radial'],['tprop',1,'Turboprop'],['jet',1,'Jet'],['fan',1,'Turbofan'],['ajet',1,'Afterburner']],Fuel:[['tank',1,'Tank']],Gear:[['wheel',1,'Fixed'],['gear',4,'737'],['gear',1,'747'],['gear',2,'A380'],['wheel',3,'Heli skid']],Doors:[['door',0,'Passenger'],['door',1,'Cargo'],['door',2,'Ramp'],['door',3,'Nose visor']],Tail:[['tail',1,'Tail fin']],Heli:[['rotor',1,'Main rotor'],['trotor',1,'Tail rotor'],['shaft',1,'Turboshaft']],Text:[['label',1,'Text']],Tools:[['select',1,'Select'],['area',1,'Area select'],['paint',1,'Paint'],['erase',1,'Eraser']]},SZC=['Wings','Engines','Fuel','Tail','Heli'];
  const pal=document.createElement('div');pal.id='pal';$('eR').insertBefore(pal,$('eR').firstChild);
  const tabs=document.createElement('div'),tiles=document.createElement('div'),szs=document.createElement('div');tabs.className='r';tabs.style.flexWrap='wrap';tabs.style.gap='4px';tiles.className='pt';szs.className='r';szs.innerHTML='<small>Size</small>';
  [['S',0],['M',1],['L',2]].forEach(([n,v])=>{const b=document.createElement('button');b.className='btn'+(v==1?' on':'');b.textContent=n;b.onclick=()=>{tvar=szSel=v;[...szs.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x==b))};szs.appendChild(b)});let szSel=1;
@@ -921,7 +921,7 @@ $('bInf').onclick=()=>{window.INF=!window.INF;$('bInf').classList.toggle('on',wi
 const ec=$('ec'),ex=ec.getContext('2d'),CS=26,GX=25,GY=13;let ed=null,tool='body',painting=false;
 function openEditor(p,idx,isCustom){ed={name:isCustom?p.name:p.name+' Mk2',parts:fixGearY(p.parts.map(q=>{const r={...q};delete r.xd;return r})),idx:isCustom?idx:-1,c:p.c?[...p.c]:[...DEF]};
  $('ename').value=ed.name;$('c1').value=ed.c[0];$('c2').value=ed.c[1];mode='edit';$('menu').classList.add('hidden');$('hud').classList.add('hidden');$('editor').classList.remove('hidden');drawEd()}
-function icon(cv,k,v){const c=cv.getContext('2d');c.fillStyle='#0b1626';c.fillRect(0,0,52,52);if(k=='select'){c.strokeStyle='#ffb703';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(12,12,28,28);c.setLineDash([]);return}if(k=='paint'){c.fillStyle='#ffb703';c.beginPath();c.arc(26,26,12,0,7);c.fill();c.fillStyle='#e53935';c.fillRect(8,36,14,8);c.fillStyle='#1e88e5';c.fillRect(30,36,14,8);return}if(k=='erase'){c.strokeStyle='#ff5252';c.lineWidth=5;c.beginPath();c.moveTo(14,14);c.lineTo(38,38);c.moveTo(38,14);c.lineTo(14,38);c.stroke();return}LV=DEF;GD=0;c.save();c.translate(26,k=='gear'||k=='wheel'?14:24);c.scale(34,34);dp(c,k,0,0,k=='body'?(v>3?1:v&1?1:0):1,k=='body'?(v>3?1:v&1?1:0):1,{v:v,txt:'TXT'});c.restore()}
+function icon(cv,k,v){const c=cv.getContext('2d');c.fillStyle='#0b1626';c.fillRect(0,0,52,52);if(k=='area'){c.strokeStyle='#4fc3f7';c.lineWidth=2.5;c.setLineDash([5,4]);c.strokeRect(8,10,36,30);c.setLineDash([]);c.fillStyle='#ffb703';[[16,18],[28,18],[16,30],[28,30]].forEach(p=>c.fillRect(p[0],p[1],8,8));return}if(k=='select'){c.strokeStyle='#ffb703';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(12,12,28,28);c.setLineDash([]);return}if(k=='paint'){c.fillStyle='#ffb703';c.beginPath();c.arc(26,26,12,0,7);c.fill();c.fillStyle='#e53935';c.fillRect(8,36,14,8);c.fillStyle='#1e88e5';c.fillRect(30,36,14,8);return}if(k=='erase'){c.strokeStyle='#ff5252';c.lineWidth=5;c.beginPath();c.moveTo(14,14);c.lineTo(38,38);c.moveTo(38,14);c.lineTo(14,38);c.stroke();return}LV=DEF;GD=0;c.save();c.translate(26,k=='gear'||k=='wheel'?14:24);c.scale(34,34);dp(c,k,0,0,k=='body'?(v>3?1:v&1?1:0):1,k=='body'?(v>3?1:v&1?1:0):1,{v:v,txt:'TXT'});c.restore()}
 const tb=$('tools');['body','cockpit','wing','prop','jet','tail','gear','door','wheel','tank','erase'].forEach(k=>{const b=document.createElement('button');b.className='btn tl';b.dataset.t=k;b.title=k=='erase'?'Eraser':T[k].n;const cv2=document.createElement('canvas');cv2.width=cv2.height=52;b.appendChild(cv2);icon(cv2,k);b.onclick=()=>{tool=k;[...tb.children].forEach(x=>x.classList.toggle('on',x.dataset.t==k))};tb.appendChild(b)});
 tb.firstChild.classList.add('on');
 function drawEd(){ex.clearRect(0,0,ec.width,ec.height);const ox=Math.floor(GX/2)*CS+CS/2,oy=Math.floor(GY/2)*CS+CS/2;
@@ -2401,7 +2401,30 @@ window.mpDbg={MPX,PL,ME,CAB,cabG,seatReq,cabStand,roleOf,crewSet,apEl};
 buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
+
+/* ---------- area select tool (plane editor) ---------- */
+(()=>{let selA=[],a0=null,a1=null,drag=0;const GXh=Math.floor(GX/2),GYh=Math.floor(GY/2);
+ const cell=e=>{const r=ec.getBoundingClientRect(),px=(e.clientX-r.left)*ec.width/r.width,py=(e.clientY-r.top)*ec.height/r.height;return{x:Math.max(-GXh,Math.min(GX-1-GXh,Math.floor(px/CS)-GXh)),y:Math.max(GYh-GY+1,Math.min(GYh,GYh-Math.floor(py/CS)))}};
+ const inR=q=>{if(!a0||!a1)return false;return q.x>=Math.min(a0.x,a1.x)&&q.x<=Math.max(a0.x,a1.x)&&q.y>=Math.min(a0.y,a1.y)&&q.y<=Math.max(a0.y,a1.y)};
+ const pick=()=>{selA=ed.parts.filter(inR);ui()};
+ const _e=edAt;edAt=function(e){if(tool!='area')return _e(e);if(e.type=='pointerdown'){a0=a1=cell(e);drag=1;selA=[]}else if(drag)a1=cell(e);pick();drawEd()};
+ ec.addEventListener('pointerup',()=>{if(drag){drag=0;pick();drawEd()}});
+ const _d=drawEd;drawEd=function(){_d();if(tool!='area')return;const ox=Math.floor(GX/2)*CS,oy=Math.floor(GY/2)*CS;ex.save();if(a0&&a1){const x0=Math.min(a0.x,a1.x),x1=Math.max(a0.x,a1.x),y0=Math.min(a0.y,a1.y),y1=Math.max(a0.y,a1.y);ex.fillStyle='rgba(79,195,247,.15)';ex.strokeStyle='#4fc3f7';ex.lineWidth=2;ex.setLineDash([6,4]);ex.fillRect(ox+x0*CS,oy-y1*CS,(x1-x0+1)*CS,(y1-y0+1)*CS);ex.strokeRect(ox+x0*CS,oy-y1*CS,(x1-x0+1)*CS,(y1-y0+1)*CS)}ex.setLineDash([]);ex.strokeStyle='#ffb703';ex.lineWidth=2;for(const q of selA)ex.strokeRect(ox+q.x*CS+2,oy-q.y*CS+2,CS-4,CS-4);ex.restore()};
+ const sb=document.createElement('div');sb.id='aselb';sb.style.cssText='display:none;flex-wrap:wrap;gap:6px;align-items:center;background:#12203a;border:1px solid #4fc3f7;border-radius:10px;padding:6px 8px;margin:4px 0';
+ sb.innerHTML='<b id="an">Drag on the grid to select an area</b><button class="btn" data-a="del">Delete</button><button class="btn" data-a="l">◀</button><button class="btn" data-a="u">▲</button><button class="btn" data-a="d">▼</button><button class="btn" data-a="r">▶</button><button class="btn" data-a="rot">⟳ 90°</button><label style="font-size:12px">Body <input type="color" id="ac1" value="#ffb703"></label><label style="font-size:12px">Livery <input type="color" id="ac2" value="#1e88e5"></label><button class="btn" data-a="col">Paint</button><button class="btn" data-a="clr">Clear selection</button>';
+ $('eR').insertBefore(sb,$('eR').firstChild.nextSibling);
+ function ui(){sb.style.display=tool=='area'?'flex':'none';$('an').textContent=selA.length?selA.length+' parts selected':'Drag on the grid to select an area'}
+ const _t=$('tools');document.addEventListener('click',()=>setTimeout(ui,0),true);
+ sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='clr'){selA=[];a0=a1=null;ui();return drawEd()}if(!selA.length){eToast('Drag on the grid first');return}(window.hist=window.hist||[]).push(JSON.stringify(ed.parts));
+  if(a=='del'){ed.parts=ed.parts.filter(q=>!selA.includes(q));selA=[];a0=a1=null}
+  else if(a=='col'){for(const q of selA)q.c=[$('ac1').value,$('ac2').value]}
+  else if(a=='rot'){for(const q of selA){q.ra=(((q.ra||0)+90)%360);if(!q.ra)delete q.ra}}
+  else{const dx=a=='l'?-1:a=='r'?1:0,dy=a=='u'?1:a=='d'?-1:0;const mx=Math.floor(GX/2),my=Math.floor(GY/2);if(selA.some(q=>q.x+dx<-mx||q.x+dx>GX-1-mx||q.y+dy>my||q.y+dy<my-GY+1)){eToast('Not enough room to move that way');return}
+   const ss=new Set(selA);ed.parts=ed.parts.filter(o=>ss.has(o)||!selA.some(q=>o.x==q.x+dx&&o.y==q.y+dy&&LAY[o.t]==LAY[q.t]));for(const q of selA){q.x+=dx;q.y+=dy}if(a0){a0={x:a0.x+dx,y:a0.y+dy};a1={x:a1.x+dx,y:a1.y+dy}}}
+  ui();drawEd()});
+})();
 window.UPDATES=[
+ {v:'v1.0.79',d:'28 Dec 2026',t:'Area select, rocket engines, admin up/down',b:['New Area select tool in the plane editor: drag a box to select many parts, then delete, move, rotate or paint them together.','Engines now push the way they point. Rotate engines to face down and your plane lifts off like a rocket.','Admin: the Up 500 m button is now a box. Type meters to go up, or a minus number to go down (for example -100).']},
  {v:'v1.0.78',d:'28 Dec 2026',t:'Select outline fix',b:['In the plane editor, the yellow Select outline now disappears when you switch to another tool.']},
  {v:'v1.0.77',d:'27 Dec 2026',t:'Editor space and stats button',b:['In the plane editor, the zoom, pan, undo, mirror, clear and 3D buttons now sit below the build area, so they no longer cover it.','The Show stats button now disappears when you leave the flight.']},
  {v:'v1.0.76',d:'27 Dec 2026',t:'Wreck falls to the ground',b:['After a crash, the part of the plane that survives now keeps falling until it lands on the ground, instead of hanging in the air.']},
@@ -2467,7 +2490,7 @@ window.UPDATES_OLD=['v1.0.56: Play online with a room code, walk inside your pla
 /* ===================== ADMIN PANEL ===================== */
 (()=>{
 const OWNER='17e0f2b1-d1ae-4235-88c0-feba30b79ad8',PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"awf85c8cPBAnnljUoDMSHmajoB2V7WYOwynr27oX9mA","y":"L7GEjAjMXnSllMzqkH3bvRahn7q3gVwOoLnYEzbmvlM"},HUB='sky2d-hub-v1';
-const CMDS=[['inv','🛡 Invincible','tog'],['refuel','⛽ Refuel','act'],['repair','🔧 Repair plane','act'],['gravity','🌍 Gravity','num'],['up','⬆ Up 500 m','act'],['boost','🚀 Speed boost','act'],['freeze','🧊 Freeze in air','tog'],['msg','💬 Private message','txt']];
+const CMDS=[['inv','🛡 Invincible','tog'],['refuel','⛽ Refuel','act'],['repair','🔧 Repair plane','act'],['gravity','🌍 Gravity','num'],['up','⬆⬇ Go up / down (meters)','alt'],['boost','🚀 Speed boost','act'],['freeze','🧊 Freeze in air','tog'],['msg','💬 Private message','txt']];
 const POW=[['announce','📢 Global announcement'],['players','👥 Use commands on other players'],['space','🌌 Space teleport'],...CMDS.map(c=>[c[0],c[1]])];
 const ALL=POW.map(p=>p[0]);
 let id='';try{id=localStorage.getItem('ss2d_uuid')||''}catch(e){}
@@ -2492,7 +2515,7 @@ function applyCmd(n,v,text){const f=typeof sim!='undefined'&&sim&&mode=='fly';
  if(!f)return;
  if(n=='refuel'){sim.fuel=sim.s.fuel;sayMsg('ADMIN: FUEL FULL')}
  else if(n=='repair'){repairNow();sayMsg('ADMIN: PLANE REPAIRED')}
- else if(n=='up'&&!(sim.crash>0)){sim.y+=500;sayMsg('ADMIN: UP 500 M')}
+ else if(n=='up'&&!(sim.crash>0)){const m=Math.max(-100000,Math.min(100000,Math.round(+v)||0));if(Math.abs(m)<2)return;sim.y=Math.max(gh(sim.x)+sim.hg+1,sim.y+m);sayMsg(m>0?'ADMIN: UP '+m+' M':'ADMIN: DOWN '+(-m)+' M')}
  else if(n=='boost'&&!(sim.crash>0)){sim.vx+=50*Math.cos(sim.th);sim.vy+=50*Math.sin(sim.th);sayMsg('ADMIN: SPEED BOOST')}}
 {const LS=lose,CN=crashNow,DP=dmgPart,ST=step;lose=function(a,k){if(ADM.inv&&sim&&!sim.crash)return;return LS.apply(this,arguments)};crashNow=function(){if(ADM.inv&&sim)return;return CN.apply(this,arguments)};dmgPart=function(){if(ADM.inv&&sim)return false;return DP.apply(this,arguments)};
  step=function(dt){ST.apply(this,arguments);if(ADM.frz&&sim&&!(sim.crash>0)){sim.vx=0;sim.vy=0;sim.om=0}}}
@@ -2540,6 +2563,7 @@ function cmdRows(run,tgtMode){const w=document.createElement('div');
   if(k=='tog'){B('ON',()=>run(n,1));B('OFF',()=>run(n,0))}
   else if(k=='act')B('Do it',()=>run(n,1));
   else if(k=='num'){const inp=$$('<input type="range" min="0" max="3" step="0.1" style="flex:1 1 100px">');inp.value=gv;const lb=document.createElement('span');lb.style.flex='0 0 auto';lb.textContent='x'+(+gv).toFixed(1);inp.oninput=()=>{gv=+inp.value;lb.textContent='x'+gv.toFixed(1)};inp.disabled=!ok;r.appendChild(inp);r.appendChild(lb);B('Set',()=>run(n,gv));B('Reset',()=>{gv=1;inp.value=1;lb.textContent='x1.0';run(n,1)})}
+  else if(k=='alt'){const inp=$$('<input type="number" inputmode="numeric" placeholder="Meters, e.g. 500 or -100" value="500" style="flex:1 1 140px">');inp.disabled=!ok;r.appendChild(inp);B('Go',()=>{const m=parseFloat(inp.value);if(m)run(n,m)})}
   else if(k=='txt'){const inp=$$('<input type="text" placeholder="Write a message" style="flex:1 1 140px">');inp.disabled=!ok;r.appendChild(inp);B('Send',()=>{if(inp.value.trim())run(n,1,inp.value.trim())})}
   w.appendChild(r)}return w}
 function render(){if(F.style.display!='flex')return;F.querySelector('#admS').textContent=hubInfo();const T=F.querySelector('#admT'),Bd=F.querySelector('#admBd');T.innerHTML='';
