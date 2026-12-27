@@ -168,3 +168,5 @@
 98. Version label set to v1.0.74 on request; updates log entries above v1.0.73 removed and v1.0.73 now describes the Space update. Every planet has its own map (Map editor world picker), start-planet choice in the menu, real Zero-G, coloured mini map, walking-pad menu bug fixed.
 
 99. Landing start for planes is now about 420 m from the runway (was 2800 m); helicopters hide plane-only alerts (stall, flaps, gear, brakes).
+
+100. Surviving wreck after a crash keeps falling (gravity) and slides to a stop on the ground instead of freezing in mid-air.
