@@ -170,3 +170,5 @@
 99. Landing start for planes is now about 420 m from the runway (was 2800 m); helicopters hide plane-only alerts (stall, flaps, gear, brakes).
 
 100. Surviving wreck after a crash keeps falling (gravity) and slides to a stop on the ground instead of freezing in mid-air.
+
+101. Editor tool buttons (zoom, pan, undo, mirror, clear, 3D) moved below the build grid; Show stats button hidden outside flight.

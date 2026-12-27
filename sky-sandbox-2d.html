@@ -90,7 +90,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 #es2{flex:1;font:700 10px ui-monospace,monospace;letter-spacing:.4px;color:#cfd8dc;min-width:200px}
 #editor h1,#estats{display:none}
 #eL{position:relative}
-#ezb{position:absolute;left:8px;bottom:8px;z-index:3;flex-wrap:wrap;margin:0}
+#eL{display:flex;flex-direction:column}#ezb{position:static;order:2;z-index:3;flex-wrap:wrap;margin:6px 0 0}
 #ezb .btn{padding:5px 10px;font-size:11px}
 #ewrap.t3 canvas{transform:perspective(900px) rotateY(-28deg) rotateX(8deg)}
 #selb{margin-top:8px;padding:8px;border:1.5px solid #3b4450;border-radius:8px;background:rgba(18,30,52,.6);font-size:12px}
@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.76 · 2026-12-27 12:12 UTC</span>
+<span id="ver">v1.0.77 · 2026-12-27 16:34 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -762,7 +762,7 @@ function hud(){const s=sim.s,v=Math.hypot(sim.vx,sim.vy);
 let last=performance.now();
 function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;
  BASE0=ctx.getTransform();if(window.INS&&INS.on){insFrame(dt);requestAnimationFrame(loop);return}if(mode=='fly'&&sim){const sl=sim.birds.length?.5:1;for(let i=0;i<2;i++)step(dt*sl/2);{const cf=cabCf((window.WKC&&WKC())||(sim.ej&&!sim.ej.done?sim.ej:(sim.ej&&sim.ej.done?sim.ej:sim)));camx+=(cf.x-camx)*Math.min(1,dt*8);camy+=(cf.y-camy)*Math.min(1,dt*4);{const mx=Math.max(6,W*.2/Z),my=Math.max(6,(H-130)*.22/Z);camx=Math.max(cf.x-mx,Math.min(cf.x+mx,camx));camy=Math.max(cf.y-my,Math.min(cf.y+my,camy))}}ctx.save();if(sim.shake>0)ctx.translate((Math.random()-.5)*sim.shake*14,(Math.random()-.5)*sim.shake*14);worldMirror(1);drawWorld();drawSim();window.RAN=window.RSP=null;drawCk();drawWalker();drawWaterFront();drawNight();worldMirror(0);ctx.restore();cabFrame(dt);hud()}
- else{camx+=dt*20;camy=40;drawWorld();if(window.drawNight)drawNight()}
+ else{$('statsBtn').classList.add('hidden');camx+=dt*20;camy=40;drawWorld();if(window.drawNight)drawNight()}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* controls */
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.77',d:'27 Dec 2026',t:'Editor space and stats button',b:['In the plane editor, the zoom, pan, undo, mirror, clear and 3D buttons now sit below the build area, so they no longer cover it.','The Show stats button now disappears when you leave the flight.']},
  {v:'v1.0.76',d:'27 Dec 2026',t:'Wreck falls to the ground',b:['After a crash, the part of the plane that survives now keeps falling until it lands on the ground, instead of hanging in the air.']},
  {v:'v1.0.75',d:'26 Dec 2026',t:'Closer landing start',b:['When you start with Landing in a plane, you now begin much closer to the runway.','Helicopters no longer show plane alerts like STALL, FLAPS, GEAR and BRAKES.']},
  {v:'v1.0.74',d:'25 Dec 2026',t:'Every planet has its own map',b:['Every world now has its own terrain and runways. The Map editor has a row of worlds, so you can choose which map to edit.','In the menu you can pick: start on Earth, or continue on the planet you were on.','The Zero-G Universe has real zero gravity. With the engine off the plane keeps flying the way it was going.','The mini map now takes the colours of the planet you are on.','Fixed: the walking arrows no longer stay on screen in the menu after you end a flight outside the plane.']},
