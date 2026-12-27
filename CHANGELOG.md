@@ -172,3 +172,5 @@
 100. Surviving wreck after a crash keeps falling (gravity) and slides to a stop on the ground instead of freezing in mid-air.
 
 101. Editor tool buttons (zoom, pan, undo, mirror, clear, 3D) moved below the build grid; Show stats button hidden outside flight.
+
+102. Plane editor: the Select outline is only drawn while the Select tool is active.

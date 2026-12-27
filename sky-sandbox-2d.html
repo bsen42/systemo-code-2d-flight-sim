@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.77 · 2026-12-27 16:34 UTC</span>
+<span id="ver">v1.0.78 · 2026-12-27 17:11 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -930,7 +930,7 @@ function drawEd(){ex.clearRect(0,0,ec.width,ec.height);const ox=Math.floor(GX/2)
  LV=lvOf(ed.c);GS.p=anim;GD=anim;GS.c=0;ex.save();ex.translate(ox,oy);drawPlane(ex,ed.parts,0,0,CS,0,0);ex.restore();
  const ps=ed.parts,s=stats(ps),tw=s.thrust/(s.M*G);
  {const cxp=ox+s.cx*CS,wc=ps.filter(q=>q.t=='wing'),wm=wc.length?wc.reduce((a,q)=>a+q.x,0)/wc.length:s.cx,cm=s.cx-wm,ok=cm>-.4&&cm<4;ex.setLineDash([5,4]);ex.strokeStyle='#e57373';ex.lineWidth=1.5;ex.beginPath();ex.moveTo(cxp,0);ex.lineTo(cxp,GY*CS);ex.stroke();ex.setLineDash([]);ex.fillStyle='#e57373';ex.font='11px sans-serif';ex.fillText('CG',cxp+4,12);
-  if(selP&&ps.includes(selP)){ex.strokeStyle='#ffb703';ex.lineWidth=2.5;ex.setLineDash([4,3]);ex.strokeRect(ox+selP.x*CS-CS/2,oy-selP.y*CS-CS/2,CS,CS);ex.setLineDash([])}
+  if(selP&&tool=='select'&&ps.includes(selP)){ex.strokeStyle='#ffb703';ex.lineWidth=2.5;ex.setLineDash([4,3]);ex.strokeRect(ox+selP.x*CS-CS/2,oy-selP.y*CS-CS/2,CS,CS);ex.setLineDash([])}
   $('es2').textContent='MASS '+(s.M*.3).toFixed(1)+' T · STALL '+(Math.sqrt(s.M*G/(.05*Math.max(.1,s.S)*(s.a*s.sa+.12)))*3.6).toFixed(0)+' KM/H · T/W '+tw.toFixed(2)+' · FUEL '+(s.fuel*20|0)+' L · '+(ok?'CG OK':'CG CHECK')+(s.heli?' · HELI LIFT/WEIGHT '+(s.hp*s.hk/((s.M+s.fuel*.05)*G)).toFixed(2):'')}
  let w=[];if(!s.S)w.push('no wings');if(!s.W)w.push('no wheels (use air start)');if(!s.TL)w.push('no tail (unstable)');if(s.E&&tw<.3)w.push('weak engines');
  $('estats').textContent=`Parts ${s.N} · Mass ${s.M.toFixed(1)} · Wings ${s.S} · Engines ${s.E} · Tails ${s.TL} · Wheels ${s.W} · Fuel ${s.fuel} · Thrust/weight ${tw.toFixed(2)}`+(w.length?'  ⚠ '+w.join(', '):'')}
@@ -2402,6 +2402,7 @@ buildMenu();
 
 /* ---------- updates log (newest first). Add a new block at the top for every release. ---------- */
 window.UPDATES=[
+ {v:'v1.0.78',d:'28 Dec 2026',t:'Select outline fix',b:['In the plane editor, the yellow Select outline now disappears when you switch to another tool.']},
  {v:'v1.0.77',d:'27 Dec 2026',t:'Editor space and stats button',b:['In the plane editor, the zoom, pan, undo, mirror, clear and 3D buttons now sit below the build area, so they no longer cover it.','The Show stats button now disappears when you leave the flight.']},
  {v:'v1.0.76',d:'27 Dec 2026',t:'Wreck falls to the ground',b:['After a crash, the part of the plane that survives now keeps falling until it lands on the ground, instead of hanging in the air.']},
  {v:'v1.0.75',d:'26 Dec 2026',t:'Closer landing start',b:['When you start with Landing in a plane, you now begin much closer to the runway.','Helicopters no longer show plane alerts like STALL, FLAPS, GEAR and BRAKES.']},

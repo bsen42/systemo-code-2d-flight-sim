@@ -930,7 +930,7 @@ function drawEd(){ex.clearRect(0,0,ec.width,ec.height);const ox=Math.floor(GX/2)
  LV=lvOf(ed.c);GS.p=anim;GD=anim;GS.c=0;ex.save();ex.translate(ox,oy);drawPlane(ex,ed.parts,0,0,CS,0,0);ex.restore();
  const ps=ed.parts,s=stats(ps),tw=s.thrust/(s.M*G);
  {const cxp=ox+s.cx*CS,wc=ps.filter(q=>q.t=='wing'),wm=wc.length?wc.reduce((a,q)=>a+q.x,0)/wc.length:s.cx,cm=s.cx-wm,ok=cm>-.4&&cm<4;ex.setLineDash([5,4]);ex.strokeStyle='#e57373';ex.lineWidth=1.5;ex.beginPath();ex.moveTo(cxp,0);ex.lineTo(cxp,GY*CS);ex.stroke();ex.setLineDash([]);ex.fillStyle='#e57373';ex.font='11px sans-serif';ex.fillText('CG',cxp+4,12);
-  if(selP&&ps.includes(selP)){ex.strokeStyle='#ffb703';ex.lineWidth=2.5;ex.setLineDash([4,3]);ex.strokeRect(ox+selP.x*CS-CS/2,oy-selP.y*CS-CS/2,CS,CS);ex.setLineDash([])}
+  if(selP&&tool=='select'&&ps.includes(selP)){ex.strokeStyle='#ffb703';ex.lineWidth=2.5;ex.setLineDash([4,3]);ex.strokeRect(ox+selP.x*CS-CS/2,oy-selP.y*CS-CS/2,CS,CS);ex.setLineDash([])}
   $('es2').textContent='MASS '+(s.M*.3).toFixed(1)+' T · STALL '+(Math.sqrt(s.M*G/(.05*Math.max(.1,s.S)*(s.a*s.sa+.12)))*3.6).toFixed(0)+' KM/H · T/W '+tw.toFixed(2)+' · FUEL '+(s.fuel*20|0)+' L · '+(ok?'CG OK':'CG CHECK')+(s.heli?' · HELI LIFT/WEIGHT '+(s.hp*s.hk/((s.M+s.fuel*.05)*G)).toFixed(2):'')}
  let w=[];if(!s.S)w.push('no wings');if(!s.W)w.push('no wheels (use air start)');if(!s.TL)w.push('no tail (unstable)');if(s.E&&tw<.3)w.push('weak engines');
  $('estats').textContent=`Parts ${s.N} · Mass ${s.M.toFixed(1)} · Wings ${s.S} · Engines ${s.E} · Tails ${s.TL} · Wheels ${s.W} · Fuel ${s.fuel} · Thrust/weight ${tw.toFixed(2)}`+(w.length?'  ⚠ '+w.join(', '):'')}
