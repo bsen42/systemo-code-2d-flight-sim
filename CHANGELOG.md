@@ -190,3 +190,5 @@
 109. Version label set back to v1.0.83 on request and the v1.0.84 updates-log entry removed (Presets tab is still in the game).
 
 110. Admin Presets tab removed on request. Version label kept at v1.0.83.
+
+111. iOS: input font-size 16px and viewport maximum-scale=1 so focusing a text box does not zoom the page.
