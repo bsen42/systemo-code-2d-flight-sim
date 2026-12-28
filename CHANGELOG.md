@@ -180,3 +180,5 @@
 104. Admin up/down: separate Up and Down buttons (no minus needed) and the typed meters are remembered.
 
 105. Space map: Solar System orbits tightened and Neptune moved so it is visible and tappable on phones.
+
+106. Wreck rests on its lowest part instead of its centre (fixes tall/vertical wrecks floating) and tips over flat.
