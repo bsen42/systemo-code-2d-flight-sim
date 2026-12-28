@@ -182,3 +182,5 @@
 105. Space map: Solar System orbits tightened and Neptune moved so it is visible and tappable on phones.
 
 106. Wreck rests on its lowest part instead of its centre (fixes tall/vertical wrecks floating) and tips over flat.
+
+107. Menu plane thumbnails ignore leftover door state from flight (doors sometimes missing), same idea as the earlier landing gear fix.
