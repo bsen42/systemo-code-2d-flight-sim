@@ -143,7 +143,7 @@ h1{margin:4px 0}p{margin:4px 0 12px;opacity:.8}
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.80 · 2026-12-28 14:20 UTC</span>
+<span id="ver">v1.0.81 · 2026-12-28 15:55 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -2424,6 +2424,7 @@ buildMenu();
   ui();drawEd()});
 })();
 window.UPDATES=[
+ {v:'v1.0.81',d:'28 Dec 2026',t:'Neptune on the space map',b:['Neptune was off the edge of the screen on phones. The Solar System map is now a bit tighter, so every planet fits and you can tap Neptune.']},
  {v:'v1.0.80',d:'28 Dec 2026',t:'Admin up/down on phones',b:['Admin: the meters box now has separate Up and Down buttons, so you do not need a minus sign on a phone.','The number you typed is kept when you close and open the admin panel.']},
  {v:'v1.0.79',d:'28 Dec 2026',t:'Area select, rocket engines, admin up/down',b:['New Area select tool in the plane editor: drag a box to select many parts, then delete, move, rotate or paint them together.','Engines now push the way they point. Rotate engines to face down and your plane lifts off like a rocket.','Admin: the Up 500 m button is now a box. Type meters to go up, or a minus number to go down (for example -100).']},
  {v:'v1.0.78',d:'28 Dec 2026',t:'Select outline fix',b:['In the plane editor, the yellow Select outline now disappears when you switch to another tool.']},
@@ -2619,7 +2620,7 @@ const GAL={milky:{n:'MILKY WAY',uni:'u0',pos:[0,0]},andromeda:{n:'ANDROMEDA',uni
 const UNI={u0:{n:'OUR UNIVERSE',pos:[0,0],col:'#6fa8ff'},candy:{n:'CANDY UNIVERSE',pos:[520,-210],col:'#ff8fd8'},heavy:{n:'HEAVY UNIVERSE',pos:[-500,-250],col:'#ff5a3a'},mirror:{n:'MIRROR UNIVERSE',pos:[400,310],col:'#eeeeee'},zerog:{n:'ZERO-G UNIVERSE',pos:[-430,330],col:'#3fe0ff'}};
 const MV={n:'THE MULTIVERSE'};
 const pol=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r*.58];
-const pPos=w=>{const s=SYS[w.sys],i=s.pl.indexOf(w.id);if(s.pl.length==1)return[110,-40];const r=70+i*46,a=[0,.2,2.3,4.1,5.2,1.0,3.3][i]||i*1.3;return pol(r,a)};
+const pPos=w=>{const s=SYS[w.sys],i=s.pl.indexOf(w.id);if(s.pl.length==1)return[110,-40];const r=70+i*38,a=[0,.2,2.3,4.1,5.2,1.0,1.9][i]||i*1.3;return pol(r,a)};
 const sPos=sid=>pol(SYS[sid].gp[0],SYS[sid].gp[1]);
 // ---------- state ----------
 let WORLD=null;window.WAIR=1;const cur0=()=>WORLD||WM.earth;

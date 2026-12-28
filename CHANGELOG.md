@@ -178,3 +178,5 @@
 103. Area select tool in the plane editor; engines thrust in the direction they point (rockets); admin up/down box in meters.
 
 104. Admin up/down: separate Up and Down buttons (no minus needed) and the typed meters are remembered.
+
+105. Space map: Solar System orbits tightened and Neptune moved so it is visible and tappable on phones.
