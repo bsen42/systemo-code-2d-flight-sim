@@ -188,3 +188,5 @@
 108. Admin panel: Presets tab (owner only) to edit, make and delete preset planes; saved on this device (ss2d_presetov).
 
 109. Version label set back to v1.0.83 on request and the v1.0.84 updates-log entry removed (Presets tab is still in the game).
+
+110. Admin Presets tab removed on request. Version label kept at v1.0.83.

@@ -2424,27 +2424,6 @@ buildMenu();
   ui();drawEd()});
 })();
 
-/* ---------- admin: edit / make / delete preset planes (this device only) ---------- */
-(()=>{const KEY='ss2d_presetov';let ov={hide:[],edit:{},add:[]};try{ov=Object.assign(ov,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
- const base=presets.slice(),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ov))}catch(e){}};
- const eff=b=>{const e=ov.edit[b.name];return e?Object.assign({},b,{name:e.name||b.name,parts:e.parts,c:e.c}):b};
- function apply(){presets.length=0;for(const b of base)if(!ov.hide.includes(b.name))presets.push(eff(b));for(const a of ov.add)presets.push(a)}
- apply();try{if(typeof buildMenu=='function'&&mode=='menu')buildMenu()}catch(e){}
- const sv0=$('eSave').onclick,fl0=$('eFly').onclick,bk0=$('eBack').onclick,oe=openEditor;
- openEditor=function(){window.PRE_EDIT=window._nextPE||null;window._nextPE=null;return oe.apply(this,arguments)};
- const commit=()=>{const P=window.PRE_EDIT;if(!P||!ed.parts.length)return null;const rec={name:$('ename').value.trim()||'Preset',parts:ed.parts.map(q=>({...q})),c:[...ed.c]};if(P.kind=='base')ov.edit[P.name]=rec;else if(P.kind=='add')ov.add[P.i]=rec;else{ov.add.push(rec);P.kind='add';P.i=ov.add.length-1}save();apply();return rec};
- $('eSave').onclick=function(){if(window.PRE_EDIT){if(commit()){const b=$('eSave');b.textContent='Saved';setTimeout(()=>b.textContent='Save',900)}return}return sv0.apply(this,arguments)};
- $('eFly').onclick=function(){if(window.PRE_EDIT){const r=commit();if(r)startFlight(r,false);return}return fl0.apply(this,arguments)};
- $('eBack').onclick=function(){window.PRE_EDIT=null;return bk0.apply(this,arguments)};
- const go=(P,pl)=>{window._nextPE=P;document.getElementById('admF').style.display='none';openEditor(pl,-1,true)};
- window.__presetUI=function(Bd){const note=document.createElement('div');note.style.cssText='margin-bottom:8px;font-size:13px;opacity:.85';note.textContent='Edit, make or delete the ready-made planes. Changes are saved on THIS device only.';Bd.appendChild(note);
-  const nb=document.createElement('button');nb.textContent='＋ Make a new preset';nb.onclick=()=>go({kind:'new'},{name:'New preset',parts:[],c:null});Bd.appendChild(nb);
-  const row=(label,btns)=>{const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=label;r.appendChild(sp);for(const [t,f] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=f;r.appendChild(b)}Bd.appendChild(r)};
-  const re=()=>__adm.open('pr');
-  for(const b of base){const h=ov.hide.includes(b.name),e=eff(b),ed0=!!ov.edit[b.name];
-   row((h?'🚫 ':'')+e.name+(ed0?' (edited)':''),h?[['Restore',()=>{ov.hide=ov.hide.filter(x=>x!=b.name);save();apply();re()}]]:[['Edit',()=>go({kind:'base',name:b.name},e)],['Delete',()=>{if(confirm('Delete '+e.name+' from the menu?')){ov.hide.push(b.name);save();apply();re()}}]].concat(ed0?[['Undo edit',()=>{delete ov.edit[b.name];save();apply();re()}]]:[]))}
-  ov.add.forEach((a,i)=>row('⭐ '+a.name+' (yours)',[['Edit',()=>go({kind:'add',i},a)],['Delete',()=>{if(confirm('Delete '+a.name+'?')){ov.add.splice(i,1);save();apply();re()}}]]))}
-})();
 window.UPDATES=[
  {v:'v1.0.83',d:'28 Dec 2026',t:'Doors in the menu',b:['Plane pictures in the menu always show the doors closed, the same way every time, even after a flight where the doors were open.']},
  {v:'v1.0.82',d:'28 Dec 2026',t:'Wrecks land properly',b:['A crashed plane that survives now rests on its lowest part, so it no longer floats above the ground (for example after a nose-down crash). It also tips over onto its side or belly.']},
@@ -2580,7 +2559,7 @@ function sendAnn(text){if(isOwner)bcast({k:'announce',text});else if(C.conn&&C.c
 function sendDo(to,n,v,text){if(isOwner)bcast({k:'do',to,n,v,text});else if(C.conn&&C.conn.open)C.conn.send({t:'cmd',u:id,c:{k:'do',to,n,v,text}})}
 /* ---- the panel ---- */
 const F=$$('<div id="admF"><div class="hd"><h3>🛠 ADMIN PANEL</h3><span class="st" id="admS"></span><button id="admX">Close</button></div><div class="tb" id="admT"></div><div class="bd" id="admBd"></div></div>');document.body.appendChild(F);
-const TABS=[['ann','📢 Announcement','announce'],['pl','👥 Players','players'],['pw','⚡ Powers','*'],['ga','🔑 Give admin','#owner'],['sp','🌌 Space teleport','space'],['pr','🛩 Presets','#owner']];let tab='ann',tgt='',all=0,gv=1;
+const TABS=[['ann','📢 Announcement','announce'],['pl','👥 Players','players'],['pw','⚡ Powers','*'],['ga','🔑 Give admin','#owner'],['sp','🌌 Space teleport','space']];let tab='ann',tgt='',all=0,gv=1;
 const allowed=t=>t[2]=='#owner'?isOwner:t[2]=='*'?CMDS.some(c=>has(c[0])):has(t[2]);
 const hubInfo=()=>isOwner?('Hub: '+H.st+' · '+H.conns.size+' player(s) online'+(KEY?' · signed':' · NOT signed')):(C.st=='connected'?'Connected to hub':'Hub not reachable');
 function cmdRows(run,tgtMode){const w=document.createElement('div');
@@ -2603,7 +2582,6 @@ function render(){if(F.style.display!='flex')return;F.querySelector('#admS').tex
   Bd.appendChild(cmdRows((n,v,t)=>{const to=all?'*':tgt;if(!to){sayMsg('TYPE A UUID FIRST');return}if(!all&&!/^[0-9a-f-]{36}$/.test(to)){sayMsg('THAT UUID LOOKS WRONG');return}sendDo(to,n,v,t||'');sayMsg('SENT')},1))}
  else if(tab=='pw'){Bd.appendChild($$('<div>These work on you only.</div>'));Bd.appendChild(cmdRows((n,v,t)=>applyCmd(n,v,t||'')))}
  else if(tab=='sp'){window.__spaceUI(Bd)}
- else if(tab=='pr'){window.__presetUI(Bd)}
  else if(tab=='ga'){const inp=$$('<input type="text" placeholder="UUID of the player" spellcheck="false">');Bd.appendChild(inp);Bd.appendChild($$('<h4>Powers this player gets</h4>'));const cks=[];for(const [p,l] of POW){const c=$$('<label class="ck"><input type="checkbox"> '+l+'</label>');cks.push([p,c.firstChild]);Bd.appendChild(c)}
   const bt=document.createElement('button');bt.textContent='Give admin with these powers';bt.style.marginTop='8px';bt.onclick=()=>{const u=inp.value.trim().toLowerCase();if(!/^[0-9a-f-]{36}$/.test(u)){sayMsg('THAT UUID LOOKS WRONG');return}const p=cks.filter(x=>x[1].checked).map(x=>x[0]);if(!p.length){sayMsg('PICK AT LEAST ONE POWER');return}if(u==OWNER)return;giveAdmin(u,p);sayMsg('ADMIN GIVEN');render()};Bd.appendChild(bt);
   Bd.appendChild($$('<h4>Current admins</h4>'));const us=Object.keys(grants);if(!us.length)Bd.appendChild($$('<div>None yet.</div>'));
