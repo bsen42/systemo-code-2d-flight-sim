@@ -186,3 +186,5 @@
 107. Menu plane thumbnails ignore leftover door state from flight (doors sometimes missing), same idea as the earlier landing gear fix.
 
 108. Admin panel: Presets tab (owner only) to edit, make and delete preset planes; saved on this device (ss2d_presetov).
+
+109. Version label set back to v1.0.83 on request and the v1.0.84 updates-log entry removed (Presets tab is still in the game).
