@@ -184,3 +184,5 @@
 106. Wreck rests on its lowest part instead of its centre (fixes tall/vertical wrecks floating) and tips over flat.
 
 107. Menu plane thumbnails ignore leftover door state from flight (doors sometimes missing), same idea as the earlier landing gear fix.
+
+108. Admin panel: Presets tab (owner only) to edit, make and delete preset planes; saved on this device (ss2d_presetov).
