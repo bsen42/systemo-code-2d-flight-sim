@@ -194,3 +194,5 @@
 111. iOS: input font-size 16px and viewport maximum-scale=1 so focusing a text box does not zoom the page.
 
 112. Terrain drawn with finer steps (about 2.5 px) so sharp peaks match the collision ground.
+
+113. Updates log: v1.0.80 entry removed, v1.0.81-85 entries renumbered down by one, version label set to v1.0.84 on request.
