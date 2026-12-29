@@ -144,7 +144,7 @@ input,select,textarea{font-size:16px!important}input[type=range],input[type=colo
 <div id="ejc" class="hidden"><div class="card"><h2>Eject now?</h2><p>The pilot leaves the plane by parachute. The plane keeps flying without a pilot, and the passengers stay on board.</p><div class="rb2"><button class="btn big" id="ejY" style="background:#ff5252;border-color:#ff8a80;color:#fff">Eject!</button><button class="btn" id="ejN">Stay</button></div></div></div>
 <button id="statsBtn" class="btn big hidden">📊 Show stats</button>
 <div id="mapEd" class="scr hidden"><div id="mTop"><button class="btn" id="mBack">‹ Back</button><b>Map Editor</b><span id="mInfo"></span><span class="sp"></span><button class="btn" id="mUndo">Undo</button><button class="btn" id="mRedo">Redo</button><button class="btn" id="mTest">Test fly</button><button class="btn big" id="mDone">Save</button></div><div id="mBody"><div id="mWrap"><canvas id="mc"></canvas><div id="mNav"><button class="btn" id="mZm">−</button><input type="range" id="mScroll" min="0" max="1000" value="0"><button class="btn" id="mZp">+</button></div></div><div id="mPanel"></div></div></div>
-<span id="ver">v1.0.84 · 2026-12-28 18:49 UTC</span>
+<span id="ver">v1.0.85 · 2026-12-29 09:42 UTC</span>
 <script>
 (()=>{let lt=0;const g=e=>{if(!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))e.preventDefault()};document.addEventListener('dblclick',g);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hud,canvas'))e.preventDefault()});document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.target.tagName=='CANVAS')e.preventDefault();lt=n},{passive:false})})();
 const $=id=>document.getElementById(id);
@@ -362,7 +362,7 @@ function rwsR(){RW=Math.min(RW,MAP.rw.length-1);const b=$('rws');b.innerHTML='St
 function waterSpans(a,b){const o=[];let st=null;for(let x=a*25;x<=b*25;x+=12.5){const w=rawH(x)<-.4;if(w&&st==null)st=x;if(!w&&st!=null){o.push([st,x]);st=null}}if(st!=null)o.push([st,b*25]);return o}
 function waterPath(sx,sy,x0,x1,deep){const T=performance.now()/1000;ctx.beginPath();for(let x=x0;x<=x1;x+=6){const X=sx(x),Y=sy(0)+Math.sin(x*.21+T*2.1)*Z*.1+Math.sin(x*.07-T*1.3)*Z*.12;x==x0?ctx.moveTo(X,Y):ctx.lineTo(X,Y)}if(deep){ctx.lineTo(sx(x1),H+10);ctx.lineTo(sx(x0),H+10);ctx.closePath()}}
 function drawTerrain(sx,sy){const a=Math.floor((camx-W/2/Z)/25)-1,b=Math.ceil((camx+W/2/Z)/25)+1;
- ctx.fillStyle=window.GCOL||'#4caf50';ctx.beginPath();ctx.moveTo(sx(a*25),H+10);for(let x=a*25;x<=b*25;x+=12.5)ctx.lineTo(sx(x),sy(rawH(x)<0?rawH(x):gh(x)));ctx.lineTo(sx(b*25),H+10);ctx.fill();
+ ctx.fillStyle=window.GCOL||'#4caf50';ctx.beginPath();ctx.moveTo(sx(a*25),H+10);{const st=Math.max(.5,Math.min(12.5,2.5/Z));for(let x=a*25;x<=b*25;x+=st)ctx.lineTo(sx(x),sy(rawH(x)<0?rawH(x):gh(x)))}ctx.lineTo(sx(b*25),H+10);ctx.fill();
  for(const [x0,x1] of waterSpans(a,b)){const g=ctx.createLinearGradient(0,sy(0),0,sy(-60));g.addColorStop(0,'rgba(64,170,235,.88)');g.addColorStop(1,'rgba(20,80,160,.95)');ctx.fillStyle=g;waterPath(sx,sy,x0-12.5,x1+12.5,true);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;waterPath(sx,sy,x0-12.5,x1+12.5,false);ctx.stroke()}
  for(const r of MAP.rw){const X=sx(r.x),X2=sx(r.x+r.len),Y=sy(r.e);if(r.hp)hpDraw(r,X,X2,Y);else{ctx.fillStyle='#546e7a';ctx.fillRect(X,Y,X2-X,Math.max(4,.5*Z));ctx.fillStyle='#eceff1';for(let x=r.x+20;x<r.x+r.len-20;x+=30)ctx.fillRect(sx(x),Y+Math.max(1,.2*Z),Math.max(2,10*Z/14),Math.max(1,.12*Z))}if(r.ap)apDraw(r,sx,sy);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText(r.n,X+8,Y-8)}}
 const mc=$('mc'),mx=mc.getContext('2d');
@@ -2427,6 +2427,7 @@ buildMenu();
 
 window.UPDATES=[
  {v:'v1.0.84',d:'28 Dec 2026',t:'No more zoom when typing',b:['On iPhone, tapping a text box no longer zooms the page in. All text boxes now use a bigger font so the page stays the same size.']},
+ {v:'v1.0.85',d:'29 Dec 2026',t:'Mountain tops match the ground',b:['Thin, sharp mountain tops are now drawn exactly where the ground really is, so you no longer crash into an invisible peak.']},
  {v:'v1.0.83',d:'28 Dec 2026',t:'Doors in the menu',b:['Plane pictures in the menu always show the doors closed, the same way every time, even after a flight where the doors were open.']},
  {v:'v1.0.82',d:'28 Dec 2026',t:'Wrecks land properly',b:['A crashed plane that survives now rests on its lowest part, so it no longer floats above the ground (for example after a nose-down crash). It also tips over onto its side or belly.']},
  {v:'v1.0.81',d:'28 Dec 2026',t:'Neptune on the space map',b:['Neptune was off the edge of the screen on phones. The Solar System map is now a bit tighter, so every planet fits and you can tap Neptune.']},

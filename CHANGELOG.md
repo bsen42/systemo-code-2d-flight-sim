@@ -192,3 +192,5 @@
 110. Admin Presets tab removed on request. Version label kept at v1.0.83.
 
 111. iOS: input font-size 16px and viewport maximum-scale=1 so focusing a text box does not zoom the page.
+
+112. Terrain drawn with finer steps (about 2.5 px) so sharp peaks match the collision ground.
